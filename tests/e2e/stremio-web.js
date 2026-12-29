@@ -51,7 +51,29 @@ function answer(request) {
         const [, t, id] = /\/meta\/(\w+)\/(tt\d+)/.exec(url.pathname) ?? [];
         if (id) return json({ meta: metas(t).find((m) => m.id === id) });
     }
+    if (url.host === "api.themoviedb.org") return tmdb(url, request, json);
+    if (url.host === "image.tmdb.org") return new Response(picture("poster", Number(/(\d+)\./.exec(url.pathname)?.[1]) || 0), { headers: { "Content-Type": "image/svg+xml", ...cors } });
     return new Response("", { status: 404, headers: cors });
+}
+
+const TMDB_KEY = "0123456789abcdef0123456789abcdef";
+const PEOPLE = ["Lena Marsh", "Tomás Quintela", "Aiko Mori", "Rui Barreto", "Nadia Osei", "Per Lindqvist", "Carla Duarte", "Ines Falk"];
+/** A made-up TMDB with the shape of the real answers. */
+function tmdb(url, request, json) {
+    if (url.searchParams.get("api_key") !== TMDB_KEY) return new Response("{}", { status: 401, headers: cors });
+    const pt = url.searchParams.get("language") === "pt-BR";
+    if (url.pathname === "/3/configuration") return json({ images: {} });
+    const [, imdb] = /^\/3\/find\/(tt\d+)$/.exec(url.pathname) ?? [];
+    if (imdb) return json({ movie_results: imdb.startsWith("tt1") ? [{ id: 11 }] : [], tv_results: imdb.startsWith("tt2") ? [{ id: 22 }] : [] });
+    if (/external_ids$/.test(url.pathname)) return json({ imdb_id: "tt10000013" });
+    const [, kind] = /^\/3\/(movie|tv)\/\d+$/.exec(url.pathname) ?? [];
+    if (!kind) return new Response("{}", { status: 404, headers: cors });
+    const cast = PEOPLE.map((name, i) => ({ name, profile_path: i === 3 ? null : `/person${i}.jpg`, ...(kind === "tv" ? { roles: [{ character: `Papel ${i + 1}` }] } : { character: `Papel ${i + 1}` }) }));
+    return json({
+        overview: pt ? "Um título inventado, só para este teste, com a sinopse em português. Uma cartógrafa volta à ilha onde cresceu para refazer um mapa que ninguém consegue terminar." : "An invented title.",
+        [kind === "tv" ? "aggregate_credits" : "credits"]: { cast },
+        recommendations: { results: NAMES.slice(3, 12).map((name, i) => ({ id: 100 + i, media_type: "movie", title: name, release_date: `20${10 + i}-05-01`, poster_path: `/poster${i + 3}.jpg` })) },
+    });
 }
 
 /** An item of the library, half watched. Times in minutes. */

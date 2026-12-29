@@ -92,7 +92,7 @@ export const SETTINGS: Record<string, Row> = {
     "View Source Code": ["Ver o código", "Ver el código", "Voir le code", "Quellcode ansehen", "Vedi il codice", "ソースコードを見る"],
 
     // General
-    "Discord Rich Presence": ["Card do Discord", "Tarjeta de Discord", "Carte Discord", "Discord-Karte", "Scheda di Discord", "Discordカード"],
+    "Discord Rich Presence": ["Mostrar no Discord", "Mostrar en Discord", "Afficher sur Discord", "Auf Discord anzeigen", "Mostra su Discord", "Discordに表示"],
     "Show what you are watching on your Discord profile.": ["Mostra no seu perfil do Discord o que você está assistindo.", "Muestra en tu perfil de Discord lo que estás viendo.", "Affiche ce que vous regardez sur votre profil Discord.", "Zeigt in deinem Discord-Profil, was du gerade ansiehst.", "Mostra sul tuo profilo Discord cosa stai guardando.", "視聴中の作品をDiscordのプロフィールに表示します。"],
     "Close to system tray": ["Fechar para a bandeja", "Cerrar a la bandeja del sistema", "Fermer dans la zone de notification", "In den Infobereich schließen", "Chiudi nell'area di notifica", "閉じるとトレイに格納"],
     "When enabled, clicking the close (X) button minimizes Stremio Enhanced to the system tray instead of exiting. Disable to fully close the app.": [

@@ -7,6 +7,7 @@ import { IPC_CHANNELS, URLS, SERVER_JS_URL } from "./constants";
 import { FORK } from "./fork/identity";
 import { watchTray } from "./fork/tray";
 import { setupLanguage } from "./i18n/main";
+import { setupTitleDetails } from "./details/main";
 import { setupWindowTitle } from "./fork/windowTitle";
 
 // Fix GTK 2/3 and GTK 4 conflict on Linux
@@ -403,6 +404,7 @@ app.on("ready", async () => {
     pipController.initIPC();
     setupDiscordCard(() => mainWindow);
     setupSkipLookup();
+    setupTitleDetails();
     watchTray(() => mainWindow);
     setupWindowTitle();
     testBridgeController.start(() => mainWindow, () => escExitFullscreenEnabled);

@@ -13,7 +13,7 @@ const ROOTS = [
     ".enhanced-modal-backdrop", "#subfontDropdown", "#stremio-enhanced-subsync-picker", "#stremio-enhanced-shader-popover",
 ].join(",");
 // Written by other people: names, release notes, subtitles, and the panels of this fork
-const LEFT_ALONE = ".enhanced-mod-name, .enhanced-mod-version, .enhanced-markdown, .subsync-cue-text, .enhanced-font-item-name, #voidThemePanel, #voidLookPanel, script, style, textarea";
+const LEFT_ALONE = ".enhanced-mod-name, .enhanced-mod-version, .enhanced-markdown, .subsync-cue-text, .enhanced-font-item-name, #voidLookPanel, script, style, textarea";
 const ATTRIBUTES = ["title", "aria-label", "placeholder"];
 
 /** What was in English, to change language without reopening the page. */

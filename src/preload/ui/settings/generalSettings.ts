@@ -10,6 +10,8 @@ import { getLogger } from "../../../utils/logger";
 import { discordTracker } from "../discordTracker";
 import { SETTINGS_KEY } from "../../../discord-card/settings";
 import { SKIP_KEY } from "../../../skip/player";
+import { LOOK_KEY } from "../../../look/settings";
+import { DETAILS_KEY } from "../../../details/page";
 import { appendCardSettings } from "../../../discord-card/settingsPanel";
 import { isOwnTheme } from "../../../themes/palettes";
 import { getTransparencyStatus, setTransparencyStatusCache } from "../titleBar";
@@ -32,6 +34,8 @@ const BACKUP_STORAGE_KEYS: readonly string[] = [
     STORAGE_KEYS.DISCORD_RPC,
     SETTINGS_KEY,
     SKIP_KEY,
+    LOOK_KEY,
+    DETAILS_KEY,
     STORAGE_KEYS.CHECK_UPDATES_ON_STARTUP,
     STORAGE_KEYS.AUTO_DOWNLOAD_UPDATES,
     STORAGE_KEYS.INCLUDE_PREVIEW_UPDATES,

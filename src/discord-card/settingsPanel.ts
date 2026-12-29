@@ -3,6 +3,7 @@
 import { ipcRenderer } from "electron";
 import { createOptionRow, createSelectOption, createSubsectionTitle, createTextInput, createToggleOption } from "../components/ui-controls/uiControls";
 import DiscordPresence from "../core/DiscordPresence";
+import { createDetailsSettings, render as renderDetails } from "../details/settingsPanel";
 import { applyLanguage } from "../i18n/page";
 import { CARD_IPC } from "./channels";
 import type { CardSettings } from "./settings";
@@ -12,12 +13,13 @@ import { LANG_NAMES, LANGS, resolveLang, UI_TEXTS } from "./texts";
 
 export async function appendCardSettings(category: HTMLElement): Promise<void> {
     const panel = document.createElement("div");
-    category.appendChild(panel);
+    const details = createDetailsSettings();
+    category.append(panel, details);
     const system = await ipcRenderer.invoke(CARD_IPC.LANGUAGE).catch(() => navigator.language) as string;
-    render(panel, system);
+    render(panel, system, () => void renderDetails(details));
 }
 
-function render(panel: HTMLElement, systemLanguage: string): void {
+function render(panel: HTMLElement, systemLanguage: string, onLanguage: () => void): void {
     const cfg = DiscordPresence.settings();
     const lang = cfg.language === "auto" ? resolveLang(systemLanguage) : cfg.language;
     const tx = UI_TEXTS[lang];
@@ -58,8 +60,9 @@ function render(panel: HTMLElement, systemLanguage: string): void {
             value: cfg.language,
             onChange: (v) => {
                 save({ language: v as CardSettings["language"] });
-                render(panel, systemLanguage);
+                render(panel, systemLanguage, onLanguage);
                 applyLanguage();
+                onLanguage();
             },
         }).row,
         createSubsectionTitle(skip.title),
