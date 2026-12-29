@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, "../..");
 if (!process.versions.electron) {
     const env = { ...process.env };
     delete env.ELECTRON_RUN_AS_NODE;
-    const args = [__filename, "--no-stremio-server", "--test-bridge", "--lang=pt-BR", ...process.argv.slice(2)];
+    const args = [__filename, "--no-stremio-server", "--test-bridge", ...process.argv.slice(2)];
     if (process.platform === "linux") args.push("--no-sandbox");
     const { status } = require("node:child_process").spawnSync(require("electron"), args, { stdio: "inherit", env, timeout: 180_000 });
     process.exit(status ?? 1);
@@ -30,6 +30,8 @@ if (process.platform !== "win32") process.env.XDG_RUNTIME_DIR = dir;
 app.commandLine.appendSwitch("user-data-dir", userData);
 app.setPath("userData", userData);
 const useMpv = process.argv.includes("--mpv");
+// The app looks for libmpv next to its entry point, which here is this file
+if (process.platform === "win32") process.env.ELECTRON_LIBMPV_PATH ??= path.join(root, "resources", "libmpv", `win-${process.arch}`, "libmpv-2.dll");
 if (!useMpv) fs.writeFileSync(path.join(userData, "player-settings.json"), JSON.stringify({ videoPlayer: "html5" }));
 
 const KEY = "SECRETSESSIONKEY123==";
@@ -152,10 +154,15 @@ async function run() {
     const at = (c) => (c.timestamps?.start ? (c.at - c.timestamps.start) / 1000 : NaN);
     const ep = (n) => `#/player/s/${encodeURIComponent("https://a/manifest.json")}/${encodeURIComponent("https://b/manifest.json")}/series/tt0903747/${encodeURIComponent(`tt0903747:2:${n}`)}`;
 
+    if (useMpv) assert.ok(require(path.join(root, "dist/controllers/mpvPlayerController.js")).mpvPlayerController.isAvailable(), "embedded mpv did not load");
     await step("off by default", async () => { await sleep(1000); assert.equal(cards.length, 0); });
     await step("menu, in the system language", async () => {
+        const { CARD_TEXTS, resolveLang } = require(path.join(root, "dist/discord-card/texts.js"));
+        const lang = resolveLang(app.getPreferredSystemLanguages()[0]);
         await configure({});
-        await until(() => cards.at(-1)?.details === "Navegando no catálogo", "menu card");
+        await until(() => cards.at(-1)?.details === CARD_TEXTS[lang].menuDetails, `menu card in ${lang}`);
+        await configure({ language: "pt-BR" }); // the rest of the test reads Portuguese texts
+        await until(() => cards.at(-1)?.details === "Navegando no catálogo", "menu card in the chosen language");
     });
     await step("details page", async () => {
         await go("#/detail/series/tt0903747");
@@ -206,12 +213,12 @@ async function run() {
     });
     await step("privacy", async () => {
         player.stop();
+        const from = cards.length; // reloading stays in the player, so the private card may come right away
         await configure({ privacy: true, language: "en" });
         await go("#/");
         await go(ep(2));
         await sleep(300);
         player.load();
-        const from = cards.length;
         const c = await until(() => cards.length > from && cards.at(-1).details === "Watching something on Stremio" && cards.at(-1), "private card", 30_000);
         assert.doesNotMatch(JSON.stringify(c), /Breaking|tt0903747|Episode/);
     });

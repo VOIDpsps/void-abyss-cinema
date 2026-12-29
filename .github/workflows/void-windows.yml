@@ -31,6 +31,7 @@ jobs:
       - run: npx --yes @electron/rebuild -f --arch=x64 -o electron-libmpv
       - run: npm run dist
       - run: npm test
+      - run: node ./scripts/bundle-libmpv.js --platform win --arch x64
       - name: Card in the real app, embedded mpv
         run: npm run test:e2e:card -- --mpv
       - run: npm run build:win:x64 -- --publish never
