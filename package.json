@@ -13,6 +13,7 @@
 		"test:e2e:ui": "node tests/e2e/ui-coverage.js",
 		"test:e2e:features": "node tests/e2e/features-risks.js",
 		"test:e2e:card": "node tests/e2e/discord-card.js",
+		"test:e2e:themes": "node tests/e2e/themes.js",
 		"dev": "node -e \"console.clear()\" && npm run dist && npx electron --log-level=3 . --devtools",
 		"bundle:libmpv": "node ./scripts/bundle-libmpv.js",
 		"build": "npm run dist && npm run bundle:libmpv && electron-builder",

@@ -53,3 +53,11 @@ Keep the release title as `vX.Y.Z`: the app reads the version from it. The origi
 - `tar`, `node-gyp`, `minimatch`, `semver`: fixed versions of tools that only run while installing or building.
 - `@kmamal/sdl` uses `tar` in its install script and does not work with the fixed version (8.x). It gets `vendor/sdl-tar` instead, a few lines that unpack its release with the system's `tar`. Drop it when `@kmamal/sdl` supports `tar` 8. `npm ls` calls it "invalid"; that is only about how the path is written.
 - `build.files` leaves both out of the app, which never uses them, and also the development files and `resources/`, whose libmpv is added by `extraResources`. Up to 0.2.0 the app carried `tar` 7.5.24 without using it.
+
+## Own themes
+
+`src/themes`: `palettes.ts` makes every theme from one recipe (hue + dark or light), `apply.ts` puts it on the page, `panel.ts` is the picker. The original's files only have small hooks: `applyTheme.ts`, `initialization.ts`, `settingsInjector.ts`, `generalSettings.ts`. `scripts/rebrand.js` also turns the fixed white of the settings pages into a variable, on `dist`.
+
+- `tests/unit/themes.test.js` measures the contrast of all of them.
+- `npm run test:e2e:themes` opens each one on the real Stremio interface, from a local build of [stremio-web](https://github.com/Stremio/stremio-web).
+- Stremio has its own themes and a floating menu for its supporters. They are paid features: we do not copy, enable or imitate them.

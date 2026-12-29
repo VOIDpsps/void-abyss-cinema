@@ -6,6 +6,7 @@ import Helpers from "../../utils/Helpers";
 import logger from "../../utils/logger";
 import { STORAGE_KEYS, FILE_EXTENSIONS, TIMEOUTS } from "../../constants";
 import { modController } from "../ui/mod/modController";
+import { ownThemeElement, syncScheme } from "../../themes/apply";
 
 export function initializeUserSettings(): void {
     const defaults: Record<string, string> = {
@@ -35,6 +36,14 @@ export function applyUserTheme(): void {
     
     if (!currentTheme || currentTheme === "Default") {
         localStorage.setItem(STORAGE_KEYS.CURRENT_THEME, "Default");
+        return;
+    }
+
+    const own = ownThemeElement(currentTheme);
+    if (own) {
+        document.getElementById("activeTheme")?.remove();
+        document.head.appendChild(own);
+        syncScheme(currentTheme);
         return;
     }
 

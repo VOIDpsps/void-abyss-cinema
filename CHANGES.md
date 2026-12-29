@@ -2,6 +2,11 @@
 
 What this fork changes. For Stremio Enhanced itself, see [changelog.md](changelog.md).
 
+## 0.3.0 (in progress)
+
+- **16 themes of our own**, in Settings > Themes: Void, Pink, Coral, Peach, Butter, Mint, Sky and Lavender, each in a dark and a light version, in soft colors. They come with the app, with no download, and are kept after a restart.
+- The settings pages of the app are now readable in a light theme.
+
 ## 0.2.2
 
 - **Smaller:** the video engine came twice inside the app. The installer goes from 210 MB to about 165 MB.

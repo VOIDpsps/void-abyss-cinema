@@ -7,6 +7,8 @@ import { CLASSES, STORAGE_KEYS } from "../../constants";
 import { alertAPI } from "./alert";
 import ExtractMetaData from "../../utils/ExtractMetaData";
 import { requirementsOf } from "../../fork/themeGuard";
+import { ownThemeElement, syncScheme } from "../../themes/apply";
+import { refreshThemePanel } from "../../themes/panel";
 
 const logger = getLogger("applyThemeAPI");
 
@@ -24,7 +26,8 @@ export const applyThemeAPI = {
         logger.info("Attempting to apply " + theme);
 
         let themePath = "";
-        if (theme !== "Default") {
+        const own = ownThemeElement(theme);
+        if (theme !== "Default" && !own) {
             if (
                 typeof theme !== "string" ||
                 theme.length === 0 ||
@@ -82,7 +85,9 @@ export const applyThemeAPI = {
             activeThemeElement.remove();
         }
 
-        if (theme !== "Default") {      
+        if (own) {
+            document.head.appendChild(own);
+        } else if (theme !== "Default") {      
             const themeElement = document.createElement("link");
             themeElement.id = "activeTheme";
             themeElement.rel = "stylesheet";
@@ -104,6 +109,8 @@ export const applyThemeAPI = {
         }
 
         localStorage.setItem(STORAGE_KEYS.CURRENT_THEME, theme);
+        syncScheme(theme);
+        refreshThemePanel(theme);
         logger.info("Activating " + theme + " as the active theme");
 
         const newThemeElement = document.getElementById(theme);

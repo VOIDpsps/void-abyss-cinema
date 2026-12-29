@@ -9,6 +9,7 @@ import { discordTracker } from "../discordTracker";
 import { SETTINGS_KEY } from "../../../discord-card/settings";
 import { SKIP_KEY } from "../../../skip/player";
 import { appendCardSettings } from "../../../discord-card/settingsPanel";
+import { isOwnTheme } from "../../../themes/palettes";
 import { getTransparencyStatus, setTransparencyStatusCache } from "../titleBar";
 import { gpuRendererAPI } from "../../api/gpuRenderer";
 import { externalPlayerAPI } from "../../api/externalPlayer";
@@ -122,7 +123,7 @@ function applyImportedPayload(
                     continue;
                 }
             }
-            if (key === STORAGE_KEYS.CURRENT_THEME && !isSafeThemeFileName(value)) {
+            if (key === STORAGE_KEYS.CURRENT_THEME && !isSafeThemeFileName(value) && !isOwnTheme(value)) {
                 continue;
             }
             try {

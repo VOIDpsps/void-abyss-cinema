@@ -18,6 +18,8 @@ import {
     getUpdateIcon,
 } from "../../../utils/icons";
 import { modController } from "../mod/modController";
+import { applyThemeAPI } from "../../api/applyTheme";
+import { createThemePanel } from "../../../themes/panel";
 
 let isBuilding = false;
 
@@ -92,6 +94,7 @@ export function checkSettings(): void {
             const themesListEl = document.getElementById("enhanced-themes-list");
             if (themesListEl) {
                 themesListEl.insertAdjacentHTML("afterbegin", getDefaultThemeTemplate(isCurrentThemeDefault));
+                themesListEl.before(createThemePanel(localStorage.getItem(STORAGE_KEYS.CURRENT_THEME) ?? "", (t) => void applyThemeAPI.applyTheme(t)));
             } else {
                 document
                     .querySelector(SELECTORS.THEMES_CATEGORY)

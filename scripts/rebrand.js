@@ -25,3 +25,31 @@ function walk(dir, top) {
 }
 
 walk(dist, true);
+
+// The original's settings pages write in fixed white, which disappears in a light theme. Here that
+// white becomes "--void-ink", which only the app's light themes set: everywhere else it stays white.
+const INK = "var(--void-ink, 255, 255, 255)";
+const PAGES = ["components/ui-controls/uiControlsStyles.js", "components/modal/modalStyles.js", "preload/ui/settings/settingsStyles.js"];
+let inked = 0;
+for (const page of PAGES) {
+    const file = path.join(dist, page);
+    const text = fs.readFileSync(file, "utf8");
+    // Rule by rule: samples over a dark picture and colored buttons keep their white
+    const next = text.replace(/([^{}]+)\{([^{}]*)\}/g, (rule, selector, body) => {
+        if (/font-preview|variant-danger|-thumb\b(?!:)/.test(selector)) return rule;
+        const lines = body.split("\n").map((line) => {
+            if (line.includes("data:image")) return line;
+            const out = line
+                .replace(/rgba\(255, ?255, ?255, ?([\d.]+)\)/g, (_, a) => `rgba(${INK}, ${a})`)
+                .replace(/^(\s*color:\s*)#(?:fff|ffffff)\b/i, `$1rgb(${INK})`)
+                .replace(/^(\s*background-color:\s*)#1a1a24/, "$1var(--modal-background-color, #1a1a24)")
+                .replace(/^(\s*background:\s*)rgba\(16, 15, 26, 0\.98\)/, "$1var(--void-popup, rgba(16, 15, 26, 0.98))");
+            if (out !== line) inked++;
+            return out;
+        });
+        return `${selector}{${lines.join("\n")}}`;
+    });
+    fs.writeFileSync(file, next);
+}
+// A change in the original that makes this stop matching must not go unnoticed
+if (inked < 40) throw new Error(`Light themes: only ${inked} fixed whites found in the settings styles`);
