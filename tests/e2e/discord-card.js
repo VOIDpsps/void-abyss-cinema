@@ -17,8 +17,13 @@ if (!process.versions.electron) {
     delete env.ELECTRON_RUN_AS_NODE;
     const args = [__filename, "--no-stremio-server", "--test-bridge", ...process.argv.slice(2)];
     if (process.platform === "linux") args.push("--no-sandbox");
-    const { status } = require("node:child_process").spawnSync(require("electron"), args, { stdio: "inherit", env, timeout: 180_000 });
-    process.exit(status ?? 1);
+    // The app quits as usual at the end (exit code 0), so the result of the test goes through a file
+    env.CARD_TEST_RESULT = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "card-result-")), "result");
+    const { status, signal } = require("node:child_process").spawnSync(require("electron"), args, { stdio: "inherit", env, timeout: 240_000 });
+    const passed = fs.existsSync(env.CARD_TEST_RESULT) && fs.readFileSync(env.CARD_TEST_RESULT, "utf8") === "passed";
+    if (passed && status !== 0) console.error(`[card] FAIL The app did not quit cleanly (${signal ?? status}).`);
+    if (passed && status === 0) console.log("[card] PASS the app quits cleanly");
+    process.exit(passed && status === 0 ? 0 : 1);
 }
 
 const { app, protocol, session, BrowserWindow } = require("electron");
@@ -83,6 +88,7 @@ const page = `<!doctype html><meta charset="utf-8"><title>Stremio</title>
 <style>body{background:#0c0b11;color:#fff;font:15px sans-serif;margin:0;--primary-foreground-color:#fff;--primary-accent-color:#7b5bf5;--overlay-color:rgba(255,255,255,.06)}
 .settings-content-x{display:flex}.pane-x{flex:1;padding:20px}nav{width:220px;padding:20px}</style>
 <div id="app"><div id="view"></div></div><script>
+localStorage.setItem("autokillService", "false"); // leave this PC's Stremio Service alone
 localStorage.setItem("profile", JSON.stringify({ auth: { key: ${JSON.stringify(KEY)} }, settings: {} }));
 const videos = [1,2,3,4].map((n) => ({ id: "tt0903747:2:" + n, season: 2, episode: n, title: "Episode name " + n }));
 window.core = { dispatch() {}, async getState(model) {
@@ -265,10 +271,13 @@ app.whenReady().then(async () => {
     if (!useMpv) {
         require("node:child_process").execFileSync("ffmpeg", ["-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=64x36:r=2:d=600", "-c:v", "libvpx", "-g", "4", videoFile]);
     }
-    run().then(() => 0, (err) => { console.error("[card] FAIL", err); return 1; }).then((code) => {
+    run().then(() => "passed", (err) => { console.error("[card] FAIL", err); return "failed"; }).then((result) => {
+        fs.writeFileSync(process.env.CARD_TEST_RESULT, result);
         discord.close();
         for (const s of sockets) s.destroy();
-        app.exit(code);
+        // Same as "Quit" in the tray
+        require(path.join(root, "dist/controllers/trayController.js")).trayController.markQuitting();
+        app.quit();
     });
 });
 require(path.join(root, "dist/main.js"));
