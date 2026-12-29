@@ -33,8 +33,9 @@ Afterwards: `npm ci && npm run dist && npm test && npm run test:e2e:card`.
 ## Releases
 
 1. Update `version`, `package.json` and `package-lock.json` (same number) and add a section to `CHANGES.md`. Push to `main` and wait for **Windows build** to pass.
-2. In *Actions → Release → Run workflow*, it builds and tests again and creates a **draft** release with the installer, the portable version and `SHA256SUMS.txt`.
-3. Review the draft in *Releases* and press *Publish*. Installed copies are offered the update from then on.
+2. Test the files of that run on a real PC. *Scan Windows build* checks them for viruses.
+3. In *Actions → Release → Run workflow*, give the number of that run (in its address). It creates a **draft** release with exactly those files and `SHA256SUMS.txt`.
+4. Review the draft in *Releases* and press *Publish*. Installed copies are offered the update from then on.
 
 Keep the release title as `vX.Y.Z`: the app reads the version from it. The original `build.yml` would publish with the original's Flatpak identity; do not run it here.
 

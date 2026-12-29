@@ -1,10 +1,9 @@
 # Builds and tests the Windows version of this fork. It never publishes anything:
-# the files are kept as artifacts of the run. Release (fork-release.yml) reuses it.
+# the files are kept as artifacts of the run. Release (fork-release.yml) takes them from there.
 name: Windows build
 
 on:
   workflow_dispatch:
-  workflow_call:
   push:
     branches: [main]
 

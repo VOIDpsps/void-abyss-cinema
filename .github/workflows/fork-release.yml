@@ -1,40 +1,58 @@
-# Builds, tests and creates a DRAFT release. Nobody sees it until it is published by hand.
+# Creates a DRAFT release from the files of a "Windows build" run that already passed, so what is
+# published is exactly what was tested and scanned. Nobody sees it until it is published by hand.
 name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run of "Windows build" whose files will be released'
+        required: true
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    uses: ./.github/workflows/fork-windows.yml
-
   draft:
-    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
         with:
-          name: voids-abyss-cinema-windows-x64
-          path: files
-      - name: Create the draft
-        env:
-          GH_TOKEN: ${{ github.token }}
+          fetch-depth: 0
+      - name: Check the run
         run: |
           set -euo pipefail
-          VERSION="$(tr -d '[:space:]' < version)"
-          [ "$VERSION" = "$(jq -r .version package.json)" ] || { echo "::error::version and package.json differ"; exit 1; }
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run_id must be a number"; exit 1; }
+          RUN="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")"
+          [ "$(jq -r .path <<< "$RUN")" = ".github/workflows/fork-windows.yml" ] || { echo "::error::not a Windows build"; exit 1; }
+          [ "$(jq -r .conclusion <<< "$RUN")" = success ] || { echo "::error::that build did not pass"; exit 1; }
+          SHA="$(jq -r .head_sha <<< "$RUN")"
+          git merge-base --is-ancestor "$SHA" HEAD || { echo "::error::that build is not from this branch"; exit 1; }
+          VERSION="$(git show "$SHA:version" | tr -d '[:space:]')"
+          [ "$VERSION" = "$(git show "$SHA:package.json" | jq -r .version)" ] || { echo "::error::version and package.json differ"; exit 1; }
           awk -v v="## $VERSION" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGES.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGES.md has no section for $VERSION"; exit 1; }
           if gh release view "v$VERSION" >/dev/null 2>&1; then echo "::error::v$VERSION already exists"; exit 1; fi
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          name: voids-abyss-cinema-windows-x64
+          path: files
+      - name: Create the draft
+        run: |
+          set -euo pipefail
           cd files
           # GitHub turns spaces into dots; done here so that the names in SHA256SUMS.txt match
           for f in *.exe; do mv -n "$f" "${f// /.}"; done
           sha256sum *.exe | tee SHA256SUMS.txt
           gh release create "v$VERSION" *.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft \
-            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file ../notes.md
+            --target "$SHA" --title "v$VERSION" --notes-file ../notes.md
