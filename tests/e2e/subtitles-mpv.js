@@ -50,8 +50,12 @@ app.whenReady().then(async () => {
         await sleep(400);
         const file = path.join(shots, `subs-${name}.png`);
         fs.rmSync(file, { force: true });
-        mpv.command("screenshot-to-file", file, "subtitles");
-        for (let i = 0; i < 40 && !fs.existsSync(file); i++) await sleep(100);
+        // Without a graphics card the player changes to software drawing at some point, and a picture
+        // asked for right then fails
+        for (let i = 0; i < 40 && !fs.existsSync(file); i++) {
+            if (i % 10 === 0) mpv.command("screenshot-to-file", file, "subtitles");
+            await sleep(200);
+        }
         await sleep(300);
         const img = nativeImage.createFromBuffer(fs.readFileSync(file));
         const { width, height } = img.getSize();
