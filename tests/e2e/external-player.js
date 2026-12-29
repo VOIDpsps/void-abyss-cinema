@@ -24,7 +24,7 @@ setTimeout(() => process.exit(0), 9000);`, { mode: 0o755 });
     const saved = () => js(`JSON.parse(localStorage.getItem("library_recent") ?? "{}")?.items?.tt10000010?.state ?? null`);
 
     await step("closing VLC saves the position in the library", async () => {
-        await startWith({ discordCard: JSON.stringify({ language: "pt-BR" }), voidWelcome: "1", currentTheme: "Default", externalPlayer: "vlc", externalPlayerVlcPath: vlc, library_recent: null });
+        await startWith({ voidWelcome: "1", currentTheme: "Default", externalPlayer: "vlc", externalPlayerVlcPath: vlc, library_recent: null });
         await board();
         await go(address);
         await until(() => fs.existsSync(path.join(dir, "args")), "VLC");

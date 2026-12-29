@@ -54,7 +54,7 @@
 - **Skip intros, recaps and credits** with a button. If you prefer, intros and recaps can be skipped automatically, with a button to go back.
 - **Closing to the tray pauses the video**, and the card goes away.
 - **Privacy:** privacy mode, blocklist and hidden types.
-- **7 languages**, following the system: Português, English, Español, Français, Deutsch, Italiano, 日本語. They cover the card and everything the app adds; Stremio's own screens follow the language chosen there.
+- **7 languages**: Português, English, Español, Français, Deutsch, Italiano, 日本語. What the app adds follows the language chosen in Stremio (Settings → Interface). The Discord card has its own option and, on automatic, follows Windows.
 - **Other devices** (off by default): what you watch on a phone or TV with the same Stremio account.
 - **One tray icon on Windows:** the streaming server of Stremio Service runs without its own.
 
@@ -139,7 +139,7 @@ The card, skipping and title details are in **Settings → General**; the rest i
 | Setting | What it does | Default |
 |---|---|---|
 | Discord Rich Presence | Turns the card on | Off |
-| Language of the app and the card | Follows the system, or one of the 7 | Automatic |
+| Card language | Follows the system, or one of the 7 | Automatic |
 | Privacy mode | The card only says "Watching something on Stremio" | Off |
 | Blocklist | Titles that must not show, by part of the name or ID | Empty |
 | Blocked titles show | A generic card, or nothing | Generic card |
@@ -229,7 +229,7 @@ How the fork is organized, how to bring in updates and how to release: [FORK.md]
 
 ## Credits
 
-- **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced)**, by [REVENGE977](https://github.com/REVENGE977): this app is a fork of it, and most of the code comes from there, including the player, themes, plugins, controller support and updates. If you like this app, please support the original too. Its page is kept [here](../README.md).
+- **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced)**, by [REVENGE977](https://github.com/REVENGE977): this app is a fork of it, and most of the code comes from there, including the player, themes, plugins, controller support and updates. If you like this app, please support the original too.
 - **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc)**, also ours: where the Discord card and skipping come from. It started from Loukious's *StremioDiscordRichPresence*.
 - **[TheIntroDB](https://theintrodb.org)** and **[AniSkip](https://api.aniskip.com/api-docs)**: the times of intros, recaps and credits, submitted by their communities.
 - **[TMDB](https://www.themoviedb.org)**: cast, synopses and similar titles. This product uses the TMDB API but is not endorsed or certified by TMDB.

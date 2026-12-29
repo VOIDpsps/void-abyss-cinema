@@ -47,3 +47,8 @@ test("a translated text is never taken for another English one", () => {
     }
     setLang("en");
 });
+
+test("the language of Stremio, with the codes it uses now and the old ones", () => {
+    const { fromStremio } = require(path.join(dist, "i18n/live.js"));
+    for (const [code, lang] of [["pt-BR", "pt-BR"], ["pt-PT", "pt-BR"], ["por", "pt-BR"], ["en-US", "en"], ["eng", "en"], ["es-ES", "es"], ["fre", "fr"], ["ja-JP", "ja"], ["pl-PL", "en"], [undefined, "en"], ["", "en"]]) assert.equal(fromStremio(code), lang, String(code));
+});

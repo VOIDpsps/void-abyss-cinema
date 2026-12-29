@@ -9,8 +9,8 @@ The goal is to change as little as possible in the files of Stremio Enhanced, so
 | `src/fork/` | Name, folder, app id, repository, the notice in Settings, the streaming server without a tray icon, the pause when closing to the tray, the window title and the protection against themes that cover the settings |
 | `scripts/rebrand.js` | Swaps the visible name in `dist/` after compiling, so the texts in `src/` stay as in the original |
 | `src/core/DiscordPresence.ts`, `src/preload/ui/discordTracker.ts` | Replaced: same names and calls, now thin adapters to `src/discord-card/` |
-| `.github/README.md`, `README.pt-BR.md` | GitHub shows the first one instead of the original `README.md`, which is untouched |
-| `CHANGES.md` | Changes of this fork; `changelog.md` is the original's |
+| `.github/README.md`, `README.pt-BR.md` | The first one is the page of the project on GitHub |
+| `CHANGES.md` | Changes of this fork |
 | `LICENSE`, `licenses/` | GPL-3.0 of this fork, and the MIT license of Stremio Enhanced (its `LICENSE.md`), which has to stay with its code, unchanged |
 | `.github/` | Community pages and issue forms are this fork's own |
 
@@ -28,7 +28,12 @@ git merge upstream/main
 
 In a conflict:
 - `DiscordPresence.ts`, `discordTracker.ts`, icons, `version`: keep ours (`git checkout --ours <file>`), then check whether the original fixed something worth porting.
-- `LICENSE.md`, and the files of `.github/` other than `workflows/build.yml`: ours were moved or rewritten; do not bring theirs back. If the text of their license changes, copy it to `licenses/`.
+- `LICENSE.md`, and the files of `.github/`: ours were moved or rewritten; do not bring theirs back. If the text of their license changes, copy it to `licenses/`.
+- Files of the original that this project does not have, because they are about its own page, releases or Flatpak. If a merge brings them back, remove them again:
+  ```
+  git rm -r --ignore-unmatch README.md changelog.md todo.md examples flatpak build/stremio-enhanced.desktop .github/workflows/build.yml .github/FUNDING.yml tests/unit/build-workflow.test.js scripts/build-flatpak.sh scripts/lint-flatpak.sh scripts/prepare-flathub-pr.js
+  ```
+  In `images/`, only the icons are ours. `tests/unit/fork.test.js` fails if any of these is left.
 - `package.json`: keep our name, version, license, app id and repository, and take their dependencies. Then run `npm install --package-lock-only`.
 
 Afterwards: `npm ci && npm run dist && npm test && npm run test:e2e:card`.
@@ -40,7 +45,7 @@ Afterwards: `npm ci && npm run dist && npm test && npm run test:e2e:card`.
 3. In *Actions → Release → Run workflow*, give the number of that run (in its address). It creates a **draft** release with exactly those files and `SHA256SUMS.txt`.
 4. Review the draft in *Releases* and press *Publish*. Installed copies are offered the update from then on.
 
-Keep the release title as `vX.Y.Z`: the app reads the version from it. The original `build.yml` would publish with the original's Flatpak identity; do not run it here.
+Keep the release title as `vX.Y.Z`: the app reads the version from it.
 
 ## Pinned binaries
 
@@ -68,6 +73,12 @@ The original writes its interface in English inside each file. Instead of editin
 
 - `npm run test:e2e:language` opens every settings page in Portuguese and lists what is still in English: run it after each merge.
 - The Install button of the marketplace is recognized by its English `title`, so that one is not translated.
+
+What the app adds follows the language of Stremio's interface (`forkLang`); only the Discord card has an option of its own.
+
+## Subtitles and pause (`src/subtitles`)
+
+Stremio only sends mpv the color of the background; `box.ts` turns the box on, which mpv needs since 0.38. `fonts.ts` lists the fonts that come with the app, in `assets/fonts`. `npm run test:e2e:subtitles` draws subtitles with the real mpv and measures the picture, also on every Windows build; `test:e2e:minimize` plays in Stremio's player and minimizes it.
 
 ## Title details (`src/details`)
 

@@ -54,7 +54,7 @@
 - **Pular abertura, recapitulação e créditos** com um botão. Se preferir, a abertura e a recapitulação podem ser puladas automaticamente, com um botão para voltar.
 - **Fechar para a bandeja pausa o vídeo**, e o card some.
 - **Privacidade:** modo privacidade, lista de bloqueio e tipos ocultos.
-- **7 idiomas**, seguindo o do sistema: Português, English, Español, Français, Deutsch, Italiano, 日本語. Valem para o card e para tudo o que o app acrescenta; as telas do próprio Stremio seguem o idioma escolhido nele.
+- **7 idiomas**: Português, English, Español, Français, Deutsch, Italiano, 日本語. O que o app acrescenta segue o idioma escolhido no Stremio (Settings → Interface). O card do Discord tem a opção dele e, no automático, segue o do Windows.
 - **Outros aparelhos** (desligado por padrão): o que você assiste no celular ou na TV com a mesma conta do Stremio.
 - **Um ícone só na bandeja do Windows:** o servidor de streaming do Stremio Service roda sem o ícone dele.
 
@@ -139,7 +139,7 @@ O card, o pular e as informações dos títulos ficam em **Settings → Geral**;
 | Ajuste | O que faz | Padrão |
 |---|---|---|
 | Mostrar no Discord | Liga o card | Desligado |
-| Idioma do app e do card | Segue o sistema, ou um dos 7 | Automático |
+| Idioma do card | Segue o sistema, ou um dos 7 | Automático |
 | Modo privacidade | O card só diz "Assistindo algo no Stremio" | Desligado |
 | Lista de bloqueio | Títulos que não devem aparecer, por parte do nome ou ID | Vazia |
 | Títulos bloqueados mostram | Um card genérico, ou nada | Card genérico |
@@ -229,7 +229,7 @@ Como o fork é organizado, como trazer atualizações e como lançar versões: [
 
 ## Créditos
 
-- **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced)**, de [REVENGE977](https://github.com/REVENGE977): este app é um fork dele, e a maior parte do código vem de lá, incluindo o player, os temas, os plugins, o suporte a controles e as atualizações. Se você gosta deste app, apoie também o original. A página dele está guardada [aqui](README.md) (em inglês).
+- **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced)**, de [REVENGE977](https://github.com/REVENGE977): este app é um fork dele, e a maior parte do código vem de lá, incluindo o player, os temas, os plugins, o suporte a controles e as atualizações. Se você gosta deste app, apoie também o original.
 - **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc)**, também nosso: de onde vêm o card do Discord e o pular. Ele começou a partir do *StremioDiscordRichPresence*, de Loukious.
 - **[TheIntroDB](https://theintrodb.org)** e **[AniSkip](https://api.aniskip.com/api-docs)**: os horários de aberturas, recapitulações e créditos, enviados pelas comunidades deles.
 - **[TMDB](https://www.themoviedb.org)**: elenco, sinopses e títulos parecidos. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.

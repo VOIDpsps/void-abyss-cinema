@@ -45,6 +45,13 @@ jobs:
       - run: node ./scripts/pinned-binaries.js
       - name: Card and skipping in the real app, embedded mpv
         run: npm run test:e2e:card -- --mpv
+      - name: Subtitles drawn by the mpv we ship
+        run: npm run test:e2e:subtitles
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: subtitles
+          path: tests/e2e/screenshots/subs-*.png
       - run: npm run build:win:x64 -- --publish never
       - name: Install it, run it with the real Stremio Service, quit
         shell: pwsh

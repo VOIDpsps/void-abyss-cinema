@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { ipcRenderer } from "electron";
-import DiscordPresence from "../core/DiscordPresence";
-import { CARD_IPC } from "../discord-card/channels";
-import { resolveLang, type Lang } from "../discord-card/texts";
+import type { Lang } from "../discord-card/texts";
+import { fromStremio } from "../i18n/live";
+import Helpers from "../utils/Helpers";
 
 export interface LookTexts {
     left: string; season: string; episode: string;
@@ -29,7 +28,7 @@ const TEXTS: Record<Lang, LookTexts> = {
         welcome: "Deixe do seu jeito", stepColor: "Escolha uma cor", stepColorDesc: "O app muda na hora, atrás desta janela.", standard: "Cores do Stremio",
         next: "Continuar", back: "Voltar", finish: "Concluir", skip: "Pular", later: "Você muda isso quando quiser em Ajustes, Temas.",
         again: "Apresentação", againDesc: "Mostra de novo as escolhas da primeira abertura.", open: "Abrir",
-        subs: "Estilo das legendas", subsDesc: "Troca a cor, o contorno e o fundo. O tamanho e a fonte não mudam. Legendas com estilo próprio (ASS) ficam como estão.", sample: "Ainda dá tempo de voltar.",
+        subs: "Estilo das legendas", subsDesc: "Troca a cor, o contorno e o fundo. O tamanho e a fonte não mudam. Legendas com estilo próprio (ASS) ficam como estão. São as mesmas cores do ajuste Player do Stremio.", sample: "Ainda dá tempo de voltar.",
         subNames: { plain: "Padrão", yellow: "Amarelo de cinema", box: "Caixa escura", soft: "Suave" },
     },
     en: {
@@ -42,7 +41,7 @@ const TEXTS: Record<Lang, LookTexts> = {
         welcome: "Make it yours", stepColor: "Choose a color", stepColorDesc: "The app changes right away, behind this window.", standard: "Stremio's colors",
         next: "Continue", back: "Back", finish: "Finish", skip: "Skip", later: "You can change this any time in Settings, Themes.",
         again: "Welcome", againDesc: "Shows the choices of the first start again.", open: "Open",
-        subs: "Subtitle style", subsDesc: "Changes the color, outline and background. Size and font stay the same. Subtitles with their own styling (ASS) are left alone.", sample: "There is still time to go back.",
+        subs: "Subtitle style", subsDesc: "Changes the color, outline and background. Size and font stay the same. Subtitles with their own styling (ASS) are left alone. These are the same colors as in Stremio's own Player settings.", sample: "There is still time to go back.",
         subNames: { plain: "Default", yellow: "Cinema yellow", box: "Dark box", soft: "Soft" },
     },
     es: {
@@ -55,7 +54,7 @@ const TEXTS: Record<Lang, LookTexts> = {
         welcome: "A tu manera", stepColor: "Elige un color", stepColorDesc: "La app cambia al momento, detrás de esta ventana.", standard: "Colores de Stremio",
         next: "Continuar", back: "Atrás", finish: "Terminar", skip: "Omitir", later: "Puedes cambiarlo cuando quieras en Ajustes, Temas.",
         again: "Bienvenida", againDesc: "Muestra de nuevo las opciones del primer inicio.", open: "Abrir",
-        subs: "Estilo de los subtítulos", subsDesc: "Cambia el color, el contorno y el fondo. El tamaño y la fuente no cambian. Los subtítulos con estilo propio (ASS) quedan igual.", sample: "Todavía hay tiempo de volver.",
+        subs: "Estilo de los subtítulos", subsDesc: "Cambia el color, el contorno y el fondo. El tamaño y la fuente no cambian. Los subtítulos con estilo propio (ASS) quedan igual. Son los mismos colores del ajuste Player de Stremio.", sample: "Todavía hay tiempo de volver.",
         subNames: { plain: "Predeterminado", yellow: "Amarillo de cine", box: "Caja oscura", soft: "Suave" },
     },
     fr: {
@@ -68,7 +67,7 @@ const TEXTS: Record<Lang, LookTexts> = {
         welcome: "À votre façon", stepColor: "Choisissez une couleur", stepColorDesc: "L'app change aussitôt, derrière cette fenêtre.", standard: "Couleurs de Stremio",
         next: "Continuer", back: "Retour", finish: "Terminer", skip: "Passer", later: "Modifiable à tout moment dans Réglages, Thèmes.",
         again: "Présentation", againDesc: "Affiche à nouveau les choix du premier démarrage.", open: "Ouvrir",
-        subs: "Style des sous-titres", subsDesc: "Change la couleur, le contour et le fond. La taille et la police restent. Les sous-titres avec leur propre style (ASS) ne changent pas.", sample: "Il est encore temps de revenir.",
+        subs: "Style des sous-titres", subsDesc: "Change la couleur, le contour et le fond. La taille et la police restent. Les sous-titres avec leur propre style (ASS) ne changent pas. Ce sont les mêmes couleurs que dans les réglages Player de Stremio.", sample: "Il est encore temps de revenir.",
         subNames: { plain: "Par défaut", yellow: "Jaune cinéma", box: "Cadre sombre", soft: "Doux" },
     },
     de: {
@@ -81,7 +80,7 @@ const TEXTS: Record<Lang, LookTexts> = {
         welcome: "Ganz nach deinem Geschmack", stepColor: "Wähle eine Farbe", stepColorDesc: "Die App ändert sich sofort hinter diesem Fenster.", standard: "Farben von Stremio",
         next: "Weiter", back: "Zurück", finish: "Fertig", skip: "Überspringen", later: "Jederzeit änderbar unter Einstellungen, Themes.",
         again: "Einführung", againDesc: "Zeigt die Auswahl vom ersten Start noch einmal.", open: "Öffnen",
-        subs: "Untertitelstil", subsDesc: "Ändert Farbe, Kontur und Hintergrund. Größe und Schrift bleiben. Untertitel mit eigenem Stil (ASS) bleiben unverändert.", sample: "Noch ist Zeit umzukehren.",
+        subs: "Untertitelstil", subsDesc: "Ändert Farbe, Kontur und Hintergrund. Größe und Schrift bleiben. Untertitel mit eigenem Stil (ASS) bleiben unverändert. Es sind dieselben Farben wie in Stremios eigenen Player-Einstellungen.", sample: "Noch ist Zeit umzukehren.",
         subNames: { plain: "Standard", yellow: "Kinogelb", box: "Dunkler Kasten", soft: "Sanft" },
     },
     it: {
@@ -94,7 +93,7 @@ const TEXTS: Record<Lang, LookTexts> = {
         welcome: "Come piace a te", stepColor: "Scegli un colore", stepColorDesc: "L'app cambia subito, dietro questa finestra.", standard: "Colori di Stremio",
         next: "Continua", back: "Indietro", finish: "Fine", skip: "Salta", later: "Puoi cambiarlo quando vuoi in Impostazioni, Temi.",
         again: "Benvenuto", againDesc: "Mostra di nuovo le scelte del primo avvio.", open: "Apri",
-        subs: "Stile dei sottotitoli", subsDesc: "Cambia colore, contorno e sfondo. Dimensione e carattere restano. I sottotitoli con stile proprio (ASS) non cambiano.", sample: "C'è ancora tempo per tornare.",
+        subs: "Stile dei sottotitoli", subsDesc: "Cambia colore, contorno e sfondo. Dimensione e carattere restano. I sottotitoli con stile proprio (ASS) non cambiano. Sono gli stessi colori delle impostazioni Player di Stremio.", sample: "C'è ancora tempo per tornare.",
         subNames: { plain: "Predefinito", yellow: "Giallo cinema", box: "Riquadro scuro", soft: "Morbido" },
     },
     ja: {
@@ -107,20 +106,25 @@ const TEXTS: Record<Lang, LookTexts> = {
         welcome: "お好みに合わせて", stepColor: "色を選ぶ", stepColorDesc: "このウィンドウの後ろで、すぐに変わります。", standard: "Stremioの色",
         next: "次へ", back: "戻る", finish: "完了", skip: "スキップ", later: "設定の「Themes」でいつでも変更できます。",
         again: "はじめの案内", againDesc: "最初の起動時の選択をもう一度表示します。", open: "開く",
-        subs: "字幕のスタイル", subsDesc: "色、縁取り、背景を変えます。サイズとフォントは変わりません。独自のスタイルがある字幕（ASS）はそのままです。", sample: "まだ戻る時間はある。",
+        subs: "字幕のスタイル", subsDesc: "色、縁取り、背景を変えます。サイズとフォントは変わりません。独自のスタイルがある字幕（ASS）はそのままです。Stremio本体のPlayer設定と同じ色です。", sample: "まだ戻る時間はある。",
         subNames: { plain: "標準", yellow: "シネマイエロー", box: "暗い背景", soft: "ソフト" },
     },
 };
 
-let system = navigator.language;
-/** Call once at the start; until then the browser's language is used. */
+let known = ""; // until Stremio saves a profile
+const saved = (): unknown => {
+    try {
+        return JSON.parse(localStorage.getItem("profile") ?? "null")?.settings?.interfaceLanguage;
+    } catch {
+        return undefined;
+    }
+};
+/** Call once at the start. */
 export async function loadLanguage(): Promise<void> {
-    system = await ipcRenderer.invoke(CARD_IPC.LANGUAGE).catch(() => system) as string;
+    const code = saved() ?? await Helpers._eval(`Promise.resolve(core.getState("ctx")).then((c) => c.profile.settings.interfaceLanguage)`).catch(() => "");
+    if (typeof code === "string") known = code;
 }
-/** The language chosen for this fork's options; the system's by default. */
-export function forkLang(): Lang {
-    const chosen = DiscordPresence.settings().language;
-    return chosen === "auto" ? resolveLang(system) : chosen;
-}
+/** The language of Stremio's interface, or English when this app has no texts in it. */
+export const forkLang = (): Lang => fromStremio(saved() ?? known);
 export const lookTexts = (): LookTexts => TEXTS[forkLang()];
 export const ALL_LOOK_TEXTS = TEXTS;

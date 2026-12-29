@@ -1,9 +1,13 @@
 # Changes in The Void's Abyss Cinema
 
-What this fork changes. For Stremio Enhanced itself, see [changelog.md](changelog.md).
+What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
-## Next
+## 0.4.1
 
+- **Subtitle background with the embedded player:** it never showed, whatever the color chosen in Stremio or in our styles. Newer versions of mpv need one more option for it.
+- **Subtitle fonts:** choosing one that Windows does not have, such as Roboto, changed nothing. Roboto and Open Sans now come with the app, and the list only offers fonts that are there.
+- **Minimizing pauses the video, and coming back resumes it.** The option existed in Stremio but was off and hard to find: it now starts on, and is also in Settings > Player of the app. Turning it off keeps it off.
+- **One language at a time:** what the app adds follows the language chosen in Stremio (Settings > Interface) instead of the one of Windows, and changes with it at once. The Discord card keeps its own option.
 - **Settings > Integrations:** Stremio's Discord option, which did nothing in this app, gives way to ours. It is the same as the one in Settings > General: turning one on or off changes both.
 - From Stremio Enhanced: the media controls of Windows show the name of the app instead of "Unknown app".
 

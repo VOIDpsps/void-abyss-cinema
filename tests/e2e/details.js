@@ -8,11 +8,11 @@ const path = require("node:path");
 const { onStremioWeb } = require("./stremio-web");
 const KEY = "0123456789abcdef0123456789abcdef";
 
-onStremioWeb(__filename, "details", async ({ js, go, shot, step, until, sleep, startWith, board }) => {
+onStremioWeb(__filename, "details", async ({ js, go, shot, step, until, sleep, startWith, board, language }) => {
     const has = (sel) => js(`!!document.querySelector(${JSON.stringify(sel)})`);
     const type = (key) => js(`(() => { const i = document.querySelector("#voidDetails-key"); i.value = ${JSON.stringify(key)}; document.querySelector("#voidDetails-save").click(); })()`);
     const status = () => js(`document.querySelector("#voidDetails-status")?.textContent`);
-    const start = async (extra = {}) => { await startWith({ discordCard: JSON.stringify({ language: "pt-BR" }), voidWelcome: "1", currentTheme: "void:void-dark", ...extra }); await board(); };
+    const start = async (extra = {}) => { await startWith({ voidWelcome: "1", currentTheme: "void:void-dark", ...extra }); await board(); await language("pt-BR"); };
 
     await step("without a key nothing changes", async () => {
         await start();

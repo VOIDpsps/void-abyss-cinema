@@ -34,6 +34,8 @@ import {
 } from "../../../components/ui-controls/uiControls";
 import { createSubtitleFontOptionRow } from "./subtitleFontOption";
 import { createSubtitlePresets } from "../../../look/subtitles";
+import { localized } from "../../../i18n/live";
+import { createPauseOption } from "../../../subtitles/page";
 
 function formatBytes(bytes: number): string {
     if (bytes >= 1024 ** 3) return `${(bytes / (1024 ** 3)).toFixed(2)} GB`;
@@ -84,7 +86,7 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
         category.appendChild(pauseOnMinimizeToggle.row);
         category.appendChild(createSubtitleFontOptionRow());
 
-        category.appendChild(createSubtitlePresets());
+        category.appendChild(localized(createSubtitlePresets));
         mpvPlayerAPI.getPlayerPrefs().then((prefs) => {
             videoPlayerSelect.value = prefs.videoPlayer;
             setSubtitleFontState(prefs.subFont ?? null);
@@ -99,6 +101,7 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
     }
 
     category.appendChild(createSubsectionTitle("Playback & Overlay"));
+    category.appendChild(createPauseOption());
 
     // Thumbnail Preview (ThumbFast) toggle
     category.appendChild(
@@ -191,7 +194,7 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
     category.appendChild(subStepOption);
 
     // Subtitle Font Family selector
-    category.appendChild(createSubtitlePresets());
+    category.appendChild(localized(createSubtitlePresets));
     category.appendChild(createSubtitleFontOptionRow());
 
     // Override Embedded ASS Subtitle Font toggle

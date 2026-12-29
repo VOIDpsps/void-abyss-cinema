@@ -90,7 +90,7 @@ const page = `<!doctype html><meta charset="utf-8"><title>Stremio</title>
 .settings-content-x{display:flex}.pane-x{flex:1;padding:20px}nav{width:220px;padding:20px}</style>
 <div id="app"><div id="view"></div></div><script>
 localStorage.setItem("autokillService", "false"); // leave this PC's Stremio Service alone
-localStorage.setItem("profile", JSON.stringify({ auth: { key: ${JSON.stringify(KEY)} }, settings: {} }));
+localStorage.setItem("profile", localStorage.getItem("profile") ?? JSON.stringify({ auth: { key: ${JSON.stringify(KEY)} }, settings: {} }));
 const videos = [1,2,3,4].map((n) => ({ id: "tt0903747:2:" + n, season: 2, episode: n, title: "Episode name " + n }));
 window.core = { dispatch() {}, async getState(model) {
   const p = location.hash.slice(2).split("/").map(decodeURIComponent);
@@ -145,6 +145,8 @@ async function run() {
     const go = (hash) => js(`location.hash = ${JSON.stringify(hash)}; 0`);
     const configure = async (cfg) => {
         await js(`localStorage.setItem("discordrichpresence", "true"); localStorage.setItem("discordCard", ${JSON.stringify(JSON.stringify(cfg))}); 0`);
+        // The rest of the app follows the language of Stremio
+        await js(`(() => { const p = JSON.parse(localStorage.getItem("profile") ?? "null") ?? {}; p.settings = { ...p.settings, interfaceLanguage: ${JSON.stringify(cfg.language ?? "eng")} }; localStorage.setItem("profile", JSON.stringify(p)); })()`);
         const loaded = new Promise((r) => win.webContents.once("did-finish-load", r));
         win.webContents.reload();
         await loaded;

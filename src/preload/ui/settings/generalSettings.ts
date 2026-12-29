@@ -322,7 +322,7 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
         },
     });
     category.appendChild(discordRow);
-    void appendCardSettings(category);
+    appendCardSettings(category);
 
     // Close to system tray
     const { row: trayRow, setChecked: setTrayChecked } = createToggleOption({

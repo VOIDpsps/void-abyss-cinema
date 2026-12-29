@@ -1,4 +1,5 @@
 import Helpers from "../../../utils/Helpers";
+import { fontAvailable } from "../../../subtitles/fonts";
 import { CLASSES } from "../../../constants";
 import {
     applySubtitleFont,
@@ -217,7 +218,7 @@ export function createSubtitleFontOptionRow(): HTMLElement {
         }
 
         const popularMatches = POPULAR_SUBTITLE_FONTS.filter((name) =>
-            !query || name.toLowerCase().includes(query)
+            (!query || name.toLowerCase().includes(query)) && fontAvailable(name, installedSet)
         );
         if (popularMatches.length > 0) {
             sections.push({

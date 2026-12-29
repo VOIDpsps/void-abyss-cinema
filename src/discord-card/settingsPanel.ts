@@ -1,27 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// The options of this fork in Settings > General, in the card's language.
-import { ipcRenderer } from "electron";
+// The options of this fork in Settings > General.
 import { createOptionRow, createSelectOption, createSubsectionTitle, createTextInput, createToggleOption } from "../components/ui-controls/uiControls";
 import DiscordPresence from "../core/DiscordPresence";
-import { createDetailsSettings, render as renderDetails } from "../details/settingsPanel";
-import { applyLanguage } from "../i18n/page";
-import { CARD_IPC } from "./channels";
+import { createDetailsSettings } from "../details/settingsPanel";
+import { localized } from "../i18n/live";
+import { forkLang } from "../look/texts";
 import type { CardSettings } from "./settings";
 import { SKIP_KEY, skipMode } from "../skip/player";
 import { SKIP_TEXTS } from "../skip/texts";
-import { LANG_NAMES, LANGS, resolveLang, UI_TEXTS } from "./texts";
+import { LANG_NAMES, LANGS, UI_TEXTS } from "./texts";
 
-export async function appendCardSettings(category: HTMLElement): Promise<void> {
-    const panel = document.createElement("div");
-    const details = createDetailsSettings();
-    category.append(panel, details);
-    const system = await ipcRenderer.invoke(CARD_IPC.LANGUAGE).catch(() => navigator.language) as string;
-    render(panel, system, () => void renderDetails(details));
+export function appendCardSettings(category: HTMLElement): void {
+    category.append(localized(createCardSettings), localized(createDetailsSettings));
 }
 
-function render(panel: HTMLElement, systemLanguage: string, onLanguage: () => void): void {
+function createCardSettings(): HTMLElement {
+    const panel = document.createElement("div");
     const cfg = DiscordPresence.settings();
-    const lang = cfg.language === "auto" ? resolveLang(systemLanguage) : cfg.language;
+    const lang = forkLang();
     const tx = UI_TEXTS[lang];
     const skip = SKIP_TEXTS[lang];
     const save = (change: Partial<CardSettings>) => DiscordPresence.saveSettings(change);
@@ -58,12 +54,7 @@ function render(panel: HTMLElement, systemLanguage: string, onLanguage: () => vo
             label: tx.language,
             options: [{ value: "auto", label: tx.languageAuto }, ...LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))],
             value: cfg.language,
-            onChange: (v) => {
-                save({ language: v as CardSettings["language"] });
-                render(panel, systemLanguage, onLanguage);
-                applyLanguage();
-                onLanguage();
-            },
+            onChange: (v) => save({ language: v as CardSettings["language"] }),
         }).row,
         createSubsectionTitle(skip.title),
         createSelectOption({
@@ -75,4 +66,5 @@ function render(panel: HTMLElement, systemLanguage: string, onLanguage: () => vo
             onChange: (v) => localStorage.setItem(SKIP_KEY, v),
         }).row,
     );
+    return panel;
 }

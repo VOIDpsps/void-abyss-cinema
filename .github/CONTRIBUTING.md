@@ -33,6 +33,6 @@ Check the [issues](https://github.com/VOIDpsps/void-abyss-cinema/issues) to avoi
 3. Create your branch from `main`, and test with `npm run dist`, `npm test` and `npm run test:e2e:card`.
 4. Your contribution is licensed under the [GPL-3.0](../LICENSE).
 
-Translations live in `src/discord-card/texts.ts` and `src/skip/texts.ts`; corrections from native speakers are welcome.
+Translations live in `src/discord-card`, `src/skip`, `src/look`, `src/themes`, `src/details` and `src/i18n`; corrections from native speakers are welcome.
 
 Everyone is expected to follow the [community rules](CODE_OF_CONDUCT.md).

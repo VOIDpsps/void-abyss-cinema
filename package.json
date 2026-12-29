@@ -1,6 +1,6 @@
 {
 	"name": "voids-abyss-cinema",
-	"version": "0.4.0",
+	"version": "0.4.1",
 	"description": "Unofficial Stremio client based on Stremio Enhanced, with a richer Discord card.",
 	"main": "./dist/main.js",
 	"scripts": {
@@ -20,6 +20,8 @@
 		"test:e2e:language": "node tests/e2e/language.js",
 		"test:e2e:details": "node tests/e2e/details.js",
 		"test:e2e:external": "node tests/e2e/external-player.js",
+		"test:e2e:subtitles": "node tests/e2e/subtitles-mpv.js",
+		"test:e2e:minimize": "node tests/e2e/minimize.js",
 		"dev": "node -e \"console.clear()\" && npm run dist && npx electron --log-level=3 . --devtools",
 		"bundle:libmpv": "node ./scripts/bundle-libmpv.js",
 		"build": "npm run dist && npm run bundle:libmpv && electron-builder",
@@ -29,10 +31,7 @@
 		"build:mac:arm64": "npm run dist && node ./scripts/bundle-libmpv.js --platform mac --arch arm64 && electron-builder --mac --arm64",
 		"build:win:x64": "npm run dist && node ./scripts/pinned-binaries.js && node ./scripts/bundle-libmpv.js --platform win --arch x64 && electron-builder --win --x64",
 		"build:win:arm64": "npm run dist && node ./scripts/bundle-libmpv.js --platform win --arch arm64 && electron-builder --win --arm64",
-		"build:win": "npm run dist && node ./scripts/bundle-libmpv.js --platform win && electron-builder --win",
-		"build:flatpak": "bash ./scripts/build-flatpak.sh",
-		"lint:flatpak": "bash ./scripts/lint-flatpak.sh",
-		"flathub:prepare": "node ./scripts/prepare-flathub-pr.js"
+		"build:win": "npm run dist && node ./scripts/bundle-libmpv.js --platform win && electron-builder --win"
 	},
 	"repository": "https://github.com/VOIDpsps/void-abyss-cinema.git",
 	"publish": {
@@ -51,7 +50,6 @@
 		"@kmamal/sdl": "^0.11.13",
 		"electron-libmpv": "github:REVENGE977/electron-libmpv",
 		"marked": "^15.0.7",
-		"p-limit": "^7.2.0",
 		"unzipper": "^0.12.3",
 		"winston": "^3.11.0"
 	},
@@ -68,13 +66,6 @@
 	"optionalDependencies": {
 		"dmg-license": "^1.0.11"
 	},
-	"files": [
-		"static/**/*",
-		"!**/node_modules/*",
-		"!**/dist/*",
-		"!**/src/*",
-		"index.html"
-	],
 	"build": {
 		"appId": "io.github.voidpsps.voids-abyss-cinema",
 		"productName": "The Voids Abyss Cinema",
@@ -88,11 +79,10 @@
 			"!vendor/**",
 			"!resources",
 			"!resources/**",
-			"!{src,tests,docs,examples,flatpak,scripts,build}",
-			"!{src,tests,docs,examples,flatpak,scripts,build}/**",
+			"!{src,tests,docs,scripts,build}",
+			"!{src,tests,docs,scripts,build}/**",
 			"!*.{md,ts}",
-			"!{copyComponents.js,tsconfig.json}",
-			"!images/!(icon*)"
+			"!{copyComponents.js,tsconfig.json}"
 		],
 		"extraFiles": [
 			{
@@ -118,7 +108,8 @@
 			"**/register-scheme/node-addon-api/src/node-api.target.mk",
 			"**/electron-libmpv/build/Release/*.node",
 			"**/electron-libmpv/build/Release/electron-libmpv-helper",
-			"**/@kmamal/sdl/**"
+			"**/@kmamal/sdl/**",
+			"assets/fonts/**"
 		],
 		"nsis": {
 			"shortcutName": "The Void's Abyss Cinema",
@@ -188,10 +179,9 @@
 		}
 	},
 	"allowScripts": {
-		"electron@41.1.0": true,
+		"electron@45.4.1": true,
 		"electron-winstaller@5.4.0": true,
-		"github:REVENGE977/electron-libmpv#7397ab16a991cb0b88394f72c417edaa0aee8df4": true,
-		"github:REVENGE977/electron-libmpv#c86035bbd9252bd0f98e079bf372bbd16ccf3262": true,
+		"github:REVENGE977/electron-libmpv#560b869bfafbd2a79d73355877a677d1027c0894": true,
 		"@kmamal/sdl@0.11.13": true
 	}
 }

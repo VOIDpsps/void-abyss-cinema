@@ -5,6 +5,7 @@
 import { createToggle, type ToggleHandle } from "../components/ui-controls/uiControls";
 import { CLASSES, STORAGE_KEYS } from "../constants";
 import DiscordPresence from "../core/DiscordPresence";
+import { onLanguage } from "../i18n/live";
 import { forkLang } from "../look/texts";
 import { discordTracker } from "../preload/ui/discordTracker";
 import type { Lang } from "./texts";
@@ -90,5 +91,6 @@ export function setupIntegrationsRow(): void {
     new MutationObserver((records) => { if (records.some((r) => r.addedNodes.length)) place(); })
         .observe(document.body, { childList: true, subtree: true });
     window.addEventListener("hashchange", place);
+    onLanguage(place);
     place();
 }

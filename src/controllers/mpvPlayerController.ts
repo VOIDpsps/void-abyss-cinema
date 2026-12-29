@@ -41,6 +41,8 @@ import {
 import { sanitizeSubFont } from '../utils/SubtitleFont';
 import { getSystemFontsFallback } from '../utils/SystemFonts';
 import { interfaceZoom } from '../utils/InterfaceZoom';
+import { SubtitleBox } from '../subtitles/box';
+import { fontsDir } from '../subtitles/fonts';
 import { isWindowHidden, markWindowShown } from '../utils/WindowHide';
 
 const logger = getLogger('MpvPlayerController');
@@ -314,6 +316,7 @@ class MpvPlayerController {
     private windowVisible = true; // On macOS, also false while the window is covered by another one
     private windowHidden = false;
     private windowMinimized = false;
+    private subtitleBox: SubtitleBox | null = null;
 
     private cachedVideoParams: Record<string, unknown> | null = null;
     private cachedAudioParams: Record<string, unknown> | null = null;
@@ -547,6 +550,11 @@ class MpvPlayerController {
                 this.initialMpvAssStyleOverrides = [];
                 this.assFontOverrideApplied = false;
             }
+            this.subtitleBox = new SubtitleBox({
+                get: (name) => this.mpv!.getRawProperty(name),
+                set: (name, value) => { this.mpv!.property(name, value); },
+            });
+            if (!this.mpv.getRawProperty('sub-fonts-dir')) this.mpv.property('sub-fonts-dir', fontsDir(true));
             this.applyFrameInterpolation(Boolean(configPath));
             this.applyAspectRatio(Boolean(configPath));
             this.applySubScale(false);
@@ -2514,6 +2522,8 @@ class MpvPlayerController {
                 return;
             }
         }
+
+        if (name === 'sub-back-color') this.subtitleBox?.background(value);
 
         if (name === 'sub-font' && typeof value === 'string' && fromShell) {
             this.lastStremioSubFont = value;

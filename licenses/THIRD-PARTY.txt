@@ -21,6 +21,12 @@ ANGLE (libEGL.dll and libGLESv2.dll next to libmpv-2.dll), by the ANGLE Project 
 SDL 2, by Sam Lantinga - zlib (SDL-zlib.txt)
   https://github.com/libsdl-org/SDL
 
+Roboto (assets/fonts), by Google - Apache-2.0 (Roboto-Apache-2.0.txt)
+  https://github.com/googlefonts/roboto-2
+
+Open Sans (assets/fonts), by The Open Sans Project Authors - SIL OFL 1.1 (OpenSans-OFL.txt)
+  https://github.com/googlefonts/opensans
+
 Electron and Chromium: LICENSE.electron.txt and LICENSES.chromium.html, in the folder of the app.
 
 The npm packages (electron-libmpv, @kmamal/sdl and others) are under MIT, ISC or BSD licenses. Each one

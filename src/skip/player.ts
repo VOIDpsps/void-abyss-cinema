@@ -2,11 +2,9 @@
 // Page side: follows the player, skips and draws the button.
 import { ipcRenderer } from "electron";
 import { STORAGE_KEYS } from "../constants";
-import DiscordPresence from "../core/DiscordPresence";
 import { episodeFromId } from "../discord-card/card";
-import { CARD_IPC } from "../discord-card/channels";
 import { readPlayer } from "../discord-card/playerState";
-import { resolveLang } from "../discord-card/texts";
+import { forkLang } from "../look/texts";
 import { readPosition, seekTo } from "../preload/ui/playerPosition";
 import Helpers from "../utils/Helpers";
 import type { Episode, Segment } from "./segments";
@@ -27,7 +25,6 @@ let mine = 0; // changes with every video
 let skipper: Skipper | null = null;
 let ownButton = false; // Stremio has its own data for this episode
 let anime = false;
-let systemLanguage = navigator.language;
 let shown: { key: string; el: HTMLElement } | null = null;
 
 /** Plugins that already do this. AniSkip also skips by itself, so anime is left to it. */
@@ -46,8 +43,7 @@ function plugins(): { buttons: boolean; aniSkip: boolean } {
 }
 
 function draw(button: SkipButton | null): void {
-    const cfg = DiscordPresence.settings();
-    const tx = SKIP_TEXTS[cfg.language === "auto" ? resolveLang(systemLanguage) : cfg.language];
+    const tx = SKIP_TEXTS[forkLang()];
     const chain = button?.kind === "undo" && button.chain;
     const key = button ? `${button.kind}/${button.type}/${chain ? "chain" : ""}` : "";
     if (key === (shown?.key ?? "")) return;
@@ -109,7 +105,6 @@ function tick(): void {
 }
 
 export function setupSkip(): void {
-    ipcRenderer.invoke(CARD_IPC.LANGUAGE).then((l: string) => { systemLanguage = l; }).catch(() => {});
     let video = "";
     const onNavigation = () => {
         // The address of the player holds the episode; other changes to it do not start over

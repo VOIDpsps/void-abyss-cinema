@@ -2,6 +2,7 @@
 // Applies the layout choices. Nothing is added to or moved in Stremio's page: only attributes and one
 // stylesheet, so React keeps full control of its elements and turning an option off undoes it all.
 import Helpers from "../utils/Helpers";
+import { onLanguage } from "../i18n/live";
 import { titleInfo, watchingInfo } from "./info";
 import { LOOK_KEY, parseLook, type Look } from "./settings";
 import { LOOK_STYLE } from "./style";
@@ -37,6 +38,7 @@ export function setupLook(): void {
     document.head.append(style);
     retries = 5;
     apply();
+    onLanguage(() => { stale = true; schedule(); });
     window.addEventListener("hashchange", () => { stale = true; retries = 5; schedule(); });
 }
 

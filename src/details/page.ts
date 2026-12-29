@@ -3,6 +3,7 @@
 // the person. The synopsis is only drawn over Stremio's by the stylesheet; the rest is one block at
 // the end of the column, outside of what React manages.
 import { ipcRenderer } from "electron";
+import { onLanguage } from "../i18n/live";
 import { forkLang } from "../look/texts";
 import type { Person, Similar, TitleDetails } from "./tmdb";
 import { DETAILS_TEXTS } from "./texts";
@@ -146,6 +147,7 @@ export function setupDetails(): void {
     style.textContent = STYLE;
     document.head.append(style);
     window.addEventListener("hashchange", () => void follow());
+    onLanguage(() => void follow());
     new MutationObserver((records) => {
         if (!current || !location.hash.startsWith("#/detail") || !records.some((r) => r.addedNodes.length)) return;
         timer ??= setTimeout(() => { timer = null; draw(); }, 60);

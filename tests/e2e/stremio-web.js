@@ -88,7 +88,7 @@ const libraryItem = (n, type, video, at, of) => {
 };
 
 /** Runs `test({ win, js, go, shot, step, reload })` inside the app and exits with its result. */
-function onStremioWeb(testFile, name, test) {
+function onStremioWeb(testFile, name, test, { mpv = false } = {}) {
     if (!process.versions.electron) {
         if (!fs.existsSync(path.join(build, "index.html"))) { console.error(`No Stremio Web build in ${build}`); process.exit(1); }
         const env = { ...process.env, WEB_TEST_RESULT: path.join(fs.mkdtempSync(path.join(os.tmpdir(), "web-result-")), "result") };
@@ -104,7 +104,7 @@ function onStremioWeb(testFile, name, test) {
     process.env.APPDATA = process.env.XDG_CONFIG_HOME = dir;
     app.commandLine.appendSwitch("user-data-dir", userData);
     app.setPath("userData", userData);
-    fs.writeFileSync(path.join(userData, "player-settings.json"), JSON.stringify({ videoPlayer: "html5" }));
+    fs.writeFileSync(path.join(userData, "player-settings.json"), JSON.stringify({ videoPlayer: mpv ? "mpv" : "html5" }));
     const shots = path.join(__dirname, "screenshots");
     fs.mkdirSync(shots, { recursive: true });
 
@@ -125,6 +125,12 @@ function onStremioWeb(testFile, name, test) {
                 let done = loaded(); void win.loadURL("https://web.stremio.com/blank"); await done;
                 await js(`for (const [k, v] of Object.entries(${JSON.stringify(values)})) v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); 0`);
                 done = loaded(); void win.loadURL("https://web.stremio.com/"); await done;
+            },
+            /** What Stremio's own language option does. */
+            language: async (code) => {
+                await js(`Promise.resolve(window.__permanentCore.getState("ctx")).then((c) => window.__permanentCore.dispatch({ action: "Ctx", args: { action: "UpdateSettings", args: { ...c.profile.settings, interfaceLanguage: ${JSON.stringify(code)} } } })).then(() => 0)`);
+                await until(() => js(`JSON.parse(localStorage.getItem("profile"))?.settings?.interfaceLanguage === ${JSON.stringify(code)}`), `language ${code}`);
+                await sleep(500);
             },
             board: () => until(() => js(`document.querySelectorAll('[class*="meta-item-container"]').length > 5`), "the home screen", 60_000),
         };

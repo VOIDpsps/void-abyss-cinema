@@ -4,6 +4,7 @@
 // original creates are touched, never Stremio's own.
 import { ipcRenderer } from "electron";
 import { forkLang } from "../look/texts";
+import { languageChanged } from "./live";
 import { isEnglish, setLang, t, tHtml } from "./translate";
 
 export const LANG_IPC = "fork:language";
@@ -83,14 +84,17 @@ function onMutations(records: MutationRecord[]): void {
 
 let observing = false;
 
-/** Call at the start and whenever the language option changes. */
+/** Call at the start; then it follows the language of Stremio by itself. */
 export function applyLanguage(): void {
     const lang = forkLang();
     const changed = setLang(lang);
     ipcRenderer.send(LANG_IPC, lang);
     if (!observing) {
         observing = true;
+        window.addEventListener("stremio-enhanced-profile-changed", applyLanguage); // see profileSyncBridge.ts
         new MutationObserver(onMutations).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ATTRIBUTES });
     }
-    if (changed) for (const el of document.querySelectorAll(ROOTS)) translateTree(el);
+    if (!changed) return;
+    for (const el of document.querySelectorAll(ROOTS)) translateTree(el);
+    languageChanged();
 }

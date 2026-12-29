@@ -44,3 +44,9 @@ test("pinned binaries: every file has a hash, and the notices name the same mpv"
     const notices = fs.readFileSync(path.join(__dirname, "../../licenses/THIRD-PARTY.txt"), "utf8");
     assert.ok(notices.includes(`/tree/${commit}`), "licenses/THIRD-PARTY.txt names another mpv");
 });
+
+test("no files that only make sense in the original project", () => {
+    const root = path.resolve(__dirname, "../..");
+    for (const f of ["README.md", "changelog.md", "todo.md", "examples", "flatpak", "build/stremio-enhanced.desktop", ".github/workflows/build.yml", ".github/FUNDING.yml", "scripts/build-flatpak.sh", "scripts/lint-flatpak.sh", "scripts/prepare-flathub-pr.js"]) assert.ok(!fs.existsSync(path.join(root, f)), f);
+    assert.deepEqual(fs.readdirSync(path.join(root, "images")).sort(), ["icon.icns", "icon.ico", "icon.png"]);
+});
