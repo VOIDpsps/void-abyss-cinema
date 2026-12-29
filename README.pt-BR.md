@@ -149,6 +149,12 @@ Fechar manda o app para a bandeja e pausa o vídeo. Para sair, use **Quit** no m
 </details>
 
 <details>
+<summary><b>Um tema quebrou a tela e não consigo tirá-lo</b></summary>
+
+Clique com o botão direito no ícone da bandeja e escolha **Use the Default Theme**.
+</details>
+
+<details>
 <summary><b>Este app ou o StremioRPC?</b></summary>
 
 - **Este app:** um cliente completo do Stremio, com o card e o pular embutidos.
@@ -195,7 +201,7 @@ Como o fork é organizado, como trazer atualizações e como lançar versões: [
 - **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced)**, de [REVENGE977](https://github.com/REVENGE977): este app é um fork dele, e a maior parte do código vem de lá, incluindo o player, os temas, os plugins, o suporte a controles e as atualizações. Se você gosta deste app, apoie também o original. A página dele está guardada [aqui](README.md) (em inglês).
 - **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc)**, também nosso: de onde vêm o card do Discord e o pular. Ele começou a partir do *StremioDiscordRichPresence*, de Loukious.
 - **[TheIntroDB](https://theintrodb.org)** e **[AniSkip](https://api.aniskip.com/api-docs)**: os horários de aberturas, recapitulações e créditos, enviados pelas comunidades deles.
-- **[mpv](https://mpv.io)**: o motor que reproduz os vídeos.
+- **[mpv](https://mpv.io)**: o motor que reproduz os vídeos. As outras bibliotecas e as licenças delas estão em [THIRD-PARTY.txt](licenses/THIRD-PARTY.txt).
 
 ## Licença
 

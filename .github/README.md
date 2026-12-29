@@ -149,6 +149,12 @@ Closing sends it to the tray and pauses the video. To quit, use **Quit** in the 
 </details>
 
 <details>
+<summary><b>A theme broke the screen and I cannot turn it off</b></summary>
+
+Right-click the tray icon and choose **Use the Default Theme**.
+</details>
+
+<details>
 <summary><b>This app or StremioRPC?</b></summary>
 
 - **This app:** a complete Stremio client with the card and skipping built in.
@@ -195,7 +201,7 @@ How the fork is organized, how to bring in updates and how to release: [FORK.md]
 - **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced)**, by [REVENGE977](https://github.com/REVENGE977): this app is a fork of it, and most of the code comes from there, including the player, themes, plugins, controller support and updates. If you like this app, please support the original too. Its page is kept [here](../README.md).
 - **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc)**, also ours: where the Discord card and skipping come from. It started from Loukious's *StremioDiscordRichPresence*.
 - **[TheIntroDB](https://theintrodb.org)** and **[AniSkip](https://api.aniskip.com/api-docs)**: the times of intros, recaps and credits, submitted by their communities.
-- **[mpv](https://mpv.io)**: the engine that plays the videos.
+- **[mpv](https://mpv.io)**: the engine that plays the videos. The other libraries and their licenses are in [THIRD-PARTY.txt](../licenses/THIRD-PARTY.txt).
 
 ## License
 
