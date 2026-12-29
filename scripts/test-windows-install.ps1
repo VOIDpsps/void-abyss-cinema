@@ -22,6 +22,14 @@ $link = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:Program
 if (-not $link) { throw 'No Start menu shortcut.' }
 Write-Host "Installed in $($uninstall.DirectoryName)"
 
+# The video engine once, outside app.asar, and the licenses of what comes with the app
+$asar = Get-Item (Join-Path $uninstall.DirectoryName 'resources\app.asar')
+if ($asar.Length -gt 40MB) { throw "app.asar has $([int]($asar.Length / 1MB)) MB: something that does not belong there went in." }
+foreach ($file in 'resources\libmpv\libmpv-2.dll', 'licenses\THIRD-PARTY.txt', 'licenses\GPL-3.0.txt') {
+    if (-not (Test-Path (Join-Path $uninstall.DirectoryName $file))) { throw "$file is missing." }
+}
+Write-Host "PASS setup $([int]($setup.Length / 1MB)) MB, app.asar $([int]($asar.Length / 1MB)) MB"
+
 $data = Join-Path $work 'data'
 New-Item -ItemType Directory -Force $data | Out-Null
 [IO.File]::WriteAllText((Join-Path $data 'use_stremio_service_for_streaming'), '1')
@@ -44,6 +52,7 @@ if (Get-Process stremio-service -ErrorAction SilentlyContinue) { throw 'Stremio 
 Write-Host 'PASS the streaming server answers, without Stremio Service in the tray'
 
 $app.Refresh()
+if ($app.MainWindowTitle -notmatch "The Void's Abyss Cinema") { throw "Window title: $($app.MainWindowTitle)" }
 if (-not $app.CloseMainWindow()) { throw 'The app has no window.' }
 if (-not $app.WaitForExit(20000)) { throw 'The app did not quit.' }
 Start-Sleep 2

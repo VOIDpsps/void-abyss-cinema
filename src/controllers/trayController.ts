@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { IPC_CHANNELS } from '../constants';
 import { getLogger } from '../utils/logger';
+import { defaultThemeItem } from '../fork/themeGuard';
 import { isWindowFullscreen, setWindowFullscreen } from '../utils/WindowFullscreen';
 
 const logger = getLogger('TrayController');
@@ -171,6 +172,7 @@ export const trayController = {
                         label: closeToTrayEnabled ? 'Show / Hide Stremio Enhanced' : 'Show Stremio Enhanced',
                         click: toggleWindow,
                     },
+                    defaultThemeItem(getMainWindow, showWindow),
                     { type: 'separator' },
                     {
                         label: 'Quit',

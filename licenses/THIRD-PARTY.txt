@@ -1,0 +1,30 @@
+The Void's Abyss Cinema is distributed under the GNU General Public License, version 3 (GPL-3.0.txt).
+Its source code: https://github.com/VOIDpsps/void-abyss-cinema
+
+It is a fork of Stremio Enhanced, by REVENGE977 - MIT (stremio-enhanced-MIT.txt)
+  https://github.com/REVENGE977/stremio-enhanced
+
+It comes with these programs and libraries of other authors, unchanged:
+
+mpv (libmpv-2.dll), by the mpv, mplayer2 and MPlayer authors - GPL-2.0-or-later. This build also has
+FFmpeg and other libraries linked in, and as a whole is under GPL-3.0-or-later (GPL-3.0.txt).
+  mpv source of this build: https://github.com/mpv-player/mpv/tree/ec8b33a694830f50e9eb77e98de522963db94eb4
+  FFmpeg:                   https://ffmpeg.org
+  Build, with the recipe and sources of every library:
+    https://github.com/zhongfly/mpv-winbuild
+    https://github.com/zhongfly/mpv-winbuild-cmake
+
+ANGLE (libEGL.dll and libGLESv2.dll next to libmpv-2.dll), by the ANGLE Project Authors - BSD-3-Clause
+(ANGLE-BSD-3-Clause.txt)
+  https://chromium.googlesource.com/angle/angle, built by https://github.com/mmozeiko/build-angle
+
+SDL 2, by Sam Lantinga - zlib (SDL-zlib.txt)
+  https://github.com/libsdl-org/SDL
+
+Electron and Chromium: LICENSE.electron.txt and LICENSES.chromium.html, in the folder of the app.
+
+The npm packages (electron-libmpv, @kmamal/sdl and others) are under MIT, ISC or BSD licenses. Each one
+keeps its license file in its own folder inside resources\app.asar.
+
+If you cannot get the source of any of these from the addresses above, open an issue at
+https://github.com/VOIDpsps/void-abyss-cinema/issues and we will help you get it.

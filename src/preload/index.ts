@@ -3,6 +3,7 @@ import DiscordPresence from "../core/DiscordPresence";
 import { discordTracker } from "./ui/discordTracker";
 import { setupSkip } from "../skip/player";
 import { setupPauseInTray } from "../fork/pauseInTray";
+import { DEFAULT_THEME } from "../fork/themeGuard";
 import EmbeddedSubtitles from "./ui/EmbeddedSubtitles";
 import AudioTracks from "./ui/AudioTracks";
 import VolumePersistency from "../utils/VolumePersistency";
@@ -237,6 +238,7 @@ window.addEventListener("load", () => {
 
     setupSkip();
     setupPauseInTray();
+    ipcRenderer.on(DEFAULT_THEME, () => void applyThemeAPI.applyTheme("Default"));
 
     // Discord RPC
     if (localStorage.getItem(STORAGE_KEYS.DISCORD_RPC) === "true") {

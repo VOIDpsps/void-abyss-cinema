@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: GPL-3.0-only
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const Module = require("module");
+const path = require("path");
+
+const load = Module._load;
+Module._load = function (request, ...rest) { return request === "electron" ? { app: { on() {} } } : load.call(this, request, ...rest); };
+const { windowTitle } = require("../../dist/fork/windowTitle.js");
+const { requirementsOf, defaultThemeItem, DEFAULT_THEME } = require("../../dist/fork/themeGuard.js");
+Module._load = load;
+
+test("window title: our name instead of Stremio's, keeping the rest", () => {
+    const name = "The Void's Abyss Cinema";
+    assert.equal(windowTitle("Stremio - Freedom to Stream"), name);
+    assert.equal(windowTitle("Stremio"), name);
+    assert.equal(windowTitle(""), name);
+    assert.equal(windowTitle("Dune - Stremio"), `Dune - ${name}`);
+});
+
+test("Modern Glass asks for the plugin it does not declare; declared ones are kept", () => {
+    assert.deepEqual(requirementsOf("liquid-glass.theme.css", undefined), ["horizontal-navigation.plugin.js"]);
+    assert.deepEqual(requirementsOf("liquid-glass.theme.css", ["a.plugin.js", "horizontal-navigation.plugin.js"]), ["a.plugin.js", "horizontal-navigation.plugin.js"]);
+    assert.deepEqual(requirementsOf("other.theme.css", undefined), []);
+});
+
+test("the tray item shows the window and asks the page for the default theme", () => {
+    const calls = [];
+    const win = { isDestroyed: () => false, webContents: { send: (channel) => calls.push(channel) } };
+    defaultThemeItem(() => win, () => calls.push("show")).click();
+    assert.deepEqual(calls, ["show", DEFAULT_THEME]);
+    assert.doesNotThrow(() => defaultThemeItem(() => null, () => {}).click());
+});
+
+test("pinned binaries: every file has a hash, and the notices name the same mpv", () => {
+    const { fallback, ...files } = require("../../scripts/pinned-binaries.json");
+    for (const [name, { sha256, from }] of Object.entries(files)) {
+        assert.match(sha256, /^[0-9a-f]{64}$/, name);
+        assert.match(from, /^https:\/\/github\.com\//, name);
+    }
+    assert.match(fallback, /VOIDpsps\/void-abyss-cinema\/releases\/download\//);
+    const commit = /git-([0-9a-f]+)\.7z$/.exec(files["libmpv-2.dll"].from)[1];
+    const notices = fs.readFileSync(path.join(__dirname, "../../licenses/THIRD-PARTY.txt"), "utf8");
+    assert.ok(notices.includes(`/tree/${commit}`), "licenses/THIRD-PARTY.txt names another mpv");
+});

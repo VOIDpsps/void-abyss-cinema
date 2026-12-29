@@ -2,6 +2,14 @@
 
 What this fork changes. For Stremio Enhanced itself, see [changelog.md](changelog.md).
 
+## 0.2.2
+
+- **Smaller:** the video engine came twice inside the app. The installer goes from 210 MB to about 145 MB.
+- **A theme can no longer lock you out.** The tray menu has "Use the Default Theme", and Modern Glass asks for the plugin it needs (Horizontal Navigation) before it is applied: without it, an invisible bar covered the settings.
+- The window has the app's name instead of "Stremio - Freedom to Stream".
+- The licenses of mpv, ANGLE and SDL come with the app, in the `licenses` folder.
+- The video engine is now a fixed version, the same as in 0.2.1, instead of the latest on the day of the build.
+
 ## 0.2.1
 
 - **Skipping intros and recaps automatically is now off by default:** a button shows instead. To turn it on, choose "Skip automatically" in Settings → General.

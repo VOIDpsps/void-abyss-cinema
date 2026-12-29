@@ -1,0 +1,15 @@
+{
+	"libmpv-2.dll": {
+		"sha256": "4e30aa3bd01b919a95f8e3cd8139c71332e1e9423d3e9ace58d9a91c9b1095cc",
+		"from": "https://github.com/zhongfly/mpv-winbuild/releases/download/2026-12-28-ec8b33a694/mpv-dev-x86_64-20261228-git-ec8b33a694.7z"
+	},
+	"libEGL.dll": {
+		"sha256": "fde27b6873f4513344144d3ef99fdb933e629e11342559f7a47999ea616c58e1",
+		"from": "https://github.com/mmozeiko/build-angle/releases/download/2026-12-27/angle-x64-2026-12-27.zip"
+	},
+	"libGLESv2.dll": {
+		"sha256": "56efc9679f97c1130c169390438e98aa1e74f630c06840157f8208ce887ccc2e",
+		"from": "https://github.com/mmozeiko/build-angle/releases/download/2026-12-27/angle-x64-2026-12-27.zip"
+	},
+	"fallback": "https://github.com/VOIDpsps/void-abyss-cinema/releases/download/v0.2.1/The.Voids.Abyss.Cinema.Setup.0.2.1.exe"
+}

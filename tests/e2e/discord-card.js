@@ -295,6 +295,15 @@ async function run() {
         win.show();
         if (useMpv) ipcMain.off("mpv-set-property", onPause);
     });
+    await step("the window has our name, and the tray brings the default theme back", async () => {
+        assert.match(win.getTitle(), /The Void's Abyss Cinema$/);
+        const active = () => js(`document.getElementById("activeTheme")?.getAttribute("href") ?? null`);
+        await js(`document.head.insertAdjacentHTML("beforeend", '<link id="activeTheme" href="x.theme.css">'); localStorage.setItem("currentTheme", "x.theme.css"); 0`);
+        assert.equal(await active(), "x.theme.css");
+        win.webContents.send("fork:default-theme"); // what the tray item sends
+        await until(async () => (await active()) === null, "default theme");
+        assert.equal(await js(`localStorage.getItem("currentTheme")`), "Default");
+    });
     await step("privacy", async () => {
         player.stop();
         const from = cards.length; // reloading stays in the player, so the private card may come right away

@@ -1,6 +1,6 @@
 {
 	"name": "voids-abyss-cinema",
-	"version": "0.2.1",
+	"version": "0.2.2",
 	"description": "Unofficial Stremio client based on Stremio Enhanced, with a richer Discord card.",
 	"main": "./dist/main.js",
 	"scripts": {
@@ -20,7 +20,7 @@
 		"build:linux:arm64": "npm run dist && node ./scripts/bundle-libmpv.js --platform linux --arch arm64 && electron-builder --linux --arm64",
 		"build:mac:x64": "npm run dist && node ./scripts/bundle-libmpv.js --platform mac --arch x64 && electron-builder --mac --x64",
 		"build:mac:arm64": "npm run dist && node ./scripts/bundle-libmpv.js --platform mac --arch arm64 && electron-builder --mac --arm64",
-		"build:win:x64": "npm run dist && node ./scripts/bundle-libmpv.js --platform win --arch x64 && electron-builder --win --x64",
+		"build:win:x64": "npm run dist && node ./scripts/pinned-binaries.js && node ./scripts/bundle-libmpv.js --platform win --arch x64 && electron-builder --win --x64",
 		"build:win:arm64": "npm run dist && node ./scripts/bundle-libmpv.js --platform win --arch arm64 && electron-builder --win --arm64",
 		"build:win": "npm run dist && node ./scripts/bundle-libmpv.js --platform win && electron-builder --win",
 		"build:flatpak": "bash ./scripts/build-flatpak.sh",
@@ -78,7 +78,24 @@
 			"!node_modules/tar",
 			"!node_modules/tar/**",
 			"!vendor",
-			"!vendor/**"
+			"!vendor/**",
+			"!resources",
+			"!resources/**",
+			"!{src,tests,docs,examples,flatpak,scripts,build}",
+			"!{src,tests,docs,examples,flatpak,scripts,build}/**",
+			"!*.{md,ts}",
+			"!{copyComponents.js,tsconfig.json}",
+			"!images/!(icon*)"
+		],
+		"extraFiles": [
+			{
+				"from": "licenses",
+				"to": "licenses"
+			},
+			{
+				"from": "LICENSE",
+				"to": "licenses/GPL-3.0.txt"
+			}
 		],
 		"icon": "images/icon",
 		"directories": {

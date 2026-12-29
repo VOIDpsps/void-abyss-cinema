@@ -6,6 +6,7 @@ import logger from "./utils/logger";
 import { IPC_CHANNELS, URLS, SERVER_JS_URL } from "./constants";
 import { FORK } from "./fork/identity";
 import { watchTray } from "./fork/tray";
+import { setupWindowTitle } from "./fork/windowTitle";
 
 // Fix GTK 2/3 and GTK 4 conflict on Linux
 import { app } from 'electron';
@@ -400,6 +401,7 @@ app.on("ready", async () => {
     setupDiscordCard(() => mainWindow);
     setupSkipLookup();
     watchTray(() => mainWindow);
+    setupWindowTitle();
     testBridgeController.start(() => mainWindow, () => escExitFullscreenEnabled);
     createWindow();
     if (transparencyEnabled) initWindowControlsIPC();

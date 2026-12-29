@@ -6,6 +6,7 @@ import { getLogger } from "../../utils/logger";
 import { CLASSES, STORAGE_KEYS } from "../../constants";
 import { alertAPI } from "./alert";
 import ExtractMetaData from "../../utils/ExtractMetaData";
+import { requirementsOf } from "../../fork/themeGuard";
 
 const logger = getLogger("applyThemeAPI");
 
@@ -48,6 +49,7 @@ export const applyThemeAPI = {
                 return;
             }
             const themeMetaData = ExtractMetaData.extractMetadataFromFile(themePath);
+            if (themeMetaData) themeMetaData.requirements = requirementsOf(theme, themeMetaData.requirements);
 
             if (themeMetaData && themeMetaData.requirements && themeMetaData.requirements.length > 0) {
                 let enabledPlugins: string[] = [];

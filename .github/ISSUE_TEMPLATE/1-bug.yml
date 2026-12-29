@@ -42,7 +42,7 @@ body:
     attributes:
       label: App version / Versão do app
       description: Settings → Client Updates
-      placeholder: v0.2.1
+      placeholder: v0.2.2
     validations:
       required: true
   - type: dropdown

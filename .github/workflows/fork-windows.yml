@@ -42,7 +42,7 @@ jobs:
             echo "::warning::$flaky failed (try $try of 3)"
           done
           exit 1
-      - run: node ./scripts/bundle-libmpv.js --platform win --arch x64
+      - run: node ./scripts/pinned-binaries.js
       - name: Card and skipping in the real app, embedded mpv
         run: npm run test:e2e:card -- --mpv
       - run: npm run build:win:x64 -- --publish never

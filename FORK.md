@@ -6,7 +6,7 @@ The goal is to change as little as possible in the files of Stremio Enhanced, so
 |---|---|
 | `src/discord-card/` | The Discord card. New code, runs in the main process |
 | `src/skip/` | Skipping intros and recaps |
-| `src/fork/` | Name, folder, app id, repository, the notice in Settings, the streaming server without a tray icon and the pause when closing to the tray |
+| `src/fork/` | Name, folder, app id, repository, the notice in Settings, the streaming server without a tray icon, the pause when closing to the tray, the window title and the protection against themes that cover the settings |
 | `scripts/rebrand.js` | Swaps the visible name in `dist/` after compiling, so the texts in `src/` stay as in the original |
 | `src/core/DiscordPresence.ts`, `src/preload/ui/discordTracker.ts` | Replaced: same names and calls, now thin adapters to `src/discord-card/` |
 | `.github/README.md`, `README.pt-BR.md` | GitHub shows the first one instead of the original `README.md`, which is untouched |
@@ -42,10 +42,14 @@ Afterwards: `npm ci && npm run dist && npm test && npm run test:e2e:card`.
 
 Keep the release title as `vX.Y.Z`: the app reads the version from it. The original `build.yml` would publish with the original's Flatpak identity; do not run it here.
 
+## Pinned binaries
+
+`scripts/pinned-binaries.json` fixes the libmpv and ANGLE of the Windows version by content (SHA-256). To update them, change the addresses and hashes, test the player, set `fallback` to a release of ours that already has the new files as soon as there is one, and update `licenses/THIRD-PARTY.txt`. The author of the mpv builds deletes them after some weeks; that is what `fallback` is for, so do not delete that release.
+
 ## Dependency overrides
 
 `overrides` in `package.json` replaces versions with known vulnerabilities. Keep them when taking their `package.json`, and drop each one when the packages ask for a fixed version themselves. Check with `npm audit`.
 
 - `tar`, `node-gyp`, `minimatch`, `semver`: fixed versions of tools that only run while installing or building.
 - `@kmamal/sdl` uses `tar` in its install script and does not work with the fixed version (8.x). It gets `vendor/sdl-tar` instead, a few lines that unpack its release with the system's `tar`. Drop it when `@kmamal/sdl` supports `tar` 8. `npm ls` calls it "invalid"; that is only about how the path is written.
-- `build.files` leaves both out of the app, which never uses them. Up to 0.2.0 the app carried `tar` 7.5.24 without using it.
+- `build.files` leaves both out of the app, which never uses them, and also the development files and `resources/`, whose libmpv is added by `extraResources`. Up to 0.2.0 the app carried `tar` 7.5.24 without using it.
