@@ -39,11 +39,59 @@ Um fork do [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced
 
 ### O que vem do Stremio Enhanced
 
-- **Player mpv embutido**, com shaders de melhoria de imagem (Anime4K, FSRCNNX e outros), movimento suave e prévias na barra de progresso.
-- **Temas e plugins**, com uma aba da comunidade para instalar dentro do app.
-- **Suporte a controle** e **downloads**.
+Tudo abaixo vem do projeto original e também funciona aqui.
 
-Detalhes e imagens estão no [README dele](README.md) (em inglês).
+<table>
+<tr><td width="33%"><img src="docs/player.png" alt="Ajustes do player"></td><td width="33%"><img src="docs/marketplace.png" alt="Temas e plugins da comunidade"></td><td width="33%"><img src="docs/controller.png" alt="Ajustes do controle"></td></tr>
+<tr><td align="center"><sub>Ajustes do player</sub></td><td align="center"><sub>Temas e plugins da comunidade</sub></td><td align="center"><sub>Ajustes do controle</sub></td></tr>
+</table>
+
+**Vídeo**
+- **Player mpv embutido**, com decodificação por hardware e HDR, ou o player HTML5, se preferir.
+- **Shaders de aumento de resolução e nitidez**, trocados enquanto você assiste: Anime4K, FSRCNNX, ArtCNN e AMD CAS.
+- **Movimento suave** (interpolação de quadros) e **proporção da imagem**, com corte para preencher telas ultrawide.
+- **Picture-in-picture**, em uma janela flutuante que você move e redimensiona.
+- **Barra de progresso** com miniaturas de prévia e marcas de capítulo.
+- **Stats for Nerds:** codec, HDR, decodificação e cache, ao vivo.
+- **O seu próprio `mpv.conf`**, se você já tiver um.
+
+**Áudio e legendas**
+- **Night Mode** equilibra cenas altas e baixas; **Dialogue Boost** deixa as falas mais claras.
+- **Sincronia de legenda com um clique:** escolha a frase que acabou de ouvir e o atraso é corrigido.
+- **Fonte e tamanho da legenda**, também nas estilizadas (ASS/SSA).
+- O **volume** fica salvo.
+
+**Reprodução**
+- **Próximo episódio preparado em segundo plano**, para começar sem espera (opcional).
+- **Player externo:** VLC, MPV ou PotPlayer.
+
+**Personalização**
+- **Temas e plugins**, instalados pela loja da comunidade dentro do app ou dos seus arquivos. Os plugins acrescentam coisas como duas legendas ao mesmo tempo, assistir junto e downloads.
+- **Zoom da interface** e **janela transparente** para temas compatíveis (experimental).
+
+**Controles e sistema**
+- **Controles:** Xbox, PlayStation, Switch e genéricos, com botões configuráveis e cursor de mouse virtual (opcional).
+- **Navegação completa pelo teclado.**
+- **Ícone na bandeja**, links de addons `stremio://` e busca nos ajustes.
+- **Backup:** exporte e importe os seus ajustes e os dos plugins.
+- **Atualização por dentro do app**, com as novidades de cada versão.
+- **Servidor de streaming:** o Stremio Service ou o seu próprio `server.js`, com o estado e o botão de recarregar nos ajustes.
+
+Temas, plugins e como criá-los estão explicados no [README do Stremio Enhanced](README.md) (em inglês).
+
+### Atalhos do player
+
+| Teclas | O que fazem |
+|---|---|
+| <kbd>I</kbd> | Stats for Nerds |
+| <kbd>Shift</kbd>+<kbd>A</kbd> | Trocar a proporção da imagem |
+| <kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd> | Capítulo anterior / seguinte |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | Trocar o modo de áudio |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Sincronizar a legenda |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd> | Trocar o shader |
+| <kbd>Ctrl</kbd>+<kbd>=</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Zoom da interface, em todo o app |
+
+A maioria precisa do mpv embutido, que é o padrão. Os outros atalhos são do próprio Stremio: veja **Settings → Shortcuts**.
 
 ## Instalação (Windows)
 
@@ -62,7 +110,7 @@ Detalhes e imagens estão no [README dele](README.md) (em inglês).
 
 ## Ajustes
 
-Todos em **Settings → General**.
+O que este fork acrescenta fica em **Settings → General**; o resto, nas outras abas.
 
 <img src="docs/settings.png" alt="Ajustes do card do Discord" width="480">
 

@@ -39,11 +39,59 @@ A fork of [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced)
 
 ### From Stremio Enhanced
 
-- **Embedded mpv player**, with upscaling shaders (Anime4K, FSRCNNX and others), smooth motion and previews on the seek bar.
-- **Themes and plugins**, with a community tab to install them inside the app.
-- **Controller support** and **downloads**.
+Everything below comes from the original project and works here too.
 
-Details and screenshots are in [its README](../README.md).
+<table>
+<tr><td width="33%"><img src="../docs/player.png" alt="Player settings"></td><td width="33%"><img src="../docs/marketplace.png" alt="Community themes and plugins"></td><td width="33%"><img src="../docs/controller.png" alt="Controller settings"></td></tr>
+<tr><td align="center"><sub>Player settings</sub></td><td align="center"><sub>Community themes and plugins</sub></td><td align="center"><sub>Controller settings</sub></td></tr>
+</table>
+
+**Video**
+- **Embedded mpv player**, with hardware decoding and HDR, or the HTML5 player if you prefer.
+- **Upscaling and sharpening shaders**, switched while you watch: Anime4K, FSRCNNX, ArtCNN and AMD CAS.
+- **Smooth motion** (frame interpolation) and **aspect ratio** control, including crop to fill for ultrawide screens.
+- **Picture-in-picture**, in a floating window you can move and resize.
+- **Seek bar** with preview thumbnails and chapter marks.
+- **Stats for Nerds:** codec, HDR, decoding and cache, live.
+- **Your own `mpv.conf`**, if you already have one.
+
+**Audio and subtitles**
+- **Night Mode** evens out loud and quiet scenes; **Dialogue Boost** makes speech clearer.
+- **One-click subtitle sync:** pick the line you just heard and the delay is fixed.
+- **Subtitle font and size**, also for styled (ASS/SSA) subtitles.
+- The **volume** is remembered.
+
+**Playback**
+- **Next episode prepared in the background**, to start without waiting (optional).
+- **External player:** VLC, MPV or PotPlayer.
+
+**Customization**
+- **Themes and plugins**, installed from the community marketplace inside the app or from your own files. Plugins add things such as two subtitles at once, watching together and downloads.
+- **Interface zoom** and **transparent window** for themes that support it (experimental).
+
+**Controls and system**
+- **Controllers:** Xbox, PlayStation, Switch and generic, with remappable buttons and a virtual mouse cursor (optional).
+- **Full keyboard navigation.**
+- **Tray icon**, `stremio://` addon links and settings search.
+- **Backup:** export and import your settings and those of the plugins.
+- **Updates from inside the app**, with the release notes.
+- **Streaming server:** Stremio Service or your own `server.js`, with status and reload in the settings.
+
+Themes, plugins and how to create them are explained in the [README of Stremio Enhanced](../README.md).
+
+### Keyboard shortcuts of the player
+
+| Keys | What they do |
+|---|---|
+| <kbd>I</kbd> | Stats for Nerds |
+| <kbd>Shift</kbd>+<kbd>A</kbd> | Change the aspect ratio |
+| <kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd> | Previous / next chapter |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | Change the audio mode |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Sync the subtitle |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd> | Change the shader |
+| <kbd>Ctrl</kbd>+<kbd>=</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Interface zoom, anywhere in the app |
+
+Most of these need the embedded mpv, which is the default. The other shortcuts are Stremio's own: see **Settings → Shortcuts**.
 
 ## Installing (Windows)
 
@@ -62,7 +110,7 @@ You need Windows 10 or 11, 64-bit. For the card, the Discord desktop app must be
 
 ## Settings
 
-All in **Settings → General**. The names of the card and skipping settings follow your language.
+What this fork adds is in **Settings → General**; the rest is in the other tabs. The names of the card and skipping settings follow your language.
 
 <img src="../docs/settings.png" alt="Settings of the Discord card, in Portuguese" width="480">
 
