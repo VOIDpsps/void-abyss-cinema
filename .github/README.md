@@ -28,6 +28,7 @@
 - **Wide covers** in Continue Watching, with the episode and the minutes left.
 - **Menu at the top** (off by default), for more room for the titles.
 - **Subtitle styles** with a preview.
+- **Title details:** the cast with photos, the synopsis in your language and similar titles on the page of each movie or series. Needs a free TMDB key.
 - **A welcome** shows each choice on and off the first time; everything can be changed later in Settings > Themes.
 
 <img src="../docs/wide-covers.jpg" alt="Wide covers in Continue Watching, with the side menu">
@@ -53,7 +54,7 @@
 - **Skip intros, recaps and credits** with a button. If you prefer, intros and recaps can be skipped automatically, with a button to go back.
 - **Closing to the tray pauses the video**, and the card goes away.
 - **Privacy:** privacy mode, blocklist and hidden types.
-- **7 languages**, following the system: Português, English, Español, Français, Deutsch, Italiano, 日本語. They cover the card, skipping, themes and layout; the other settings are in English.
+- **7 languages**, following the system: Português, English, Español, Français, Deutsch, Italiano, 日本語. They cover the card and everything the app adds; Stremio's own screens follow the language chosen there.
 - **Other devices** (off by default): what you watch on a phone or TV with the same Stremio account.
 - **One tray icon on Windows:** the streaming server of Stremio Service runs without its own.
 
@@ -78,7 +79,8 @@
 
 **Playback**
 - **Next episode prepared in the background**, to start without waiting (optional).
-- **External player:** VLC, MPV or PotPlayer.
+- **External player:** VLC, MPV or PotPlayer. When it closes, Stremio remembers where you stopped.
+- **Media keys** of the keyboard and the media controls of Windows.
 
 **Customization**
 - **Themes and plugins**, installed from the community marketplace inside the app or from your own files. Plugins add things such as two subtitles at once, watching together and downloads.
@@ -130,14 +132,14 @@ You need Windows 10 or 11, 64-bit. For the card, the Discord desktop app must be
 
 ## Settings
 
-The card and skipping are in **Settings → General**; the rest is in the other tabs. The names of the card and skipping settings follow your language.
+The card, skipping and title details are in **Settings → General**; the rest is in the other tabs. The names follow your language.
 
 <img src="../docs/settings.jpg" alt="Settings of the Discord card, in Portuguese" width="480">
 
 | Setting | What it does | Default |
 |---|---|---|
 | Discord Rich Presence | Turns the card on | Off |
-| Card language | Follows the system, or one of the 7 | Automatic |
+| Language of the app and the card | Follows the system, or one of the 7 | Automatic |
 | Privacy mode | The card only says "Watching something on Stremio" | Off |
 | Blocklist | Titles that must not show, by part of the name or ID | Empty |
 | Blocked titles show | A generic card, or nothing | Generic card |
@@ -145,6 +147,7 @@ The card and skipping are in **Settings → General**; the rest is in the other 
 | Show in the menu | Card while you browse the catalog | On |
 | Show other devices | What you watch on a phone or TV | Off |
 | Intros and recaps | Show a button, skip automatically, or off | Button |
+| Cast, synopsis and similar titles | TMDB details on the page of each title | On, but only acts with a key |
 
 ## Questions
 
@@ -209,6 +212,7 @@ Something else? See [Support](SUPPORT.md) or open an [issue](https://github.com/
 - The card's code never writes your Stremio session to disk or to the log. While "other devices" is on, it is kept in memory and sent only to `api.strem.io`. The Stremio page inside the app keeps its own sign-in, as in any browser.
 - While skipping is on, TheIntroDB or AniSkip receive the title's ID and the episode number (for Kitsu titles, Kitsu receives the ID too).
 - Titles missing details are looked up on Stremio's Cinemeta by their ID.
+- With a TMDB key, TMDB receives the ID of the titles you open. The key is kept encrypted on this PC and is not part of the settings backup.
 - What the card shows goes to the Discord app on this PC.
 
 ## Building
@@ -228,6 +232,7 @@ How the fork is organized, how to bring in updates and how to release: [FORK.md]
 - **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced)**, by [REVENGE977](https://github.com/REVENGE977): this app is a fork of it, and most of the code comes from there, including the player, themes, plugins, controller support and updates. If you like this app, please support the original too. Its page is kept [here](../README.md).
 - **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc)**, also ours: where the Discord card and skipping come from. It started from Loukious's *StremioDiscordRichPresence*.
 - **[TheIntroDB](https://theintrodb.org)** and **[AniSkip](https://api.aniskip.com/api-docs)**: the times of intros, recaps and credits, submitted by their communities.
+- **[TMDB](https://www.themoviedb.org)**: cast, synopses and similar titles. This product uses the TMDB API but is not endorsed or certified by TMDB.
 - **[mpv](https://mpv.io)**: the engine that plays the videos. The other libraries and their licenses are in [THIRD-PARTY.txt](../licenses/THIRD-PARTY.txt).
 
 ## License

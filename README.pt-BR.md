@@ -28,7 +28,8 @@
 - **Capas largas** em Continuar assistindo, com o episódio e os minutos que faltam.
 - **Menu no topo** (desligado por padrão), para dar mais espaço aos títulos.
 - **Estilos de legenda** com prévia.
-- **Uma apresentação** mostra cada escolha ligada e desligada na primeira vez; tudo pode ser mudado depois em Settings > Themes.
+- **Informações dos títulos:** elenco com fotos, sinopse no seu idioma e títulos parecidos na página de cada filme ou série. Precisa de uma chave gratuita do TMDB.
+- **Uma apresentação** mostra cada escolha ligada e desligada na primeira vez; tudo pode ser mudado depois em Settings > Temas.
 
 <img src="docs/wide-covers.jpg" alt="Capas largas em Continuar assistindo, com o menu lateral">
 
@@ -44,7 +45,7 @@
 
 <table>
 <tr><td width="50%"><img src="docs/welcome.jpg" alt="A apresentação"></td><td width="50%"><img src="docs/settings-themes.jpg" alt="A escolha de cores nos ajustes"></td></tr>
-<tr><td align="center"><sub>A apresentação, na primeira abertura</sub></td><td align="center"><sub>Settings > Themes</sub></td></tr>
+<tr><td align="center"><sub>A apresentação, na primeira abertura</sub></td><td align="center"><sub>Settings > Temas</sub></td></tr>
 </table>
 
 **Card do Discord, pular e privacidade**
@@ -53,7 +54,7 @@
 - **Pular abertura, recapitulação e créditos** com um botão. Se preferir, a abertura e a recapitulação podem ser puladas automaticamente, com um botão para voltar.
 - **Fechar para a bandeja pausa o vídeo**, e o card some.
 - **Privacidade:** modo privacidade, lista de bloqueio e tipos ocultos.
-- **7 idiomas**, seguindo o do sistema: Português, English, Español, Français, Deutsch, Italiano, 日本語. Valem para o card, o pular, os temas e a aparência; os outros ajustes ficam em inglês.
+- **7 idiomas**, seguindo o do sistema: Português, English, Español, Français, Deutsch, Italiano, 日本語. Valem para o card e para tudo o que o app acrescenta; as telas do próprio Stremio seguem o idioma escolhido nele.
 - **Outros aparelhos** (desligado por padrão): o que você assiste no celular ou na TV com a mesma conta do Stremio.
 - **Um ícone só na bandeja do Windows:** o servidor de streaming do Stremio Service roda sem o ícone dele.
 
@@ -78,7 +79,8 @@
 
 **Reprodução**
 - **Próximo episódio preparado em segundo plano**, para começar sem espera (opcional).
-- **Player externo:** VLC, MPV ou PotPlayer.
+- **Player externo:** VLC, MPV ou PotPlayer. Ao fechar, o ponto em que você parou fica salvo no Stremio.
+- **Teclas de mídia** do teclado e controles de mídia do Windows.
 
 **Personalização**
 - **Temas e plugins**, instalados pela loja da comunidade dentro do app ou dos seus arquivos. Os plugins acrescentam coisas como duas legendas ao mesmo tempo, assistir junto e downloads.
@@ -122,22 +124,22 @@ A maioria precisa do mpv embutido, que é o padrão. Os outros atalhos são do p
    - `The.Voids.Abyss.Cinema.X.Y.Z.exe`: portátil, roda sem instalar.
 2. Abra o arquivo. O app não é assinado, então o SmartScreen pode avisar: **Mais informações → Executar assim mesmo**. Para conferir o arquivo antes, compare o resultado de `Get-FileHash <arquivo>` no PowerShell com o `SHA256SUMS.txt` do release.
 3. Na primeira vez, escolha o **Stremio Service**: é ele que reproduz os streams, e o app o instala se for preciso.
-4. Entre na sua conta do Stremio. Para o card, ative **Settings → General → Discord Rich Presence**.
+4. Entre na sua conta do Stremio. Para o card, ative **Settings → Geral → Mostrar no Discord**.
 
-**Atualizar:** o app procura versões novas ao abrir e as oferece em **Settings → Client Updates**.
+**Atualizar:** o app procura versões novas ao abrir e as oferece em **Settings → Atualizações**.
 
 **Desinstalar:** Configurações do Windows → Aplicativos. Os seus ajustes ficam em `%APPDATA%\voids-abyss-cinema`; apague essa pasta para removê-los também.
 
 ## Ajustes
 
-O card e o pular ficam em **Settings → General**; o resto, nas outras abas.
+O card, o pular e as informações dos títulos ficam em **Settings → Geral**; o resto, nas outras abas.
 
 <img src="docs/settings.jpg" alt="Ajustes do card do Discord" width="480">
 
 | Ajuste | O que faz | Padrão |
 |---|---|---|
-| Discord Rich Presence | Liga o card | Desligado |
-| Idioma do card | Segue o sistema, ou um dos 7 | Automático |
+| Mostrar no Discord | Liga o card | Desligado |
+| Idioma do app e do card | Segue o sistema, ou um dos 7 | Automático |
 | Modo privacidade | O card só diz "Assistindo algo no Stremio" | Desligado |
 | Lista de bloqueio | Títulos que não devem aparecer, por parte do nome ou ID | Vazia |
 | Títulos bloqueados mostram | Um card genérico, ou nada | Card genérico |
@@ -145,13 +147,14 @@ O card e o pular ficam em **Settings → General**; o resto, nas outras abas.
 | Mostrar no menu | Card enquanto você navega no catálogo | Ligado |
 | Mostrar outros aparelhos (celular, TV) | O que você assiste no celular ou na TV | Desligado |
 | Abertura e recapitulação | Mostrar um botão, pular automaticamente, ou desligado | Botão |
+| Elenco, sinopse e parecidos | Informações do TMDB na página de cada título | Ligado, mas só age com uma chave |
 
 ## Dúvidas
 
 <details>
 <summary><b>O card não aparece no Discord</b></summary>
 
-- Ative **Discord Rich Presence** em Settings → General.
+- Ative **Mostrar no Discord** em Settings → Geral.
 - Use o Discord para computador, no mesmo PC; a versão do navegador não funciona.
 - No Discord, ative em **Configurações → Privacidade da atividade** a opção de compartilhar as atividades detectadas.
 - Veja se o título está na lista de bloqueio ou se o tipo dele está oculto.
@@ -193,7 +196,7 @@ Não é preciso ter os dois.
 <details>
 <summary><b>Uso o Stremio Enhanced. Dá para trazer os meus ajustes?</b></summary>
 
-Dá: exporte lá e importe aqui (Settings → General). Os dois apps guardam ajustes, temas e plugins separados, então você pode ter ambos.
+Dá: exporte lá e importe aqui (Settings → Geral). Os dois apps guardam ajustes, temas e plugins separados, então você pode ter ambos.
 </details>
 
 <details>
@@ -209,6 +212,7 @@ Outra coisa? Abra uma [issue](https://github.com/VOIDpsps/void-abyss-cinema/issu
 - O código do card nunca grava a sua sessão do Stremio em disco nem no log. Com "outros aparelhos" ligado, ela fica na memória e só é enviada para `api.strem.io`. A página do Stremio dentro do app guarda o próprio login, como em qualquer navegador.
 - Com o pular ligado, o TheIntroDB ou o AniSkip recebem o ID do título e o número do episódio (em títulos do Kitsu, o Kitsu também recebe o ID).
 - Títulos sem detalhes são consultados pelo ID no Cinemeta, do Stremio.
+- Com uma chave do TMDB, ele recebe o ID dos títulos que você abre. A chave fica criptografada neste PC e não entra no backup dos ajustes.
 - O que o card mostra vai para o Discord deste PC.
 
 ## Compilar
@@ -228,6 +232,7 @@ Como o fork é organizado, como trazer atualizações e como lançar versões: [
 - **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced)**, de [REVENGE977](https://github.com/REVENGE977): este app é um fork dele, e a maior parte do código vem de lá, incluindo o player, os temas, os plugins, o suporte a controles e as atualizações. Se você gosta deste app, apoie também o original. A página dele está guardada [aqui](README.md) (em inglês).
 - **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc)**, também nosso: de onde vêm o card do Discord e o pular. Ele começou a partir do *StremioDiscordRichPresence*, de Loukious.
 - **[TheIntroDB](https://theintrodb.org)** e **[AniSkip](https://api.aniskip.com/api-docs)**: os horários de aberturas, recapitulações e créditos, enviados pelas comunidades deles.
+- **[TMDB](https://www.themoviedb.org)**: elenco, sinopses e títulos parecidos. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
 - **[mpv](https://mpv.io)**: o motor que reproduz os vídeos. As outras bibliotecas e as licenças delas estão em [THIRD-PARTY.txt](licenses/THIRD-PARTY.txt).
 
 ## Licença

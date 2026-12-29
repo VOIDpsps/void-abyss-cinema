@@ -2,6 +2,14 @@
 
 What this fork changes. For Stremio Enhanced itself, see [changelog.md](changelog.md).
 
+## 0.4.0
+
+- **Title details**, with a free TMDB key of your own: on the page of a movie or series, the cast with photos, the synopsis in your language and similar titles. The key is typed in Settings > General, checked, and kept encrypted on the PC. Without a key nothing is asked and nothing changes.
+- **The whole app in 7 languages:** the settings that come from Stremio Enhanced, the notices, the windows over the video and the tray menu are now translated too.
+- **Going back after a recap and an intro skipped in a row** returns to the start of the recap, not of the intro.
+- The settings backup now includes the choices of layout.
+- From Stremio Enhanced (1.3.3 previews): media keys and the media controls of Windows work with the embedded player; Spotlight uses less CPU and stops when the window is not in use; "Pause when minimized" resumes when the window is back and also works with the HTML5 player; more plugins and the subtitle font work with HTML5.
+
 ## 0.3.1
 
 - With our themes, the progress bar over a cover disappeared in the light ones, and the play button was too dark in the dark ones. Both are now white over any picture.

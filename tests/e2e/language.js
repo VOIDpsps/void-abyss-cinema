@@ -7,7 +7,7 @@ const { onStremioWeb } = require("./stremio-web");
 
 const PAGES = ["themes", "plugins", "marketplace", "player", "controller", "general", "server", "updates"];
 // Names and numbers, the same in every language
-const SAME = /^(Void|Coral|Português.*|English|Español|Français|Deutsch|Italiano|日本語|Plugins?|Player|MPV|VLC|HTML5|PotPlayer|Stremio Service|ArtCNN.*|Anime4K.*|FSRCNNX.*|AMD CAS.*|Xbox.*|PlayStation.*|Nintendo.*|REVENGE977|VOIDpsps|The Void's Abyss Cinema.*|[\d\s:.,%×xsm+–-]+|[A-Z0-9 ()/✕○□△+-]{1,9}|(LB|RB|LT|RT|L3|R3|D-\w+|View|Menu|Start|Select).*|\d+(\.\d+)?(ms|px|%)?|v\d.*|[●&•·( ).]+)$/;
+const SAME = /^(This product uses the TMDB API.*|Void|Coral|Português.*|English|Español|Français|Deutsch|Italiano|日本語|Plugins?|Player|MPV|VLC|HTML5|PotPlayer|Stremio Service|ArtCNN.*|Anime4K.*|FSRCNNX.*|AMD CAS.*|Xbox.*|PlayStation.*|Nintendo.*|REVENGE977|VOIDpsps|The Void's Abyss Cinema.*|[\d\s:.,%×xsm+–-]+|[A-Z0-9 ()/✕○□△+-]{1,9}|(LB|RB|LT|RT|L3|R3|D-\w+|View|Menu|Start|Select).*|\d+(\.\d+)?(ms|px|%)?|v\d.*|[●&•·( ).]+)$/;
 
 onStremioWeb(__filename, "language", async ({ js, go, shot, step, until, sleep, startWith, board }) => {
     const card = (language) => ({ discordCard: JSON.stringify({ language }), voidWelcome: "1", currentTheme: "Default" });

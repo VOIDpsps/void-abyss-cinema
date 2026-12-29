@@ -180,7 +180,7 @@ export interface UiTexts {
 export const UI_TEXTS: Record<Lang, UiTexts> = {
     "pt-BR": {
         title: "Card do Discord",
-        language: "Idioma do card",
+        language: "Idioma do app e do card",
         languageAuto: "Automático (idioma do sistema)",
         privacy: "Modo privacidade",
         privacyDesc: "O card mostra só “Assistindo algo no Stremio”, sem título, imagem ou links.",
@@ -199,7 +199,7 @@ export const UI_TEXTS: Record<Lang, UiTexts> = {
     },
     en: {
         title: "Discord card",
-        language: "Card language",
+        language: "Language of the app and the card",
         languageAuto: "Automatic (system language)",
         privacy: "Privacy mode",
         privacyDesc: "The card only says “Watching something on Stremio”, with no title, image or links.",
@@ -218,7 +218,7 @@ export const UI_TEXTS: Record<Lang, UiTexts> = {
     },
     es: {
         title: "Tarjeta de Discord",
-        language: "Idioma de la tarjeta",
+        language: "Idioma de la app y la tarjeta",
         languageAuto: "Automático (idioma del sistema)",
         privacy: "Modo privacidad",
         privacyDesc: "La tarjeta solo dice «Viendo algo en Stremio», sin título, imagen ni enlaces.",
@@ -237,7 +237,7 @@ export const UI_TEXTS: Record<Lang, UiTexts> = {
     },
     fr: {
         title: "Carte Discord",
-        language: "Langue de la carte",
+        language: "Langue de l'app et de la carte",
         languageAuto: "Automatique (langue du système)",
         privacy: "Mode privé",
         privacyDesc: "La carte indique seulement « Regarde quelque chose sur Stremio », sans titre, image ni lien.",
@@ -256,7 +256,7 @@ export const UI_TEXTS: Record<Lang, UiTexts> = {
     },
     de: {
         title: "Discord-Karte",
-        language: "Sprache der Karte",
+        language: "Sprache der App und der Karte",
         languageAuto: "Automatisch (Systemsprache)",
         privacy: "Privatmodus",
         privacyDesc: "Die Karte zeigt nur „Schaut etwas auf Stremio“, ohne Titel, Bild oder Links.",
@@ -275,7 +275,7 @@ export const UI_TEXTS: Record<Lang, UiTexts> = {
     },
     it: {
         title: "Scheda di Discord",
-        language: "Lingua della scheda",
+        language: "Lingua dell'app e della scheda",
         languageAuto: "Automatica (lingua del sistema)",
         privacy: "Modalità privacy",
         privacyDesc: "La scheda dice solo “Sta guardando qualcosa su Stremio”, senza titolo, immagine o link.",
@@ -294,7 +294,7 @@ export const UI_TEXTS: Record<Lang, UiTexts> = {
     },
     ja: {
         title: "Discordカード",
-        language: "カードの言語",
+        language: "アプリとカードの言語",
         languageAuto: "自動（システムの言語）",
         privacy: "プライバシーモード",
         privacyDesc: "カードには「Stremioで視聴中」とだけ表示され、タイトル、画像、リンクは表示されません。",

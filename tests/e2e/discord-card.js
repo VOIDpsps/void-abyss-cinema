@@ -244,13 +244,15 @@ async function run() {
         await sleep(300);
         player.load();
         await until(async () => (await position()) >= 59, "skip to the end of the intro", 20_000);
-        assert.equal(await label(), "Abertura pulada · Voltar");
+        assert.equal(await label(), "Recapitulação e abertura puladas · Voltar");
         assert.ok((await position()) < 70);
         await js(`document.getElementById("void-skip-button").click(); 0`);
         await until(async () => (await position()) < 30, "going back");
-        await until(async () => (await label()) === "Pular abertura", "button instead of skipping again");
+        await until(async () => (await label()) === "Pular recapitulação", "back at the recap, with the button");
         await sleep(1500);
         assert.ok((await position()) < 40, "not skipped again");
+        await js(`document.getElementById("void-skip-button").click(); 0`);
+        await until(async () => (await label()) === "Pular abertura", "the intro is not skipped by itself again");
         await js(`document.getElementById("void-skip-button").click(); 0`);
         await until(async () => (await position()) >= 59, "skip by button");
         await player.seek(505);

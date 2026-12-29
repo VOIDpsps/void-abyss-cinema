@@ -62,6 +62,17 @@ Keep the release title as `vX.Y.Z`: the app reads the version from it. The origi
 - `npm run test:e2e:themes` opens each one on the real Stremio interface, from a local build of [stremio-web](https://github.com/Stremio/stremio-web).
 - Stremio has its own themes and a floating menu for its supporters. They are paid features: we do not copy, enable or imitate them.
 
+## Languages (`src/i18n`)
+
+The original writes its interface in English inside each file. Instead of editing them all, `translate.ts` knows each text by its English version and `page.ts` replaces it as it appears, before it is painted. A text the original changes or adds shows in English until it is added to `settings.ts` or `player.ts`.
+
+- `npm run test:e2e:language` opens every settings page in Portuguese and lists what is still in English: run it after each merge.
+- The Install button of the marketplace is recognized by its English `title`, so that one is not translated.
+
+## Title details (`src/details`)
+
+TMDB is only asked with the person's own key, never one of ours: the key would be public here. Its notice and logo in Settings > General are a condition of its API. `npm run test:e2e:details` uses a made-up TMDB.
+
 ## Layout (`src/look`)
 
 Wide covers, details under the covers, top menu, subtitle styles and the welcome. Written from scratch: some community plugins do similar things, but none of their code is here. Rules:
