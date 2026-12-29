@@ -4,6 +4,9 @@ import { discordTracker } from "./ui/discordTracker";
 import { setupSkip } from "../skip/player";
 import { setupPauseInTray } from "../fork/pauseInTray";
 import { DEFAULT_THEME } from "../fork/themeGuard";
+import { setupLook } from "../look/apply";
+import { loadLanguage } from "../look/texts";
+import { setupWelcome } from "../look/welcome";
 import EmbeddedSubtitles from "./ui/EmbeddedSubtitles";
 import AudioTracks from "./ui/AudioTracks";
 import VolumePersistency from "../utils/VolumePersistency";
@@ -238,6 +241,7 @@ window.addEventListener("load", () => {
 
     setupSkip();
     setupPauseInTray();
+    void loadLanguage().then(() => { setupLook(); setupWelcome(); });
     ipcRenderer.on(DEFAULT_THEME, () => void applyThemeAPI.applyTheme("Default"));
 
     // Discord RPC

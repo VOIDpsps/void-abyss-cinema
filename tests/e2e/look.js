@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Wide covers, details under the covers, menu at the top, subtitle styles and the welcome, on the
+// real Stremio interface (see stremio-web.js):
+//
+//   npm run dist && STREMIO_WEB_BUILD=../stremio-web/build npm run test:e2e:look
+const assert = require("node:assert/strict");
+const { onStremioWeb } = require("./stremio-web");
+
+onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until, sleep, startWith, board, libraryItem }) => {
+    const look = (o) => ({ voidLook: JSON.stringify(o) });
+    const items = Object.fromEntries([
+        libraryItem(0, "movie", "", 52, 118), libraryItem(1, "series", "1:3", 30, 52), libraryItem(2, "series", "2:7", 11, 52),
+        libraryItem(3, "movie", "", 104, 116), libraryItem(4, "series", "1:1", 3, 49), libraryItem(5, "series", "3:10", 37, 52), libraryItem(6, "movie", "", 20, 95),
+    ]);
+    const row = '[class*="continue-watching-row"]';
+    const lib = { library_recent: JSON.stringify({ uid: null, items }) };
+
+    await step("the welcome opens on the first start, and only once", async () => {
+        await startWith({ ...lib, voidWelcome: null, voidLook: null });
+        await board();
+        await until(() => js(`!!document.querySelector("#voidWelcome[open]")`), "welcome");
+        await shot("welcome-1");
+        const press = (sel) => js(`document.querySelector(${JSON.stringify(`#voidWelcome ${sel}`)}).click(); 0`);
+        await press('[data-void="void:pink-light"]');
+        await until(async () => (await js(`localStorage.getItem("currentTheme")`)) === "void:pink-light", "color");
+        await press(".main");
+        await shot("welcome-2");
+        assert.equal(await js(`document.querySelector('#voidWelcome [aria-pressed="true"]').dataset.choice`), "wideCovers:true");
+        await press('[data-choice="wideCovers:false"]');
+        assert.equal(await js(`document.documentElement.hasAttribute("data-void-wide")`), false);
+        await press('[data-choice="wideCovers:true"]');
+        await press(".main");
+        await shot("welcome-3");
+        await press('[data-choice="topMenu:true"]');
+        await shot("welcome-3-on");
+        await press(".main");
+        assert.equal(await js(`!!document.querySelector("#voidWelcome")`), false);
+        assert.deepEqual(JSON.parse(await js(`localStorage.getItem("voidLook")`)), { wideCovers: true, coverInfo: true, topMenu: true });
+        await reload();
+        await board();
+        await sleep(3000);
+        assert.equal(await js(`!!document.querySelector("#voidWelcome")`), false);
+    });
+    for (const [name, o] of Object.entries({
+        off: { wideCovers: false, coverInfo: false, topMenu: false }, wide: { wideCovers: true, coverInfo: true, topMenu: false },
+        "poster-info": { wideCovers: false, coverInfo: true, topMenu: false }, top: { wideCovers: true, coverInfo: true, topMenu: true },
+    })) {
+        await step(`home: ${name}`, async () => {
+            await startWith({ ...lib, ...look(o), voidWelcome: "1", currentTheme: "Default" });
+            await board();
+            await until(() => js(`!!document.querySelector('${row}')`), "continue watching");
+            if (o.wideCovers) {
+                await until(() => js(`document.querySelectorAll('${row} [data-void-cover]').length === 6`), "6 wide covers of 7");
+                const [w, h] = await js(`(() => { const r = document.querySelector('${row} [class*="poster-container"]').getBoundingClientRect(); return [r.width, r.height]; })()`);
+                assert.ok(Math.abs(w / h - 16 / 9) < 0.02, `${w}x${h}`);
+            }
+            if (o.coverInfo) {
+                const lines = await until(() => js(`(() => { const a = [...document.querySelectorAll('${row} [data-void-info]')].map((e) => e.dataset.voidInfo); return a.length === 7 && a; })()`), "lines under the covers");
+                assert.ok(lines.includes("S1 E3, 22 min left"), lines.join(" | "));
+                await until(() => js(`document.querySelectorAll('[class*="board-row-poster"] [data-void-info*="2026"]').length > 5`), "year");
+            }
+            if (o.topMenu) {
+                await shot("top-first");
+                const [tabs, search, content] = await js(`['[class*="vertical-nav-bar"]', '[class*="horizontal-nav-bar"] > [class*="search-bar"]', '[class*="nav-content-container"]'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, bottom: r.bottom }; })`);
+                assert.ok(tabs.right <= search.left, `the menu must not touch the search: ${JSON.stringify({ tabs, search })}`);
+                assert.equal(content.left, 0);
+                await js(`[...document.querySelectorAll('[class*="nav-tab-button-container"]')].find((a) => a.title === "Library").click(); 0`);
+                await until(() => js(`location.hash.startsWith("#/library")`), "click on the menu");
+                await shot("top-library");
+                await go("#/settings/enhanced/themes");
+                await until(() => js(`!!document.querySelector("#voidLookPanel")`), "panel");
+                await js(`document.querySelector("#voidLookPanel").scrollIntoView(); 0`);
+                await shot("top-settings");
+                await go("#/");
+                await js(`core.getState("ctx").then((c) => core.dispatch({ action: "Ctx", args: { action: "UpdateSettings", args: { ...c.profile.settings, boardSpotlight: { ...c.profile.settings.boardSpotlight, enabled: true } } } })).then(() => 0)`);
+                await sleep(1500); await shot("top-spotlight");
+                win.setSize(1040, 860); await shot("top-narrow"); win.setSize(1440, 860);
+            }
+            await shot(name);
+        });
+    }
+    await step("turning everything off leaves nothing behind", async () => {
+        await go("#/settings/enhanced/themes");
+        await until(() => js(`!!document.querySelector("#voidLook-topMenu")`), "options");
+        for (const k of ["wideCovers", "coverInfo", "topMenu"]) await js(`document.getElementById("voidLook-${k}").click(); 0`);
+        await go("#/");
+        await sleep(800);
+        assert.equal(await js(`document.querySelectorAll("[data-void-cover]").length + ["wide", "info", "top"].filter((k) => document.documentElement.hasAttribute("data-void-" + k)).length`), 0);
+    });
+    await step("subtitle styles change Stremio's own settings, and only the colors", async () => {
+        const settings = () => js(`core.getState("ctx").then((c) => c.profile.settings)`);
+        const before = await settings();
+        await go("#/settings/enhanced/player");
+        await until(() => js(`document.querySelector('[data-preset="plain"]')?.getAttribute("aria-pressed") === "true"`), "default style marked");
+        await js(`document.querySelector('[data-preset="yellow"]').click(); 0`);
+        const after = await until(async () => { const s = await settings(); return s.subtitlesTextColor === "#FFE27AFF" && s; }, "yellow");
+        const changed = Object.keys(after).filter((k) => JSON.stringify(after[k]) !== JSON.stringify(before[k]));
+        assert.deepEqual(changed.sort(), ["subtitlesOutlineColor", "subtitlesTextColor"].slice(before.subtitlesOutlineColor === after.subtitlesOutlineColor ? 1 : 0));
+        await until(() => js(`document.querySelector('[data-preset="yellow"]').getAttribute("aria-pressed") === "true"`), "style marked");
+        await js(`document.querySelector(".void-subs").scrollIntoView(); 0`);
+        await shot("subtitles");
+    });
+});

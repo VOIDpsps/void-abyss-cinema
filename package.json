@@ -1,6 +1,6 @@
 {
 	"name": "voids-abyss-cinema",
-	"version": "0.2.2",
+	"version": "0.3.0",
 	"description": "Unofficial Stremio client based on Stremio Enhanced, with a richer Discord card.",
 	"main": "./dist/main.js",
 	"scripts": {
@@ -14,6 +14,7 @@
 		"test:e2e:features": "node tests/e2e/features-risks.js",
 		"test:e2e:card": "node tests/e2e/discord-card.js",
 		"test:e2e:themes": "node tests/e2e/themes.js",
+		"test:e2e:look": "node tests/e2e/look.js",
 		"dev": "node -e \"console.clear()\" && npm run dist && npx electron --log-level=3 . --devtools",
 		"bundle:libmpv": "node ./scripts/bundle-libmpv.js",
 		"build": "npm run dist && npm run bundle:libmpv && electron-builder",

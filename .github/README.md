@@ -39,6 +39,17 @@
 <tr><td align="center"><sub>Player settings</sub></td><td align="center"><sub>Community themes and plugins</sub></td><td align="center"><sub>Controller settings</sub></td></tr>
 </table>
 
+**Looks**
+- **16 color themes of our own**, soft and easy to read: Void, Pink, Coral, Peach, Butter, Mint, Sky and Lavender, each dark and light.
+- **Wide covers** in Continue Watching, with the episode and the minutes left.
+- **Menu at the top** (off by default), for more room for the titles.
+- **Subtitle styles** with a preview.
+- **A welcome** shows each choice on and off the first time; everything can be changed later in Settings > Themes.
+
+<img src="../docs/themes.png" alt="Eight of the sixteen themes on the home screen">
+
+<sub>Eight of the sixteen themes, with invented titles.</sub>
+
 **Video**
 - **Embedded mpv player**, with hardware decoding and HDR, or the HTML5 player if you prefer.
 - **Upscaling and sharpening shaders**, switched while you watch: Anime4K, FSRCNNX, ArtCNN and AMD CAS.

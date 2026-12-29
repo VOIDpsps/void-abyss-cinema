@@ -2,9 +2,15 @@
 
 What this fork changes. For Stremio Enhanced itself, see [changelog.md](changelog.md).
 
-## 0.3.0 (in progress)
+## 0.3.0
 
 - **16 themes of our own**, in Settings > Themes: Void, Pink, Coral, Peach, Butter, Mint, Sky and Lavender, each in a dark and a light version, in soft colors. They come with the app, with no download, and are kept after a restart.
+- **A welcome with previews**, on the first start and once after this update: color, covers and menu, each shown on and off.
+- **Wide covers** in Continue Watching: a scene of the title with its logo, instead of the poster.
+- **Details under the covers:** episode and minutes left in Continue Watching, year and rating in the other rows. Taken from what Stremio already has, with no extra requests.
+- **Menu at the top** (off by default): moves the side menu up and leaves the whole width to the titles.
+- **Subtitle styles** in Settings > Player: default, cinema yellow, dark box and soft, with a preview.
+- All of it can be turned on and off in Settings > Themes, without plugins.
 - The settings pages of the app are now readable in a light theme.
 
 ## 0.2.2

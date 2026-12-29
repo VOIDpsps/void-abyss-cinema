@@ -39,6 +39,17 @@
 <tr><td align="center"><sub>Ajustes do player</sub></td><td align="center"><sub>Temas e plugins da comunidade</sub></td><td align="center"><sub>Ajustes do controle</sub></td></tr>
 </table>
 
+**Aparência**
+- **16 temas de cor próprios**, suaves e fáceis de ler: Void, Rosa, Coral, Pêssego, Manteiga, Menta, Céu e Lavanda, cada um em escuro e claro.
+- **Capas largas** em Continuar assistindo, com o episódio e os minutos que faltam.
+- **Menu no topo** (desligado por padrão), para dar mais espaço aos títulos.
+- **Estilos de legenda** com prévia.
+- **Uma apresentação** mostra cada escolha ligada e desligada na primeira vez; tudo pode ser mudado depois em Settings > Themes.
+
+<img src="docs/themes.png" alt="Oito dos dezesseis temas na tela inicial">
+
+<sub>Oito dos dezesseis temas, com títulos inventados.</sub>
+
 **Vídeo**
 - **Player mpv embutido**, com decodificação por hardware e HDR, ou o player HTML5, se preferir.
 - **Shaders de aumento de resolução e nitidez**, trocados enquanto você assiste: Anime4K, FSRCNNX, ArtCNN e AMD CAS.

@@ -32,6 +32,7 @@ import {
     createToggleOption,
 } from "../../../components/ui-controls/uiControls";
 import { createSubtitleFontOptionRow } from "./subtitleFontOption";
+import { createSubtitlePresets } from "../../../look/subtitles";
 
 function formatBytes(bytes: number): string {
     if (bytes >= 1024 ** 3) return `${(bytes / (1024 ** 3)).toFixed(2)} GB`;
@@ -68,6 +69,7 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
             description: "Embedded MPV could not be loaded, so the HTML5 player is being used. Thumbnail preview, chapter markers, audio modes, Stats for Nerds, and GLSL shaders need embedded MPV.",
         });
         category.appendChild(unavailableRow);
+        category.appendChild(createSubtitlePresets());
         mpvPlayerAPI.getPlayerPrefs().then((prefs) => {
             videoPlayerSelect.value = prefs.videoPlayer;
             if (prefs.videoPlayer === "html5") {
@@ -173,6 +175,7 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
     category.appendChild(subStepOption);
 
     // Subtitle Font Family selector
+    category.appendChild(createSubtitlePresets());
     category.appendChild(createSubtitleFontOptionRow());
 
     // Override Embedded ASS Subtitle Font toggle

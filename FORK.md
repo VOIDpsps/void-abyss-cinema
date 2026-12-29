@@ -61,3 +61,11 @@ Keep the release title as `vX.Y.Z`: the app reads the version from it. The origi
 - `tests/unit/themes.test.js` measures the contrast of all of them.
 - `npm run test:e2e:themes` opens each one on the real Stremio interface, from a local build of [stremio-web](https://github.com/Stremio/stremio-web).
 - Stremio has its own themes and a floating menu for its supporters. They are paid features: we do not copy, enable or imitate them.
+
+## Layout (`src/look`)
+
+Wide covers, details under the covers, top menu, subtitle styles and the welcome. Written from scratch: some community plugins do similar things, but none of their code is here. Rules:
+
+- Nothing is added to or moved in Stremio's page. Only attributes and one stylesheet, so React keeps its elements and turning an option off undoes it.
+- To show the welcome again to everyone, when there is a new choice, raise `WELCOME_VERSION` in `settings.ts`.
+- `npm run test:e2e:look` checks it on the real interface (needs the same local build as the themes).

@@ -20,6 +20,7 @@ import {
 import { modController } from "../mod/modController";
 import { applyThemeAPI } from "../../api/applyTheme";
 import { createThemePanel } from "../../../themes/panel";
+import { createLookPanel } from "../../../look/panel";
 
 let isBuilding = false;
 
@@ -94,7 +95,7 @@ export function checkSettings(): void {
             const themesListEl = document.getElementById("enhanced-themes-list");
             if (themesListEl) {
                 themesListEl.insertAdjacentHTML("afterbegin", getDefaultThemeTemplate(isCurrentThemeDefault));
-                themesListEl.before(createThemePanel(localStorage.getItem(STORAGE_KEYS.CURRENT_THEME) ?? "", (t) => void applyThemeAPI.applyTheme(t)));
+                themesListEl.before(createThemePanel(localStorage.getItem(STORAGE_KEYS.CURRENT_THEME) ?? "", (t) => void applyThemeAPI.applyTheme(t), createLookPanel()));
             } else {
                 document
                     .querySelector(SELECTORS.THEMES_CATEGORY)
