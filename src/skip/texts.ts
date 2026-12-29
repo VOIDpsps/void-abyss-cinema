@@ -7,6 +7,7 @@ export interface SkipTexts {
     credits: string;
     introSkipped: string;
     recapSkipped: string;
+    bothSkipped: string;
     back: string;
     title: string;
     mode: string;
@@ -23,6 +24,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         credits: "Pular créditos",
         introSkipped: "Abertura pulada",
         recapSkipped: "Recapitulação pulada",
+        bothSkipped: "Recapitulação e abertura puladas",
         back: "Voltar",
         title: "Pular abertura e recapitulação",
         mode: "Abertura e recapitulação",
@@ -37,6 +39,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         credits: "Skip credits",
         introSkipped: "Intro skipped",
         recapSkipped: "Recap skipped",
+        bothSkipped: "Recap and intro skipped",
         back: "Go back",
         title: "Skip intros and recaps",
         mode: "Intros and recaps",
@@ -51,6 +54,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         credits: "Saltar créditos",
         introSkipped: "Intro saltada",
         recapSkipped: "Resumen saltado",
+        bothSkipped: "Resumen e intro saltados",
         back: "Volver",
         title: "Saltar intros y resúmenes",
         mode: "Intros y resúmenes",
@@ -65,6 +69,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         credits: "Passer le générique",
         introSkipped: "Intro passée",
         recapSkipped: "Récap passé",
+        bothSkipped: "Récap et intro passés",
         back: "Revenir",
         title: "Passer les intros et les récaps",
         mode: "Intros et récaps",
@@ -79,6 +84,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         credits: "Abspann überspringen",
         introSkipped: "Intro übersprungen",
         recapSkipped: "Rückblick übersprungen",
+        bothSkipped: "Rückblick und Intro übersprungen",
         back: "Zurück",
         title: "Intros und Rückblicke überspringen",
         mode: "Intros und Rückblicke",
@@ -93,6 +99,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         credits: "Salta titoli di coda",
         introSkipped: "Intro saltata",
         recapSkipped: "Riassunto saltato",
+        bothSkipped: "Riassunto e intro saltati",
         back: "Torna indietro",
         title: "Salta intro e riassunti",
         mode: "Intro e riassunti",
@@ -107,6 +114,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         credits: "エンディングをスキップ",
         introSkipped: "オープニングをスキップしました",
         recapSkipped: "あらすじをスキップしました",
+        bothSkipped: "あらすじとオープニングをスキップしました",
         back: "戻る",
         title: "オープニングとあらすじのスキップ",
         mode: "オープニングとあらすじ",

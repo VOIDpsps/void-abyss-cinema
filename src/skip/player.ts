@@ -48,7 +48,8 @@ function plugins(): { buttons: boolean; aniSkip: boolean } {
 function draw(button: SkipButton | null): void {
     const cfg = DiscordPresence.settings();
     const tx = SKIP_TEXTS[cfg.language === "auto" ? resolveLang(systemLanguage) : cfg.language];
-    const key = button ? `${button.kind}/${button.type}` : "";
+    const chain = button?.kind === "undo" && button.chain;
+    const key = button ? `${button.kind}/${button.type}/${chain ? "chain" : ""}` : "";
     if (key === (shown?.key ?? "")) return;
     shown?.el.remove();
     shown = null;
@@ -59,7 +60,7 @@ function draw(button: SkipButton | null): void {
     el.type = "button";
     el.textContent = button.kind === "skip"
         ? tx[button.type]
-        : `${button.type === "recap" ? tx.recapSkipped : tx.introSkipped} · ${tx.back}`;
+        : `${chain ? tx.bothSkipped : button.type === "recap" ? tx.recapSkipped : tx.introSkipped} · ${tx.back}`;
     el.style.cssText = "position:fixed;right:3rem;bottom:9rem;z-index:2147483000;padding:0 1.75rem;height:3.5rem;border:0;" +
         "border-radius:1.75rem;font:600 1.1rem PlusJakartaSans,'Segoe UI',sans-serif;color:#fff;background:rgba(15,13,32,.85);" +
         "box-shadow:0 .5rem 1.5rem rgba(0,0,0,.4);cursor:pointer";

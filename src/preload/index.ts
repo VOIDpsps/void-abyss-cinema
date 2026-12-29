@@ -32,6 +32,9 @@ import { setupMpvShellBridge, isEmbeddedMpvEnabled } from "./ui/mpvShellBridge";
 import { setupMpvPlaybackState } from "./ui/mpvPlaybackState";
 import { installProfileStorageSyncBridge, setupEscExitFullscreenSync } from "./ui/profileSyncBridge";
 import { setupTransparencyBridge } from "./ui/transparencyBridge";
+import { setupPauseOnMinimize } from "./ui/pauseOnMinimize";
+import { setupMediaSession } from "./ui/mediaSession";
+import { createHtml5MpvAdapter } from "./ui/html5MpvAdapter";
 import { setupVideoBridge, ensureBridgeVideo, exposePipBridge } from "./ui/videoBridge";
 import { setupChapterMarkers, setChapterMarkersEnabledState } from "./ui/player/chapterMarkers";
 import { setupShaderControls, setShaderControlsState } from "./ui/player/shaderControls";
@@ -45,6 +48,7 @@ import { setupSubtitleSyncControl, installSubSyncPageBridge } from "./ui/player/
 import { installStremioToastBridge } from "./ui/stremioToastBridge";
 import { setupPreloadTestBridge } from "./ui/testBridgePreload";
 import { setupKeyboardNavigationFix } from "./ui/keyboardNavFix";
+import { setupSpotlightPerformanceFix } from "./ui/spotlightPerformanceFix";
 import { setupControllerShim, setNativeGamepadSuppressed } from "./ui/controller/controllerShim";
 import { controllerEngine } from "./ui/controller/controllerEngine";
 import { setupControllerBadges } from "./ui/controller/controllerBadges";
@@ -86,6 +90,7 @@ webFrame.executeJavaScript(`
 `);
 
 setupKeyboardNavigationFix();
+setupSpotlightPerformanceFix();
 setupControllerShim();
 
 contextBridge.exposeInMainWorld('StremioEnhancedAPI', stremioEnhancedAPI);
@@ -150,11 +155,13 @@ window.addEventListener("load", () => {
     ipcRenderer.send(IPC_CHANNELS.SET_AUTOKILL_SERVICE, localStorage.getItem(STORAGE_KEYS.AUTOKILL_SERVICE) !== "false");
     reloadServer();
     applyUserTheme();
+    setupPauseOnMinimize(embeddedMpvActive);
 
     if (embeddedMpvActive) {
         VolumePersistency.initMpv();
         setupTransparencyBridge();
         setupVideoBridge();
+        setupMediaSession();
         setupPluginPlayerApi();
         setupChapterMarkers();
         setupShaderControls();
@@ -198,6 +205,11 @@ window.addEventListener("load", () => {
         });
     } else {
         setupHtml5Player();
+        setupPluginPlayerApi(createHtml5MpvAdapter);
+        setupSubtitleFontControl();
+        mpvPlayerAPI.getPlayerPrefs()
+            .then((prefs) => setSubtitleFontState(prefs.subFont ?? null))
+            .catch(() => {});
     }
 
     loadEnabledPlugins();

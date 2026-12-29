@@ -358,6 +358,7 @@ test("Issue #157: clicking system tray icon toggles between hiding to tray and s
         app: {
             getAppPath: () => tempDir,
             quit: () => {},
+            commandLine: { getSwitchValue: () => "x11" },
         },
         BrowserWindow: function () {},
         ipcMain: { handle: () => {}, on: () => {} },
@@ -387,6 +388,7 @@ test("Issue #157: clicking system tray icon toggles between hiding to tray and s
     process.resourcesPath = tempDir;
     try {
         delete require.cache[require.resolve(trayModPath)];
+        delete require.cache[require.resolve(path.join(distDir, "utils/WaylandWindow.js"))]; // keeps the electron of an earlier test
         const { trayController } = require(trayModPath);
         trayController.setup(tempDir, () => currentWin, () => { createdCount += 1; });
 

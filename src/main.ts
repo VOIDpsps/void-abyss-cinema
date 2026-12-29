@@ -18,6 +18,7 @@ import Helpers from "./utils/Helpers";
 import StremioService from "./utils/StremioService";
 import { WindowStateManager } from "./utils/WindowState";
 import { interfaceZoom } from "./utils/InterfaceZoom";
+import { hideWindow } from "./utils/WindowHide";
 import { configureWindowFullscreen, isWindowFullscreen, setWindowFullscreen } from "./utils/WindowFullscreen";
 import { setupPluginSettingsAPI } from "./controllers/api/SettingsApiController";
 import { setupPluginAlertAPI } from "./controllers/api/AlertApiController";
@@ -276,25 +277,25 @@ async function createWindow() {
                     const winToHide = mainWindow;
                     if (winToHide.isFullScreen()) {
                         let hidden = false;
-                        const hideWindow = () => {
+                        const hideOnce = () => {
                             if (hidden) return;
                             hidden = true;
                             if (!winToHide.isDestroyed() && !trayController.isAppQuitting()) {
-                                winToHide.hide();
+                                hideWindow(winToHide);
                             }
                         };
-                        const timer = setTimeout(hideWindow, 1000);
+                        const timer = setTimeout(hideOnce, 1000);
                         winToHide.once('leave-full-screen', () => {
                             clearTimeout(timer);
-                            hideWindow();
+                            hideOnce();
                         });
                         setWindowFullscreen(winToHide, false);
                     } else {
                         setWindowFullscreen(winToHide, false);
-                        winToHide.hide();
+                        hideWindow(winToHide);
                     }
                 } else {
-                    mainWindow.hide();
+                    hideWindow(mainWindow);
                 }
             }
         }
@@ -563,7 +564,7 @@ let quitCleanupDone = false;
 app.on("before-quit", (event) => {
     if (process.platform !== "darwin" && !trayController.isAppQuitting() && trayController.isCloseToTrayEnabled() && mainWindow && !mainWindow.isDestroyed()) {
         event.preventDefault();
-        mainWindow.hide();
+        hideWindow(mainWindow);
         return;
     }
     trayController.markQuitting();

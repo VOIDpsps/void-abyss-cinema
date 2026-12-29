@@ -68,6 +68,7 @@ export const STORAGE_KEYS = {
     DISCORD_RPC: 'discordrichpresence',
     CHECK_UPDATES_ON_STARTUP: 'checkForUpdatesOnStartup',
     AUTO_DOWNLOAD_UPDATES: 'autoDownloadUpdates',
+    INCLUDE_PREVIEW_UPDATES: 'includePreviewUpdates',
     SKIPPED_CLIENT_VERSION: 'skippedClientVersion',
     AUTOKILL_SERVICE: 'autokillService',
     EXTERNAL_PLAYER: 'externalPlayer',
@@ -92,6 +93,7 @@ export const IPC_CHANNELS = {
     MINIMIZE_WINDOW: 'minimize-window',
     MAXIMIZE_WINDOW: 'maximize-window',
     WINDOW_MAXIMIZED: 'window-maximized',
+    WINDOW_HIDDEN_CHANGED: 'window-hidden-changed',
     DRAG_WINDOW: 'drag-window',
     DRAG_WINDOW_START: 'drag-window-start',
     PIP_SET: 'pip-set',
@@ -183,7 +185,9 @@ export const URLS = {
     REGISTRY: 'https://raw.githubusercontent.com/REVENGE977/stremio-enhanced-registry/refs/heads/main/registry.json',
     VERSION_CHECK: `${FORK.REPO_URL}/raw/main/version`,
     RELEASES_API: `${FORK.REPO_API}/releases/latest`,
+    RELEASES_LIST_API: `${FORK.REPO_API}/releases?per_page=20`,
     RELEASES_PAGE: `${FORK.REPO_URL}/releases/latest`,
+    RELEASES_ALL_PAGE: `${FORK.REPO_URL}/releases`,
     STREMIO_SERVICE_GITHUB_API: "https://api.github.com/repos/Stremio/stremio-service/releases/latest",
     STREMIO_SERVICE_DOWNLOAD_PAGE: "https://www.stremio.com/download-service"
 } as const;

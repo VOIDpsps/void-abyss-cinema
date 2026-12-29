@@ -78,11 +78,29 @@ function play(segments, rules = {}) {
     return p;
 }
 
+test("auto: going back after recap and intro returns to the recap, and both can be watched", () => {
+    const p = play([RECAP, INTRO]);
+    p.run(4);
+    const { to } = p.button;
+    assert.ok(to < 2000, String(to));
+    p.s.press(p.now);
+    assert.equal(p.t, to);
+    p.run(100);
+    assert.deepEqual(p.seeks, [30_000, 90_000, to]); // nothing is skipped again
+});
+
+test("auto: far apart, each one has its own way back", () => {
+    const p = play([RECAP, { type: "intro", start: 60_000, end: 90_000 }]);
+    p.run(35);
+    assert.deepEqual([p.button.kind, p.button.type, Boolean(p.button.chain)], ["undo", "intro", false]);
+    assert.ok(p.button.to >= 60_000);
+});
+
 test("auto: recap and intro in a row, once, and credits only by button", () => {
     const p = play([RECAP, INTRO, CREDITS]);
     p.run(4);
     assert.deepEqual(p.seeks, [30_000, 90_000]);
-    assert.deepEqual([p.button.kind, p.button.type], ["undo", "intro"]);
+    assert.deepEqual([p.button.kind, p.button.type, p.button.chain], ["undo", "recap", true]);
     assert.equal(p.run(10), null); // the way back goes away
     p.t = 1_000_000;
     assert.deepEqual(p.run(1), { kind: "skip", type: "credits", to: DURATION });

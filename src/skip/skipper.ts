@@ -12,7 +12,8 @@ export interface SkipRules {
 
 export type SkipButton =
     | { kind: "skip"; type: SegmentType; to: number }
-    | { kind: "undo"; type: SegmentType; to: number };
+    /** `chain`: a recap and the opening right after it were skipped; going back returns to the first. */
+    | { kind: "undo"; type: SegmentType; to: number; chain?: boolean };
 
 const BUTTON_MS = 15_000;
 const UNDO_MS = 8000;
@@ -66,7 +67,10 @@ export class Skipper {
             if (segment && segment.type !== "credits" && rules.mode === "auto" && !jumped && !paused && !this.seek && !this.skipped.has(segment)) {
                 this.skipped.add(segment);
                 this.go(end(segment), now);
-                this.button = { kind: "undo", type: segment.type, to: t };
+                const before = this.button?.kind === "undo" && now < this.buttonUntil ? this.button : null;
+                this.button = before
+                    ? { ...before, chain: before.chain || before.type !== segment.type }
+                    : { kind: "undo", type: segment.type, to: t };
                 this.buttonUntil = now + UNDO_MS;
             }
         }
