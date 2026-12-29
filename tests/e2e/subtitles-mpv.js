@@ -35,6 +35,10 @@ app.whenReady().then(async () => {
     const srt = path.join(dir, "s.srt");
     fs.writeFileSync(srt, "1\n00:00:00,000 --> 00:01:00,000\nWiress said the Arena is\na machine.\n");
     const set = (name, value) => player.applyMpvProperty(name, value, true); // as Stremio does
+    // Without a graphics card the player changes to software drawing by itself, some frames into the
+    // video, and a paused one has no picture until it moves again. So it starts that way
+    player.triggerSoftwareFallback("test");
+    await sleep(500);
     set("pause", true);
     mpv.command("loadfile", "av://lavfi:color=c=0x808080:s=1280x720:r=5:d=60");
     await sleep(2500);
@@ -50,12 +54,8 @@ app.whenReady().then(async () => {
         await sleep(400);
         const file = path.join(shots, `subs-${name}.png`);
         fs.rmSync(file, { force: true });
-        // Without a graphics card the player changes to software drawing at some point, and a picture
-        // asked for right then fails
-        for (let i = 0; i < 40 && !fs.existsSync(file); i++) {
-            if (i % 10 === 0) mpv.command("screenshot-to-file", file, "subtitles");
-            await sleep(200);
-        }
+        mpv.command("screenshot-to-file", file, "subtitles");
+        for (let i = 0; i < 40 && !fs.existsSync(file); i++) await sleep(100);
         await sleep(300);
         const img = nativeImage.createFromBuffer(fs.readFileSync(file));
         const { width, height } = img.getSize();
