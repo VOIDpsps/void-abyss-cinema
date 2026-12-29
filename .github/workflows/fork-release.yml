@@ -1,0 +1,40 @@
+# Builds, tests and creates a DRAFT release. Nobody sees it until it is published by hand.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/fork-windows.yml
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: voids-abyss-cinema-windows-x64
+          path: files
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < version)"
+          [ "$VERSION" = "$(jq -r .version package.json)" ] || { echo "::error::version and package.json differ"; exit 1; }
+          awk -v v="## $VERSION" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGES.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGES.md has no section for $VERSION"; exit 1; }
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "::error::v$VERSION already exists"; exit 1; fi
+          cd files
+          # GitHub turns spaces into dots; done here so that the names in SHA256SUMS.txt match
+          for f in *.exe; do mv -n "$f" "${f// /.}"; done
+          sha256sum *.exe | tee SHA256SUMS.txt
+          gh release create "v$VERSION" *.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft \
+            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file ../notes.md

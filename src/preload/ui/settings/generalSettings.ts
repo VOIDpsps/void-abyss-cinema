@@ -7,6 +7,7 @@ import Helpers from "../../../utils/Helpers";
 import { getLogger } from "../../../utils/logger";
 import { discordTracker } from "../discordTracker";
 import { SETTINGS_KEY } from "../../../discord-card/settings";
+import { SKIP_KEY } from "../../../skip/player";
 import { appendCardSettings } from "../../../discord-card/settingsPanel";
 import { getTransparencyStatus, setTransparencyStatusCache } from "../titleBar";
 import { gpuRendererAPI } from "../../api/gpuRenderer";
@@ -27,6 +28,7 @@ const BACKUP_STORAGE_KEYS: readonly string[] = [
     STORAGE_KEYS.CURRENT_THEME,
     STORAGE_KEYS.DISCORD_RPC,
     SETTINGS_KEY,
+    SKIP_KEY,
     STORAGE_KEYS.CHECK_UPDATES_ON_STARTUP,
     STORAGE_KEYS.AUTO_DOWNLOAD_UPDATES,
     STORAGE_KEYS.AUTOKILL_SERVICE,

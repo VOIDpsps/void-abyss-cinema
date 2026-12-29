@@ -16,7 +16,9 @@ function walk(dir, top) {
             if (!(top && OWN.has(entry.name))) walk(file, false);
         } else if (/\.(js|html)$/.test(entry.name)) {
             const text = fs.readFileSync(file, "utf8");
-            const next = text.replaceAll("Stremio Enhanced", FORK.NAME);
+            // In scripts the apostrophe is written as an escape, valid inside any kind of quotes
+            const name = file.endsWith(".js") ? FORK.NAME.replaceAll("'", "\\u0027") : FORK.NAME;
+            const next = text.replaceAll("Stremio Enhanced", name);
             if (next !== text) fs.writeFileSync(file, next);
         }
     }

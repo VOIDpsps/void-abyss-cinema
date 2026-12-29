@@ -8,7 +8,8 @@ import PlayerState from "../../interfaces/PlayerState";
 import Helpers from "../../utils/Helpers";
 import PlaybackState from "../../utils/PlaybackState";
 import { isEmbeddedMpvEnabled } from "./mpvShellBridge";
-import { getMpvPlaybackState, subscribeMpvPlayback } from "./mpvPlaybackState";
+import { subscribeMpvPlayback } from "./mpvPlaybackState";
+import { readPosition, type Position } from "./playerPosition";
 
 const HEARTBEAT = 5000; // corrects the card after buffering
 const JUMP = 3000; // a bigger difference is a seek
@@ -16,36 +17,12 @@ const RETRIES = 30;
 const PROFILE_CHANGED = "stremio-enhanced-profile-changed"; // see profileSyncBridge.ts
 const VIDEO_EVENTS = ["playing", "pause", "seeked", "timeupdate", "durationchange"] as const;
 
-interface Position {
-    timeMs: number;
-    durationMs: number;
-    paused: boolean;
-}
-
 let navigation = 0; // invalidates pending reads of the previous screen
 let listening: AbortController | null = null;
 let info: CardState | null = null; // title in the player
 let sent: (Position & { at: number }) | null = null;
 
 const inPlayer = (): boolean => location.hash.startsWith("#/player");
-
-/** The element or the embedded mpv; null until the video starts. */
-function readPosition(): Position | null {
-    if (isEmbeddedMpvEnabled()) {
-        const mpv = getMpvPlaybackState();
-        return mpv.path && (mpv.duration > 0 || mpv.timePos > 0)
-            ? { timeMs: mpv.timePos * 1000, durationMs: mpv.duration * 1000, paused: mpv.paused }
-            : null;
-    }
-    const video = document.querySelector("video");
-    return video && video.readyState > 0
-        ? {
-            timeMs: video.currentTime * 1000,
-            durationMs: Number.isFinite(video.duration) ? video.duration * 1000 : 0,
-            paused: video.paused && !video.ended,
-        }
-        : null;
-}
 
 function publish(force: boolean): void {
     if (!info || !inPlayer() || discordTracker._externalPlayerActive) return;

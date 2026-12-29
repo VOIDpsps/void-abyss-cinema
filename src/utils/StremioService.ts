@@ -9,6 +9,7 @@ import { app, shell } from "electron";
 import https from "https";
 import { TIMEOUTS, URLS } from "../constants/index";
 import Helpers from "./Helpers";
+import { startQuietServer } from "../fork/quietServer";
 
 class StremioService {
     private static logger = getLogger("StremioService");
@@ -27,8 +28,11 @@ class StremioService {
                         if (!exe) {
                             return reject(new Error("Could not find Stremio Service executable"));
                         }
-                        child = spawn(exe, [], { detached: true, stdio: "ignore" });
-                        break;
+                        startQuietServer(exe, (message) => this.logger.info(message)).then((quiet) => {
+                            if (!quiet) spawn(exe, [], { detached: true, stdio: "ignore" }).unref();
+                            resolve();
+                        }, reject);
+                        return;
                     case "darwin": 
                         child = spawn("open", ["/Applications/StremioService.app"], { detached: true, stdio: "ignore" });
                         break;

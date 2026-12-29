@@ -26,7 +26,7 @@ if (!process.versions.electron) {
     process.exit(passed && status === 0 ? 0 : 1);
 }
 
-const { app, protocol, session, BrowserWindow } = require("electron");
+const { app, ipcMain, session, BrowserWindow } = require("electron");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "card-e2e-"));
 const userData = path.join(dir, "user");
 fs.mkdirSync(userData);
@@ -83,6 +83,7 @@ const push = (id, video, lag, offset) => {
         state: { lastWatched: new Date(at - lag).toISOString(), timeOffset: offset, duration: 7_200_000, video_id: video } } });
 };
 const accountCalls = [];
+const lookups = [];
 const videoFile = path.join(dir, "v.webm");
 const page = `<!doctype html><meta charset="utf-8"><title>Stremio</title>
 <style>body{background:#0c0b11;color:#fff;font:15px sans-serif;margin:0;--primary-foreground-color:#fff;--primary-accent-color:#7b5bf5;--overlay-color:rgba(255,255,255,.06)}
@@ -119,6 +120,12 @@ async function answer(request) {
             "Content-Type": "video/webm", "Accept-Ranges": "bytes", "Content-Length": String(data.length - start),
             ...(from ? { "Content-Range": `bytes ${start}-${data.length - 1}/${data.length}` } : {}),
         } });
+    }
+    if (url.host === "api.theintrodb.org") {
+        lookups.push(url.search);
+        return url.searchParams.get("episode") === "1"
+            ? Response.json({ recap: [{ start_ms: 4000, end_ms: 14_000 }], intro: [{ start_ms: 14_000, end_ms: 60_000 }], credits: [{ start_ms: 500_000, end_ms: null }] })
+            : new Response("", { status: 404 });
     }
     if (url.host === "api.strem.io") {
         const body = await request.json();
@@ -217,6 +224,34 @@ async function run() {
     await step("never more than 5 updates in 20 s", () => {
         for (let i = 5; i < cards.length; i++) assert.ok(cards[i].at - cards[i - 5].at >= 19_900, `updates ${i - 5}-${i}: ${cards[i].at - cards[i - 5].at} ms`);
     });
+    await step("recap and intro are skipped by themselves, with a way back", async () => {
+        player.stop();
+        const position = () => (useMpv ? pos + (Date.now() - since) / 1000 : js(`document.querySelector("video")?.currentTime ?? 0`));
+        const label = () => js(`document.getElementById("void-skip-button")?.textContent ?? ""`);
+        const onSeek = (_e, name, value) => { if (name === "time-pos") player.seek(value); };
+        if (useMpv) ipcMain.on("mpv-set-property", onSeek);
+        await go("#/");
+        await go(ep(1));
+        await sleep(300);
+        player.load();
+        await until(async () => (await position()) >= 59, "skip to the end of the intro", 20_000);
+        assert.equal(await label(), "Abertura pulada · Voltar");
+        assert.ok((await position()) < 70);
+        await js(`document.getElementById("void-skip-button").click(); 0`);
+        await until(async () => (await position()) < 30, "going back");
+        await until(async () => (await label()) === "Pular abertura", "button instead of skipping again");
+        await sleep(1500);
+        assert.ok((await position()) < 40, "not skipped again");
+        await js(`document.getElementById("void-skip-button").click(); 0`);
+        await until(async () => (await position()) >= 59, "skip by button");
+        await player.seek(505);
+        await until(async () => (await label()) === "Pular créditos", "credits only get the button");
+        assert.ok(lookups.some((q) => q.includes("imdb_id=tt0903747")));
+        await js(`localStorage.setItem("enabledPlugins", '["tidb.plugin.js"]'); 0`);
+        await until(async () => (await label()) === "", "no second button next to the plugin's");
+        await js(`localStorage.setItem("enabledPlugins", "[]"); 0`);
+        if (useMpv) ipcMain.off("mpv-set-property", onSeek);
+    });
     await step("privacy", async () => {
         player.stop();
         const from = cards.length; // reloading stays in the player, so the private card may come right away
@@ -267,7 +302,6 @@ async function run() {
 
 app.whenReady().then(async () => {
     session.defaultSession.protocol.handle("https", answer);
-    void protocol;
     if (!useMpv) {
         require("node:child_process").execFileSync("ffmpeg", ["-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=64x36:r=2:d=600", "-c:v", "libvpx", "-g", "4", videoFile]);
     }

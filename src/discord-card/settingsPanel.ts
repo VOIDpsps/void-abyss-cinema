@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// The card's options in Settings > General, in the card's language.
+// The options of this fork in Settings > General, in the card's language.
 import { ipcRenderer } from "electron";
 import { createOptionRow, createSelectOption, createSubsectionTitle, createTextInput, createToggleOption } from "../components/ui-controls/uiControls";
 import DiscordPresence from "../core/DiscordPresence";
 import { CARD_IPC } from "./channels";
 import type { CardSettings } from "./settings";
+import { SKIP_KEY, skipMode } from "../skip/player";
+import { SKIP_TEXTS } from "../skip/texts";
 import { LANG_NAMES, LANGS, resolveLang, UI_TEXTS } from "./texts";
 
 export async function appendCardSettings(category: HTMLElement): Promise<void> {
@@ -16,7 +18,9 @@ export async function appendCardSettings(category: HTMLElement): Promise<void> {
 
 function render(panel: HTMLElement, systemLanguage: string): void {
     const cfg = DiscordPresence.settings();
-    const tx = UI_TEXTS[cfg.language === "auto" ? resolveLang(systemLanguage) : cfg.language];
+    const lang = cfg.language === "auto" ? resolveLang(systemLanguage) : cfg.language;
+    const tx = UI_TEXTS[lang];
+    const skip = SKIP_TEXTS[lang];
     const save = (change: Partial<CardSettings>) => DiscordPresence.saveSettings(change);
 
     const toggle = (id: string, label: string, checked: boolean, apply: (on: boolean) => void, description?: string) =>
@@ -55,6 +59,15 @@ function render(panel: HTMLElement, systemLanguage: string): void {
                 save({ language: v as CardSettings["language"] });
                 render(panel, systemLanguage);
             },
+        }).row,
+        createSubsectionTitle(skip.title),
+        createSelectOption({
+            id: "skipSegments",
+            label: skip.mode,
+            description: skip.modeDesc,
+            options: [{ value: "auto", label: skip.auto }, { value: "button", label: skip.button }, { value: "off", label: skip.off }],
+            value: skipMode(),
+            onChange: (v) => localStorage.setItem(SKIP_KEY, v),
         }).row,
     );
 }

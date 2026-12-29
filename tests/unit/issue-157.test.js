@@ -424,7 +424,7 @@ test("Issue #157: clicking system tray icon toggles between hiding to tray and s
         visible = true;
         minimized = false;
         trayController.setCloseToTray(false);
-        assert.equal(menuTemplate[0].label, "Show Void Stremio Cinema");
+        assert.equal(menuTemplate[0].label, "Show The Void's Abyss Cinema");
 
         actions.length = 0;
         trayInstance.emit("click");

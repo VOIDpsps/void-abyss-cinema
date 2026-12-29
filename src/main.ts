@@ -35,6 +35,7 @@ import { gamepadController } from "./controllers/gamepadController";
 import { subtitleProxyController } from "./controllers/subtitleProxyController";
 import { testBridgeController } from "./controllers/testBridgeController";
 import { setupDiscordCard } from "./discord-card/main";
+import { setupSkipLookup } from "./skip/main";
 
 // Logs are written to stdout/stderr. When the app was started from a terminal or tool that has
 // since gone away, those writes fail with EPIPE; that must not crash the app.
@@ -396,6 +397,7 @@ app.on("ready", async () => {
     setupMacApplicationMenu();
     pipController.initIPC();
     setupDiscordCard(() => mainWindow);
+    setupSkipLookup();
     testBridgeController.start(() => mainWindow, () => escExitFullscreenEnabled);
     createWindow();
     if (transparencyEnabled) initWindowControlsIPC();

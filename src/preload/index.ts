@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, webFrame } from "electron";
 import DiscordPresence from "../core/DiscordPresence";
 import { discordTracker } from "./ui/discordTracker";
+import { setupSkip } from "../skip/player";
 import EmbeddedSubtitles from "./ui/EmbeddedSubtitles";
 import AudioTracks from "./ui/AudioTracks";
 import VolumePersistency from "../utils/VolumePersistency";
@@ -232,6 +233,8 @@ window.addEventListener("load", () => {
             discordTracker.handleNavigation();
         }
     });
+
+    setupSkip();
 
     // Discord RPC
     if (localStorage.getItem(STORAGE_KEYS.DISCORD_RPC) === "true") {

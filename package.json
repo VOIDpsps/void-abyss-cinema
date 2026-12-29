@@ -1,6 +1,6 @@
 {
-	"name": "void-stremio-cinema",
-	"version": "0.1.0",
+	"name": "voids-abyss-cinema",
+	"version": "0.2.0",
 	"description": "Unofficial Stremio client based on Stremio Enhanced, with a richer Discord card.",
 	"main": "./dist/main.js",
 	"scripts": {
@@ -27,7 +27,7 @@
 		"lint:flatpak": "bash ./scripts/lint-flatpak.sh",
 		"flathub:prepare": "node ./scripts/prepare-flathub-pr.js"
 	},
-	"repository": "https://github.com/VOIDpsps/void-stremio-cinema.git",
+	"repository": "https://github.com/VOIDpsps/voids-abyss-cinema.git",
 	"publish": {
 		"provider": "github",
 		"releaseType": "release"
@@ -63,8 +63,8 @@
 		"index.html"
 	],
 	"build": {
-		"appId": "io.github.voidpsps.void-stremio-cinema",
-		"productName": "Void Stremio Cinema",
+		"appId": "io.github.voidpsps.voids-abyss-cinema",
+		"productName": "The Voids Abyss Cinema",
 		"asar": true,
 		"npmRebuild": false,
 		"icon": "images/icon",
@@ -74,7 +74,7 @@
 		"publish": {
 			"provider": "github",
 			"owner": "VOIDpsps",
-			"repo": "void-stremio-cinema"
+			"repo": "voids-abyss-cinema"
 		},
 		"asarUnpack": [
 			"**/register-scheme/build/Release/*.node",
@@ -83,6 +83,10 @@
 			"**/electron-libmpv/build/Release/electron-libmpv-helper",
 			"**/@kmamal/sdl/**"
 		],
+		"nsis": {
+			"shortcutName": "The Void's Abyss Cinema",
+			"uninstallDisplayName": "The Void's Abyss Cinema ${version}"
+		},
 		"win": {
 			"target": [
 				{
@@ -127,11 +131,11 @@
 			"category": "AudioVideo",
 			"desktop": {
 				"entry": {
-					"Name": "Void Stremio Cinema",
+					"Name": "The Void's Abyss Cinema",
 					"Comment": "Electron-based Stremio client with plugins, themes, and embedded libmpv support",
 					"Categories": "AudioVideo;Video;Player;",
 					"MimeType": "x-scheme-handler/stremio;",
-					"StartupWMClass": "void-stremio-cinema"
+					"StartupWMClass": "voids-abyss-cinema"
 				}
 			},
 			"extraResources": [
