@@ -2,45 +2,128 @@
 <h1 align="center">The Void's Abyss Cinema</h1>
 <p align="center">An unofficial Stremio client with a better Discord card and automatic intro skipping · <a href="../README.pt-BR.md">Leia em português</a></p>
 
+<p align="center">
+<a href="https://github.com/VOIDpsps/void-abyss-cinema/releases/latest"><img src="https://img.shields.io/github/v/release/VOIDpsps/void-abyss-cinema?label=release&color=7B5BF5" alt="release"></a>
+<a href="https://github.com/VOIDpsps/void-abyss-cinema/actions/workflows/fork-windows.yml"><img src="https://github.com/VOIDpsps/void-abyss-cinema/actions/workflows/fork-windows.yml/badge.svg" alt="Windows build"></a>
+<img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4" alt="Windows 10 | 11, x64">
+<a href="../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0"></a>
+</p>
+<p align="center"><b><a href="https://github.com/VOIDpsps/void-abyss-cinema/releases/latest">⬇ Download the latest version</a></b></p>
+
 > **Unofficial.** This is a community project. It is not affiliated with, endorsed by or sponsored by Stremio or Discord. Stremio is a trademark of Smart Code OOD; Discord is a trademark of Discord Inc.
 
-A fork of [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced) by [REVENGE977](https://github.com/REVENGE977) with the features of [StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc) built in. Player, themes, plugins, downloads and everything else come from Stremio Enhanced: see [its README](../README.md), and please support [the original project](https://github.com/REVENGE977/stremio-enhanced).
+A fork of [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced) by [REVENGE977](https://github.com/REVENGE977) with the features of [StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc) built in. Please support [the original project](https://github.com/REVENGE977/stremio-enhanced) too.
+
+**Contents:** [Features](#features) · [Installing](#installing-windows) · [Settings](#settings) · [Questions](#questions) · [Your data](#your-data) · [Building](#building) · [License](#license)
 
 ![Discord card: watching, paused and in the menu](../docs/discord-card.png)
 
 <sub>Watching, paused and in the menu. Shown in Portuguese; the card follows your language.</sub>
 
-## What is different
+## Features
+
+### Added by this fork
 
 - **Discord card:** episode name, "3 of 13", links, buttons and its own badges.
 - **Paused as text:** "Paused at 44:20 of 2:39:00", with a clock that counts the pause.
 - **Intros and recaps skipped automatically**, with a button to go back. It can also be just a button, or off.
 - **Privacy:** privacy mode, blocklist and hidden types.
-- **7 languages**, following the system: Português, English, Español, Français, Deutsch, Italiano, 日本語.
+- **7 languages**, following the system: Português, English, Español, Français, Deutsch, Italiano, 日本語. They cover the card, skipping and their settings; the other settings are in English.
 - **Other devices** (off by default): what you watch on a phone or TV with the same Stremio account.
 - **One tray icon on Windows:** the streaming server of Stremio Service runs without its own.
 
-Everything is in **Settings → General**. The Discord card is off until you turn on **Discord Rich Presence** there.
+### From Stremio Enhanced
+
+- **Embedded mpv player**, with upscaling shaders (Anime4K, FSRCNNX and others), smooth motion and previews on the seek bar.
+- **Themes and plugins**, with a community tab to install them inside the app.
+- **Controller support** and **downloads**.
+
+Details and screenshots are in [its README](../README.md).
 
 ## Installing (Windows)
 
-Download the installer (`Setup`) or the portable version from [Releases](https://github.com/VOIDpsps/void-abyss-cinema/releases). On the first start, choose **Stremio Service**: it is what plays the streams, and the app installs it if needed.
+You need Windows 10 or 11, 64-bit. For the card, the Discord desktop app must be open.
 
-The app is not signed, so Windows SmartScreen may warn you. Compare the file with the `SHA256SUMS.txt` of the release, or build it yourself.
+1. Download one of the files from the [latest release](https://github.com/VOIDpsps/void-abyss-cinema/releases/latest):
+   - `The.Voids.Abyss.Cinema.Setup.X.Y.Z.exe`: **installer, recommended.** It can update itself.
+   - `The.Voids.Abyss.Cinema.X.Y.Z.exe`: portable, runs without installing.
+2. Open it. The app is not signed, so SmartScreen may warn you: **More info → Run anyway**. To check the file first, compare the result of `Get-FileHash <file>` in PowerShell with the `SHA256SUMS.txt` of the release.
+3. On the first start, choose **Stremio Service**: it is what plays the streams, and the app installs it if needed.
+4. Sign in to your Stremio account. For the card, turn on **Settings → General → Discord Rich Presence**.
 
-## Good to know
+**Updating:** the app checks for new versions when it opens and offers them in **Settings → Client Updates**.
 
-**Skipping:** the times are submitted by the communities of [TheIntroDB](https://theintrodb.org) (series) and [AniSkip](https://api.aniskip.com/api-docs) (anime from Kitsu or MyAnimeList catalogs), so not every episode has them and some may be off. If the TheIntroDB or AniSkip plugin is on, there is no second button.
+**Uninstalling:** Windows Settings → Apps. Your settings stay in `%APPDATA%\voids-abyss-cinema`; delete that folder to remove them too.
 
-**Other devices:** Stremio syncs every 3 minutes while playing and when the video stops, but not when it resumes. So the card goes away when you pause and can take up to 3 minutes to come back. It works while this app is open, also in the tray. This PC always comes first.
+## Settings
 
-**Your data**
+All in **Settings → General**. The names follow your language.
+
+| Setting | What it does | Default |
+|---|---|---|
+| Discord Rich Presence | Turns the card on | Off |
+| Card language | Follows the system, or one of the 7 | Automatic |
+| Privacy mode | The card only says "Watching something on Stremio" | Off |
+| Blocklist | Titles that must not show, by part of the name or ID | Empty |
+| Blocked titles show | A generic card, or nothing | Generic card |
+| Hide movies, series, TV and channels | No card for these types | Off |
+| Show in the menu | Card while you browse the catalog | On |
+| Show other devices | What you watch on a phone or TV | Off |
+| Intros and recaps | Skip automatically, show a button, or off | Automatic |
+
+## Questions
+
+<details>
+<summary><b>The card does not show on Discord</b></summary>
+
+- Turn on **Discord Rich Presence** in Settings → General.
+- Use the Discord desktop app on the same PC; the browser version does not work.
+- In Discord, turn on **Settings → Activity Privacy → Share your detected activities with others**.
+- Check whether the title is in the blocklist or its type is hidden.
+</details>
+
+<details>
+<summary><b>An intro was not skipped, or was skipped at the wrong time</b></summary>
+
+The times are submitted by the communities of [TheIntroDB](https://theintrodb.org) (series) and [AniSkip](https://api.aniskip.com/api-docs) (anime from Kitsu or MyAnimeList catalogs), so not every episode has them and some may be off. Use the button to go back, or choose "Show a button" in the settings. Credits only get a button. If the TheIntroDB or AniSkip plugin is on, there is no second button.
+</details>
+
+<details>
+<summary><b>The card of my phone or TV disappears</b></summary>
+
+Stremio syncs every 3 minutes while playing and when the video stops, but not when it resumes. So the card goes away when you pause and can take up to 3 minutes to come back. It works while this app is open, also in the tray. This PC always comes first.
+</details>
+
+<details>
+<summary><b>I closed the window and the app is still open</b></summary>
+
+Closing sends it to the tray. To quit, use **Quit** in the menu of the tray icon.
+</details>
+
+<details>
+<summary><b>This app, Stremio Enhanced or StremioRPC?</b></summary>
+
+- **This app:** a complete Stremio client with the card and skipping built in.
+- **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc):** if you prefer the official Stremio 5 app. It adds the card to it. You do not need both.
+- **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced):** the original, also for macOS and Linux, and the first to get its new features.
+
+Settings, themes and plugins of this app are kept apart from Stremio Enhanced. To bring settings over, export them there and import them here (Settings → General).
+</details>
+
+<details>
+<summary><b>Is there a version for macOS or Linux?</b></summary>
+
+No. Only Windows is built and tested here.
+</details>
+
+Something else? See [Support](SUPPORT.md) or open an [issue](https://github.com/VOIDpsps/void-abyss-cinema/issues), in English or Portuguese.
+
+## Your data
+
 - The card's code never writes your Stremio session to disk or to the log. While "other devices" is on, it is kept in memory and sent only to `api.strem.io`. The Stremio page inside the app keeps its own sign-in, as in any browser.
 - While skipping is on, TheIntroDB or AniSkip receive the title's ID and the episode number (for Kitsu titles, Kitsu receives the ID too).
 - Titles missing details are looked up on Stremio's Cinemeta by their ID.
 - What the card shows goes to the Discord app on this PC.
-
-Settings, themes and plugins live in `%APPDATA%\voids-abyss-cinema`, apart from Stremio Enhanced. To bring settings over, export them there and import them here (Settings → General).
 
 ## Building
 
@@ -56,6 +139,6 @@ How the fork is organized, how to bring in updates and how to release: [FORK.md]
 
 ## License
 
-- The app as a whole is distributed under the **GPL-3.0** ([COPYING](../COPYING)).
-- The code of Stremio Enhanced stays under the **MIT** license, © 2026 REVENGE977 ([LICENSE.md](../LICENSE.md)).
+- The app as a whole is distributed under the **GPL-3.0** ([LICENSE](../LICENSE)).
+- The code of Stremio Enhanced stays under the **MIT** license, © 2026 REVENGE977 ([full text](../licenses/stremio-enhanced-MIT.txt)).
 - Files marked `SPDX-License-Identifier: GPL-3.0-only` are this fork's. Part of them is ported from StremioRPC, a derivative of Loukious's *StremioDiscordRichPresence* (GPL-3.0).

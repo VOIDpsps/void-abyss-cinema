@@ -3,3 +3,6 @@ contact_links:
   - name: Problem that also happens in Stremio Enhanced
     url: https://github.com/REVENGE977/stremio-enhanced/issues
     about: Player, subtitles, themes, plugins and downloads come from the original project.
+  - name: Security problem / Problema de segurança
+    url: https://github.com/VOIDpsps/void-abyss-cinema/security/advisories/new
+    about: Only the maintainer can see it. / Só o mantenedor consegue ver.

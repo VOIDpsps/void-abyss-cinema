@@ -11,6 +11,8 @@ The goal is to change as little as possible in the files of Stremio Enhanced, so
 | `src/core/DiscordPresence.ts`, `src/preload/ui/discordTracker.ts` | Replaced: same names and calls, now thin adapters to `src/discord-card/` |
 | `.github/README.md`, `README.pt-BR.md` | GitHub shows the first one instead of the original `README.md`, which is untouched |
 | `CHANGES.md` | Changes of this fork; `changelog.md` is the original's |
+| `LICENSE`, `licenses/` | GPL-3.0 of this fork, and the MIT license of Stremio Enhanced (its `LICENSE.md`), which has to stay with its code, unchanged |
+| `.github/` | Community pages and issue forms are this fork's own |
 
 Small edits (a few lines each): `main.ts`, `preload/index.ts`, `constants/index.ts`, `core/Properties.ts`, `core/UpdateManager.ts`, `controllers/updateController.ts`, `settings/generalSettings.ts`, `settings/settingsBuilder.ts`, `testBridgePreload.ts`, `utils/StremioService.ts`, `copyComponents.js`, `package.json`, `version` and the icons.
 
@@ -26,6 +28,7 @@ git merge upstream/main
 
 In a conflict:
 - `DiscordPresence.ts`, `discordTracker.ts`, icons, `version`: keep ours (`git checkout --ours <file>`), then check whether the original fixed something worth porting.
+- `LICENSE.md`, and the files of `.github/` other than `workflows/build.yml`: ours were moved or rewritten; do not bring theirs back. If the text of their license changes, copy it to `licenses/`.
 - `package.json`: keep our name, version, license, app id and repository, and take their dependencies. Then run `npm install --package-lock-only`.
 
 Afterwards: `npm ci && npm run dist && npm test && npm run test:e2e:card`.

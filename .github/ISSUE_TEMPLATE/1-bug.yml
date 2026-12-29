@@ -1,0 +1,78 @@
+name: Bug report / Relatar um problema
+description: Something does not work as it should. English or Portuguese.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [questions in the README](https://github.com/VOIDpsps/void-abyss-cinema#questions) and the existing issues first. Do not post links to your streams.
+        Veja antes as [dúvidas no README](https://github.com/VOIDpsps/void-abyss-cinema/blob/main/README.pt-BR.md#dúvidas) e as issues existentes. Não publique links dos seus streams.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem? / Onde está o problema?
+      options:
+        - Discord card / Card do Discord
+        - Skipping intros and recaps / Pular abertura e recapitulação
+        - Other devices / Outros aparelhos
+        - Installing or updating / Instalação ou atualização
+        - Player or subtitles / Player ou legendas
+        - Themes or plugins / Temas ou plugins
+        - Something else / Outra coisa
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / O que aconteceu, e o que você esperava?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen / Como reproduzir
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version / Versão do app
+      description: Settings → Client Updates
+      placeholder: v0.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options: [Windows 11, Windows 10]
+    validations:
+      required: true
+  - type: dropdown
+    id: file
+    attributes:
+      label: Which file do you use? / Qual arquivo você usa?
+      options:
+        - Installer (Setup) / Instalador
+        - Portable / Portátil
+    validations:
+      required: true
+  - type: dropdown
+    id: original
+    attributes:
+      label: Does it also happen in Stremio Enhanced? / Também acontece no Stremio Enhanced?
+      options:
+        - I did not check / Não verifiquei
+        - "Yes / Sim"
+        - "No / Não"
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshots, plugins in use, logs / Imagens, plugins em uso, logs
+      description: Optional. Remove anything personal. / Opcional. Remova o que for pessoal.

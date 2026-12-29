@@ -31,8 +31,8 @@ Check the [issues](https://github.com/VOIDpsps/void-abyss-cinema/issues) to avoi
 1. For anything big, open an issue first.
 2. Read [FORK.md](../FORK.md): new code goes in the fork's own folders, and the files of the original change as little as possible.
 3. Create your branch from `main`, and test with `npm run dist`, `npm test` and `npm run test:e2e:card`.
-4. Your contribution is licensed under the [GPL-3.0](../COPYING).
+4. Your contribution is licensed under the [GPL-3.0](../LICENSE).
 
 Translations live in `src/discord-card/texts.ts` and `src/skip/texts.ts`; corrections from native speakers are welcome.
 
-Everyone is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Everyone is expected to follow the [community rules](CODE_OF_CONDUCT.md).

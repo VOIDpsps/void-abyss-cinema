@@ -1,18 +1,21 @@
-# Contributor Covenant Code of Conduct
+# Community rules
 
-## Standards
+These rules apply to the issues, pull requests and discussions of The Void's Abyss Cinema.
 
-Examples of behavior that contributes to a positive environment for our community include:
+**What we expect**
 
-- Being respectful of differing viewpoints and experiences
-- Gracefully accepting constructive criticism
+- Be kind and patient. People here have different languages, ages and levels of experience.
+- Talk about the problem or the idea, not about the person.
+- English and Portuguese are both welcome. Imperfect writing or a translator is fine.
+- Accept a "no" to an idea. You are free to do it in your own fork.
 
-Examples of unacceptable behavior include:
+**What is not accepted**
 
-- The use of sexualized language or imagery
-- Trolling, spamming, insulting or derogatory comments, and personal or political attacks
-- Publishing others’ private information, such as a physical or electronic address, without explicit permission
+- Insults, harassment, threats, discrimination or sexual content.
+- Someone else's personal information without their permission.
+- Links to pirated content, or requests for them. Remove links to your streams from logs and screenshots.
+- Spam, or taking this fork's problems to the authors of Stremio Enhanced or to Stremio.
 
-## Attribution
+**What happens**
 
-This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org/version/2/1/code_of_conduct.html), version 2.1.
+The maintainer, [@VOIDpsps](https://github.com/VOIDpsps), may edit or remove content, close the conversation or block whoever breaks these rules, according to how serious it is. If something here made you uncomfortable, contact the maintainer. You can also [report it to GitHub](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).

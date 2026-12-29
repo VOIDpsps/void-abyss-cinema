@@ -1,0 +1,21 @@
+name: Idea / Sugestão
+description: Suggest something new or a change. English or Portuguese.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like? / O que você gostaria?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it help with? / No que isso ajudaria?
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else / Algo mais
+      description: Optional, such as screenshots or examples. / Opcional, como imagens ou exemplos.
