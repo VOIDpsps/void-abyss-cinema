@@ -76,6 +76,8 @@
 			"!node_modules/tar",
 			"!node_modules/tar/**",
 			"!vendor",
+			"!assets/{card,fork}",
+			"!assets/{card,fork}/**",
 			"!vendor/**",
 			"!resources",
 			"!resources/**",

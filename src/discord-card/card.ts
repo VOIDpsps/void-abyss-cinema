@@ -34,7 +34,7 @@ export const EMPTY_STATE: CardState = {
     timeMs: 0, durationMs: 0, paused: false, loading: false, external: false,
 };
 
-const CARD_ICONS = "https://raw.githubusercontent.com/VOIDpsps/stremio-discord-rpc/main/assets/card/";
+const CARD_ICONS = "https://raw.githubusercontent.com/VOIDpsps/void-abyss-cinema/main/assets/card/";
 export const IMAGES = {
     logo: "https://raw.githubusercontent.com/VOIDpsps/void-abyss-cinema/main/images/icon.png", // ours: Stremio's logo is not to be used without asking
     playing: `${CARD_ICONS}playing.png`,
