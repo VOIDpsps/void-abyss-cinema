@@ -37,3 +37,7 @@ Afterwards: `npm ci && npm run dist && npm test && npm run test:e2e:card`.
 3. Review the draft in *Releases* and press *Publish*. Installed copies are offered the update from then on.
 
 Keep the release title as `vX.Y.Z`: the app reads the version from it. The original `build.yml` would publish with the original's Flatpak identity; do not run it here.
+
+## Dependency alerts
+
+GitHub reports `tar` (through `@kmamal/sdl` and `node-gyp`). It only runs while installing dependencies, to unpack the official SDL release, and never in the app. The fixed version (8.x) breaks that installation; take it when `@kmamal/sdl` supports it.

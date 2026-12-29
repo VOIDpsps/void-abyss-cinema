@@ -6,7 +6,6 @@ What this fork changes. For Stremio Enhanced itself, see [changelog.md](changelo
 
 - New name: **The Void's Abyss Cinema**.
 - **Intros and recaps are skipped automatically**, with a button to go back. Can be changed to a button or turned off in Settings → General. Credits only get the button. Times come from TheIntroDB (series) and AniSkip (anime).
-- Updated a dependency (`tar`) with known security problems.
 - **Only one tray icon on Windows:** the streaming server of Stremio Service is started without the icon of its own.
 
 ## 0.1.0
