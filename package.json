@@ -49,8 +49,14 @@
 		"winston": "^3.11.0"
 	},
 	"overrides": {
-		"node-gyp": "^12.1.0",
-		"node-abi": "^4.43.0"
+		"node-gyp": "^13.2.0",
+		"node-abi": "^4.43.0",
+		"minimatch@^9.0.0 || ^10.0.0": "^11.0.8",
+		"tar": "^8.2.3",
+		"semver@^7.0.0": "^7.8.6",
+		"@kmamal/sdl": {
+			"tar": "file:../../../vendor/sdl-tar"
+		}
 	},
 	"optionalDependencies": {
 		"dmg-license": "^1.0.11"
@@ -67,6 +73,13 @@
 		"productName": "The Voids Abyss Cinema",
 		"asar": true,
 		"npmRebuild": false,
+		"files": [
+			"**/*",
+			"!node_modules/tar",
+			"!node_modules/tar/**",
+			"!vendor",
+			"!vendor/**"
+		],
 		"icon": "images/icon",
 		"directories": {
 			"output": "release-builds"

@@ -2,6 +2,10 @@
 
 What this fork changes. For Stremio Enhanced itself, see [changelog.md](changelog.md).
 
+## Unreleased
+
+- Build tools updated to versions without known vulnerabilities. `tar`, which came inside the app without ever being used, is no longer included.
+
 ## 0.2.0
 
 - New name: **The Void's Abyss Cinema**.

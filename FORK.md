@@ -39,6 +39,10 @@ Afterwards: `npm ci && npm run dist && npm test && npm run test:e2e:card`.
 
 Keep the release title as `vX.Y.Z`: the app reads the version from it. The original `build.yml` would publish with the original's Flatpak identity; do not run it here.
 
-## Dependency alerts
+## Dependency overrides
 
-GitHub reports `tar` (through `@kmamal/sdl` and `node-gyp`). It only runs while installing dependencies, to unpack the official SDL release, and never in the app. The fixed version (8.x) breaks that installation; take it when `@kmamal/sdl` supports it.
+`overrides` in `package.json` replaces versions with known vulnerabilities. Keep them when taking their `package.json`, and drop each one when the packages ask for a fixed version themselves. Check with `npm audit`.
+
+- `tar`, `node-gyp`, `minimatch`, `semver`: fixed versions of tools that only run while installing or building.
+- `@kmamal/sdl` uses `tar` in its install script and does not work with the fixed version (8.x). It gets `vendor/sdl-tar` instead, a few lines that unpack its release with the system's `tar`. Drop it when `@kmamal/sdl` supports `tar` 8. `npm ls` calls it "invalid"; that is only about how the path is written.
+- `build.files` leaves both out of the app, which never uses them. Up to 0.2.0 the app carried `tar` 7.5.24 without using it.

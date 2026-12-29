@@ -1,0 +1,8 @@
+{
+	"name": "sdl-tar",
+	"version": "1.0.0",
+	"description": "Stand-in for node-tar in the install script of @kmamal/sdl. Unpacks with the system's tar.",
+	"license": "GPL-3.0-only",
+	"private": true,
+	"main": "index.js"
+}
