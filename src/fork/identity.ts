@@ -9,8 +9,8 @@ export const FORK = {
     APP_ID: "io.github.voidpsps.voids-abyss-cinema",
     AUTHOR: "VOIDpsps",
     AUTHOR_URL: "https://github.com/VOIDpsps",
-    REPO_URL: "https://github.com/VOIDpsps/voids-abyss-cinema",
-    REPO_API: "https://api.github.com/repos/VOIDpsps/voids-abyss-cinema",
+    REPO_URL: "https://github.com/VOIDpsps/void-abyss-cinema",
+    REPO_API: "https://api.github.com/repos/VOIDpsps/void-abyss-cinema",
     /** Discord application of this project, shown as "Watching Stremio". */
     DISCORD_CLIENT_ID: "1587195248851943476",
 } as const;

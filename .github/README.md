@@ -24,7 +24,7 @@ Everything is in **Settings → General**. The Discord card is off until you tur
 
 ## Installing (Windows)
 
-Download the installer (`Setup`) or the portable version from [Releases](https://github.com/VOIDpsps/voids-abyss-cinema/releases). On the first start, choose **Stremio Service**: it is what plays the streams, and the app installs it if needed.
+Download the installer (`Setup`) or the portable version from [Releases](https://github.com/VOIDpsps/void-abyss-cinema/releases). On the first start, choose **Stremio Service**: it is what plays the streams, and the app installs it if needed.
 
 The app is not signed, so Windows SmartScreen may warn you. Compare the file with the `SHA256SUMS.txt` of the release, or build it yourself.
 

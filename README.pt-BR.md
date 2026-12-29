@@ -22,7 +22,7 @@ Tudo fica em **Settings → General**. O card do Discord vem desligado; ative **
 
 ## Instalação (Windows)
 
-Baixe o instalador (`Setup`) ou a versão portátil em [Releases](https://github.com/VOIDpsps/voids-abyss-cinema/releases). Na primeira vez, escolha o **Stremio Service**: é ele que reproduz os streams, e o app o instala se for preciso.
+Baixe o instalador (`Setup`) ou a versão portátil em [Releases](https://github.com/VOIDpsps/void-abyss-cinema/releases). Na primeira vez, escolha o **Stremio Service**: é ele que reproduz os streams, e o app o instala se for preciso.
 
 O app não é assinado, então o SmartScreen do Windows pode avisar. Compare o arquivo com o `SHA256SUMS.txt` do release ou compile você mesmo.
 

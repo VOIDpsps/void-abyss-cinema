@@ -27,7 +27,7 @@
 		"lint:flatpak": "bash ./scripts/lint-flatpak.sh",
 		"flathub:prepare": "node ./scripts/prepare-flathub-pr.js"
 	},
-	"repository": "https://github.com/VOIDpsps/voids-abyss-cinema.git",
+	"repository": "https://github.com/VOIDpsps/void-abyss-cinema.git",
 	"publish": {
 		"provider": "github",
 		"releaseType": "release"
@@ -74,7 +74,7 @@
 		"publish": {
 			"provider": "github",
 			"owner": "VOIDpsps",
-			"repo": "voids-abyss-cinema"
+			"repo": "void-abyss-cinema"
 		},
 		"asarUnpack": [
 			"**/register-scheme/build/Release/*.node",
