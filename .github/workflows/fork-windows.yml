@@ -31,7 +31,8 @@ jobs:
       - run: npm ci --omit=optional
       - run: npx --yes @electron/rebuild -f --arch=x64 -o electron-libmpv
       - run: npm run dist
-      - run: npm test
+      # One file at a time: a download test of the original depends on timing and fails on a busy machine
+      - run: node --test --test-concurrency=1 tests/unit/*.test.js
       - run: node ./scripts/bundle-libmpv.js --platform win --arch x64
       - name: Card and skipping in the real app, embedded mpv
         run: npm run test:e2e:card -- --mpv

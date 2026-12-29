@@ -5,11 +5,13 @@ $ErrorActionPreference = 'Stop'
 $work = Join-Path $env:RUNNER_TEMP 'install-test'
 New-Item -ItemType Directory -Force $work | Out-Null
 
-gh release download --repo Stremio/stremio-service --pattern '*.exe' --dir $work
-$service = Get-ChildItem $work -Filter *.exe | Select-Object -First 1
-Start-Process $service.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
-Get-Process stremio-service, stremio-runtime -ErrorAction SilentlyContinue | Stop-Process -Force
-Write-Host "Installed $($service.Name)"
+# Same place where the app puts it
+gh release download --repo Stremio/stremio-service --pattern '*windows.zip' --dir $work
+$zip = Get-ChildItem $work -Filter *.zip | Select-Object -First 1
+if (-not $zip) { throw 'Stremio Service has no Windows .zip in its latest release.' }
+$serviceDir = Join-Path $env:LOCALAPPDATA 'Programs\StremioService'
+Expand-Archive $zip.FullName -DestinationPath $serviceDir -Force
+Get-ChildItem $serviceDir | Select-Object Name, Length | Out-Host
 
 $setup = Get-ChildItem release-builds -Filter '*Setup*.exe' | Select-Object -First 1
 Start-Process $setup.FullName -ArgumentList '/S' -Wait
