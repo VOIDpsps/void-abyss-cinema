@@ -29,6 +29,7 @@ import { setupWindowTransparency } from "./controllers/transparencyController";
 import { gpuController } from "./controllers/gpuController";
 import { updateController } from "./controllers/updateController";
 import { externalPlayerController, openExternalUrlOrPlaylist } from "./controllers/externalPlayerController";
+import { keepOnStremio } from "./fork/navigation";
 import { mpvPlayerController } from "./controllers/mpvPlayerController";
 import { pipController } from "./controllers/pipController";
 import { setupServiceController, isAutokillServiceEnabled, terminateStremioServiceIfEnabled } from "./controllers/serviceController";
@@ -259,6 +260,8 @@ async function createWindow() {
             }
         });
     }
+
+    keepOnStremio(mainWindow, openExternalUrlOrPlaylist);
 
     // Opens links in external browser instead of opening them in the Electron app.
     mainWindow.webContents.setWindowOpenHandler((edata: any) => {

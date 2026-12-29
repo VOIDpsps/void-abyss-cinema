@@ -214,6 +214,9 @@ Outra coisa? Abra uma [issue](https://github.com/VOIDpsps/void-abyss-cinema/issu
 - Títulos sem detalhes são consultados pelo ID no Cinemeta, do Stremio.
 - Com uma chave do TMDB, ele recebe o ID dos títulos que você abre. A chave fica criptografada neste PC e não entra no backup dos ajustes.
 - O que o card mostra vai para o Discord deste PC.
+- **Plugins** da comunidade podem acessar tudo no app, inclusive a sua conta do Stremio: instale só os que você confia.
+
+A lista completa está na [política de privacidade](PRIVACY.md#política-de-privacidade).
 
 ## Compilar
 
@@ -239,4 +242,4 @@ Como o fork é organizado, como trazer atualizações e como lançar versões: [
 
 - O app como um todo é distribuído sob a **GPL-3.0** ([LICENSE](LICENSE)).
 - O código do Stremio Enhanced continua sob a licença **MIT**, © 2026 REVENGE977 ([texto completo](licenses/stremio-enhanced-MIT.txt)).
-- Os arquivos marcados com `SPDX-License-Identifier: GPL-3.0-only` são deste fork. Parte deles foi portada do StremioRPC, derivado do *StremioDiscordRichPresence*, de Loukious (GPL-3.0).
+- Os arquivos marcados com `SPDX-License-Identifier: GPL-3.0-only` são deste fork, © 2026 VOIDpsps. Parte deles foi portada do StremioRPC, derivado do *StremioDiscordRichPresence*, de Loukious (GPL-3.0).

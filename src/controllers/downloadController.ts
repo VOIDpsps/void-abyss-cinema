@@ -7,6 +7,7 @@ import { pipeline } from "stream/promises";
 import { getLogger } from "../utils/logger";
 import { IPC_CHANNELS } from "../constants";
 import DownloadLibrary, { DownloadMeta } from "../utils/DownloadLibrary";
+import { allowFolder, askAboutFolders, isFolderAllowed, mediaPath } from "../fork/downloadRules";
 
 const logger = getLogger("DownloadController");
 
@@ -112,6 +113,7 @@ function sanitizeSegment(segment: string): string {
 // A folder chosen by the user (absolute and existing) or the default downloads folder.
 function baseFolder(folder?: string | null): string {
     if (!folder) return downloadsRoot();
+    if (!isFolderAllowed(folder)) throw new Error(`Download folder not allowed: ${folder}`);
     const dir = resolve(folder);
     if (!isAbsolute(folder) || !existsSync(dir) || !statSync(dir).isDirectory()) {
         throw new Error(`Download folder not found: ${folder}`);
@@ -200,6 +202,7 @@ function restore(): void {
         if (part && existsSync(part)) {
             try { received = statSync(part).size; } catch { received = 0; }
         }
+        if (job.folder) allowFolder(job.folder); // was already in use
         jobs.set(job.id, {
             ...job,
             state: "queued",
@@ -357,10 +360,11 @@ async function run(job: DownloadJob): Promise<void> {
             const { url, ext } = await resolveSource(job, controller.signal);
             job.url = url;
             job.sessionResolved = true;
-            if (!job.target && ext) job.target = resolveTarget(`${job.relativePath}${ext}`, job.folder);
+            if (!job.target && ext) job.target = mediaPath(resolveTarget(`${job.relativePath}${ext}`, job.folder));
             persist();
         }
 
+        if (job.target) job.target = mediaPath(job.target);
         let target = job.target || resolveTarget(job.relativePath, job.folder);
         mkdirSync(dirname(target), { recursive: true });
         let partPath = `${target}.part`;
@@ -399,7 +403,7 @@ async function run(job: DownloadJob): Promise<void> {
         }
 
         if (!job.target) {
-            target = `${target}${extensionFromResponse(res, job.url)}`;
+            target = mediaPath(`${target}${extensionFromResponse(res, job.url)}`);
             partPath = `${target}.part`;
             job.target = target;
             persist();
@@ -682,7 +686,10 @@ export const downloadController = {
     setRestorePreloadOnlyJobs: (allow: boolean) => {
         shouldRestorePreloadOnlyJobs = Boolean(allow);
     },
-    enqueueRequests: (requests: DownloadRequest[]) => enqueue(requests),
+    enqueueRequests: (requests: DownloadRequest[]) => {
+        for (const { folder } of requests) if (folder) allowFolder(folder); // the app's own
+        return enqueue(requests);
+    },
     cancelJob: (id: string) => cancel(id),
     pausePreloadDownloads,
     resumePreloadDownloads,
@@ -713,7 +720,11 @@ export const downloadController = {
         restore();
         pump();
 
-        ipcMain.handle(IPC_CHANNELS.ENQUEUE_DOWNLOADS, (_, requests: DownloadRequest[]) => enqueue(requests));
+        const ask = (event: Electron.IpcMainInvokeEvent, wanted: unknown[]) => askAboutFolders(wanted, BrowserWindow.fromWebContents(event.sender));
+        ipcMain.handle(IPC_CHANNELS.ENQUEUE_DOWNLOADS, async (event, requests: DownloadRequest[]) => {
+            await ask(event, requests.map((r) => r?.folder));
+            return enqueue(requests);
+        });
         // Running, queued, paused and failed downloads (excluding silent preload-only jobs).
         // Finished ones are reported by the library, which also knows when a file was deleted afterwards.
         ipcMain.handle(IPC_CHANNELS.GET_DOWNLOADS, () =>
@@ -723,7 +734,10 @@ export const downloadController = {
         ipcMain.handle(IPC_CHANNELS.CANCEL_DOWNLOAD, (_, id: string) => cancel(id));
         ipcMain.handle(IPC_CHANNELS.RETRY_DOWNLOAD, (_, id: string) => retry(id));
         ipcMain.handle(IPC_CHANNELS.GET_ALL_DOWNLOADED, () => DownloadLibrary.listAll());
-        ipcMain.handle(IPC_CHANNELS.SCAN_IMPORTABLE, (_, folders: (string | null)[]) => scanImportable(folders));
+        ipcMain.handle(IPC_CHANNELS.SCAN_IMPORTABLE, async (event, folders: (string | null)[]) => {
+            await ask(event, folders);
+            return scanImportable(folders);
+        });
         ipcMain.handle(IPC_CHANNELS.IMPORT_DOWNLOADED, (_, items: { path: string; meta: DownloadMeta }[], folders: (string | null)[]) =>
             importFiles(items, folders));
         ipcMain.handle(IPC_CHANNELS.GET_DISK_SPACE, (_, folder?: string | null) => {
@@ -746,11 +760,13 @@ export const downloadController = {
             const win = BrowserWindow.fromWebContents(event.sender);
             const options: Electron.OpenDialogOptions = {
                 title: "Choose download folder",
-                defaultPath: current && existsSync(current) ? current : downloadsRoot(),
+                defaultPath: current && isFolderAllowed(current) && existsSync(current) ? current : downloadsRoot(),
                 properties: ["openDirectory", "createDirectory"],
             };
             const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
-            return result.canceled || !result.filePaths.length ? null : result.filePaths[0];
+            if (result.canceled || !result.filePaths.length) return null;
+            allowFolder(result.filePaths[0]);
+            return result.filePaths[0];
         });
 
         ipcMain.handle(IPC_CHANNELS.GET_DOWNLOADED, (_, metaId: string) => DownloadLibrary.list(metaId));

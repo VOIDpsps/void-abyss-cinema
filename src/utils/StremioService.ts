@@ -10,6 +10,7 @@ import https from "https";
 import { TIMEOUTS, URLS } from "../constants/index";
 import Helpers from "./Helpers";
 import { startQuietServer } from "../fork/quietServer";
+import { checkDownload } from "../fork/checkDownload";
 
 class StremioService {
     private static logger = getLogger("StremioService");
@@ -70,13 +71,14 @@ class StremioService {
                 return;
             }
             
-            const { url: assetUrl, isZip } = assetInfo;
+            const { url: assetUrl, isZip, digest } = assetInfo;
             const tempDir = app.getPath("temp");
             const fileName = basename(assetUrl);
             const destPath = join(tempDir, fileName);
 
             this.logger.info(`Downloading latest Stremio Service (${release.tag_name}) in ${destPath}`);
             await this.downloadFile(assetUrl, destPath);
+            await checkDownload(destPath, digest);
             this.logger.info("Download complete. Installing...");
 
             switch (platform) {
@@ -129,16 +131,16 @@ class StremioService {
         });
     }
     
-    private static getAssetInfoForPlatform(release: any, platform: string): { url: string, isZip?: boolean } | null {
+    private static getAssetInfoForPlatform(release: any, platform: string): { url: string, isZip?: boolean, digest?: unknown } | null {
         if (!release.assets || !Array.isArray(release.assets)) return null;
         
         // For windows, check if a .exe setup file is available, if not fallback to zip archive
         if (platform === "win32") {
             let asset = release.assets.find((a: any) => /\.exe$/i.test(a.name));
-            if (asset) return { url: asset.browser_download_url, isZip: false };
+            if (asset) return { url: asset.browser_download_url, isZip: false, digest: asset.digest };
             
             asset = release.assets.find((a: any) => /-windows\.zip$/i.test(a.name));
-            if (asset) return { url: asset.browser_download_url, isZip: true };
+            if (asset) return { url: asset.browser_download_url, isZip: true, digest: asset.digest };
             
             return null;
         }
@@ -152,7 +154,7 @@ class StremioService {
         if (!pattern) return null;
         
         const asset = release.assets.find((a: any) => pattern.test(a.name));
-        return asset ? { url: asset.browser_download_url } : null;
+        return asset ? { url: asset.browser_download_url, digest: asset.digest } : null;
     }
     
     private static async downloadFile(url: string, dest: string, redirectsLeft = 6): Promise<void> {

@@ -1,4 +1,5 @@
 import { basename } from "path";
+import { createPluginNotice } from "../../../fork/pluginNotice";
 import ModManager from "../../../core/ModManager";
 import Helpers from "../../../utils/Helpers";
 import ExtractMetaData from "../../../utils/ExtractMetaData";
@@ -93,6 +94,7 @@ export async function renderMarketplaceInline(forceReload = false): Promise<void
     container.innerHTML = getModsTabTemplate();
 
     setupSearchBar();
+    container.prepend(createPluginNotice());
 
     const modsList = document.getElementById("mods-list");
     if (!modsList) {

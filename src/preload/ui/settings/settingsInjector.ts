@@ -20,6 +20,7 @@ import {
 import { modController } from "../mod/modController";
 import { applyThemeAPI } from "../../api/applyTheme";
 import { createThemePanel } from "../../../themes/panel";
+import { createPluginNotice } from "../../../fork/pluginNotice";
 import { localized } from "../../../i18n/live";
 import { createLookPanel } from "../../../look/panel";
 
@@ -110,6 +111,7 @@ export function checkSettings(): void {
                 }
             });
 
+            document.getElementById("enhanced-plugins-list")?.before(createPluginNotice());
             pluginsList.forEach((plugin) => {
                 const metaData = ExtractMetaData.extractMetadataFromFile(join(properties.pluginsPath, plugin));
                 if (metaData) {

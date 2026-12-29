@@ -2,6 +2,15 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
+## 0.4.2
+
+- **Safer window and downloads:** the window always stays on Stremio, and links to other sites open in the browser. Plugins can only download videos and subtitles, in your downloads folder or in one you chose; for any other folder the app asks first.
+- **A notice about plugins** in Settings: they can reach everything in the app, so only install the ones you trust.
+- The installer of Stremio Service is checked before it runs, and an external player can no longer be a program on another computer.
+- **Skipping intros and recaps:** moved to version 4 of TheIntroDB. The one used until now stops on January 18, 2027, so this update is needed to keep skipping in series.
+- **Discord card:** in the menu and in privacy mode it shows the icon of this app instead of Stremio's logo.
+- A [privacy policy](PRIVACY.md), also linked in Settings.
+
 ## 0.4.1
 
 - **Subtitle background with the embedded player:** it never showed, whatever the color chosen in Stremio or in our styles. Newer versions of mpv need one more option for it.

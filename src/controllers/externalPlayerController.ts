@@ -138,6 +138,7 @@ export function isSafeExternalUrl(rawUrl: unknown): rawUrl is string {
 function isValidCustomPlayerPath(rawPath: string): boolean {
     if (!rawPath || /[\0\r\n]/.test(rawPath) || !isAbsolute(rawPath)) return false;
     const normalized = resolve(rawPath);
+    if (/^[\\/]{2}/.test(normalized)) return false; // a program from another computer
     if (!existsSync(normalized)) return false;
     if (process.platform === 'darwin' && normalized.toLowerCase().endsWith('.app')) {
         try {

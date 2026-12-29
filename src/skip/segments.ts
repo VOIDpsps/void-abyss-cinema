@@ -24,7 +24,7 @@ export interface Episode {
 
 const MAX_DRIFT = 20_000; // times taken from a cut whose length differs more than this are not used
 const HOUR = 3600_000;
-const INTRO_DB = "https://api.theintrodb.org/v2";
+const INTRO_DB = "https://api.theintrodb.org/v4";
 const ANI_SKIP = "https://api.aniskip.com/v2";
 const KITSU = "https://kitsu.io/api/edge";
 

@@ -49,7 +49,7 @@ Keep the release title as `vX.Y.Z`: the app reads the version from it.
 
 ## Pinned binaries
 
-`scripts/pinned-binaries.json` fixes the libmpv and ANGLE of the Windows version by content (SHA-256). To update them, change the addresses and hashes, test the player, set `fallback` to a release of ours that already has the new files as soon as there is one, and update `licenses/THIRD-PARTY.txt`. The author of the mpv builds deletes them after some weeks; that is what `fallback` is for, so do not delete that release.
+`scripts/pinned-binaries.json` fixes the libmpv and ANGLE of the Windows version by content (SHA-256). To update them, change the addresses and hashes, test the player, set `fallback` to a release of ours that already has the new files as soon as there is one, and update `licenses/THIRD-PARTY.txt`: the commits of mpv and of FFmpeg are written inside the dll (`strings libmpv-2.dll | grep -oE "N-[0-9]+-g[0-9a-f]+"`), and the GPL asks for the source of that exact build. The author of the mpv builds deletes them after some weeks; that is what `fallback` is for, so do not delete that release.
 
 ## Dependency overrides
 
@@ -75,6 +75,17 @@ The original writes its interface in English inside each file. Instead of editin
 - The Install button of the marketplace is recognized by its English `title`, so that one is not translated.
 
 What the app adds follows the language of Stremio's interface (`forkLang`); only the Discord card has an option of its own.
+
+## What the page can do (`src/fork`)
+
+Plugins run in Stremio's page, and the app gives that page a player, downloads and settings. So:
+
+- `navigation.ts`: the window never shows another site; links open in the browser.
+- `downloadRules.ts`: downloads are only videos and subtitles, in the downloads folder or in one the person chose or agreed to.
+- `checkDownload.ts`: the installer of Stremio Service is compared with the checksum GitHub publishes.
+- `pluginNotice.ts`: the notice about plugins in Settings.
+
+Anything new offered to the page has to be checked in the main process: nothing the page sends is trusted.
 
 ## Subtitles and pause (`src/subtitles`)
 

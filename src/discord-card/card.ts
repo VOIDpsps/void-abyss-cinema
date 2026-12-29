@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // What the Discord card shows (port of presence.go and security.go from StremioRPC). No I/O here.
+import { FORK } from "../fork/identity";
 import type { Activity } from "./discord";
 import type { CardSettings } from "./settings";
 import { CARD_TEXTS, type CardTexts, type Lang } from "./texts";
@@ -35,7 +36,7 @@ export const EMPTY_STATE: CardState = {
 
 const CARD_ICONS = "https://raw.githubusercontent.com/VOIDpsps/stremio-discord-rpc/main/assets/card/";
 export const IMAGES = {
-    logo: "https://raw.githubusercontent.com/Stremio/stremio-web/development/assets/images/icon_512x512.png",
+    logo: "https://raw.githubusercontent.com/VOIDpsps/void-abyss-cinema/main/images/icon.png", // ours: Stremio's logo is not to be used without asking
     playing: `${CARD_ICONS}playing.png`,
     paused: `${CARD_ICONS}paused.png`,
     menu: `${CARD_ICONS}menu.png`,
@@ -310,7 +311,7 @@ function privateCard(paused: boolean, tx: CardTexts, tracker: Tracker): Activity
         timestamps: { start: tracker.openedAt },
         assets: {
             large_image: IMAGES.logo,
-            large_text: "Stremio",
+            large_text: FORK.NAME,
             small_image: paused ? IMAGES.paused : IMAGES.private,
             small_text: paused ? tx.pausedShort : "Stremio",
         },
@@ -333,7 +334,7 @@ export function menuCard(s: CardState, ctx: CardContext): Activity | null {
         instance: false,
         // Since the app opened or, after watching something, since the player was left
         timestamps: { start: tracker.watched ? tracker.menuSince : tracker.openedAt },
-        assets: { large_image: IMAGES.logo, large_text: "Stremio" },
+        assets: { large_image: IMAGES.logo, large_text: FORK.NAME },
     };
     if (s.route === "detail" && s.name && !cfg.privacy && !cfg.hideTypes.includes(s.type) && !isBlocked(cfg, s.id, s.name)) {
         const link = stremioLink({ ...s, videoId: "" });

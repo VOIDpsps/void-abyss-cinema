@@ -214,6 +214,9 @@ Something else? See [Support](SUPPORT.md) or open an [issue](https://github.com/
 - Titles missing details are looked up on Stremio's Cinemeta by their ID.
 - With a TMDB key, TMDB receives the ID of the titles you open. The key is kept encrypted on this PC and is not part of the settings backup.
 - What the card shows goes to the Discord app on this PC.
+- Community **plugins** can reach everything in the app, including your Stremio account: only install the ones you trust.
+
+The full list is in the [privacy policy](../PRIVACY.md).
 
 ## Building
 
@@ -239,4 +242,4 @@ How the fork is organized, how to bring in updates and how to release: [FORK.md]
 
 - The app as a whole is distributed under the **GPL-3.0** ([LICENSE](../LICENSE)).
 - The code of Stremio Enhanced stays under the **MIT** license, © 2026 REVENGE977 ([full text](../licenses/stremio-enhanced-MIT.txt)).
-- Files marked `SPDX-License-Identifier: GPL-3.0-only` are this fork's. Part of them is ported from StremioRPC, a derivative of Loukious's *StremioDiscordRichPresence* (GPL-3.0).
+- Files marked `SPDX-License-Identifier: GPL-3.0-only` are this fork's, © 2026 VOIDpsps. Part of them is ported from StremioRPC, a derivative of Loukious's *StremioDiscordRichPresence* (GPL-3.0).
