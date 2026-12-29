@@ -24,8 +24,8 @@ Write-Host "Installed in $($uninstall.DirectoryName)"
 
 $data = Join-Path $work 'data'
 New-Item -ItemType Directory -Force $data | Out-Null
-Set-Content -NoNewline (Join-Path $data 'use_stremio_service_for_streaming') '1'
-Set-Content -NoNewline (Join-Path $data 'tray-settings.json') '{"closeToTray":false}'
+[IO.File]::WriteAllText((Join-Path $data 'use_stremio_service_for_streaming'), '1')
+[IO.File]::WriteAllText((Join-Path $data 'tray-settings.json'), '{"closeToTray":false}')
 $log = Join-Path $work 'app.log'
 $app = Start-Process $exe -ArgumentList "--user-data-dir=$data" -RedirectStandardOutput $log -PassThru
 
