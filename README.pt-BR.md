@@ -10,6 +10,9 @@
 </p>
 <p align="center"><b><a href="https://github.com/VOIDpsps/void-abyss-cinema/releases/latest">⬇ Baixar a versão mais recente</a></b></p>
 
+<p align="center"><img src="docs/home.jpg" alt="Tela inicial, com o menu no topo e as capas largas"></p>
+<p align="center"><sub>Tema Void, com o menu no topo, as capas largas e o Spotlight do Stremio ligados. Pôsteres e imagens pertencem aos seus donos.</sub></p>
+
 > **Não oficial.** Este é um projeto da comunidade. Não é afiliado, endossado nem patrocinado pelo Stremio ou pelo Discord. Stremio é marca da Smart Code OOD; Discord é marca da Discord Inc.
 
 **Conteúdo:** [Recursos](#recursos) · [Instalação](#instalação-windows) · [Ajustes](#ajustes) · [Dúvidas](#dúvidas) · [Seus dados](#seus-dados) · [Compilar](#compilar) · [Créditos](#créditos) · [Licença](#licença)
@@ -20,25 +23,6 @@
 
 ## Recursos
 
-**Card do Discord, pular e privacidade**
-- **Card do Discord:** nome do episódio, "3 de 13", links, botões e selos próprios.
-- **Pausa em texto:** "Pausado em 44:20 de 2:39:00", com um relógio que conta o tempo de pausa.
-- **Pular abertura, recapitulação e créditos** com um botão. Se preferir, a abertura e a recapitulação podem ser puladas automaticamente, com um botão para voltar.
-- **Fechar para a bandeja pausa o vídeo**, e o card some.
-- **Privacidade:** modo privacidade, lista de bloqueio e tipos ocultos.
-- **7 idiomas**, seguindo o do sistema: Português, English, Español, Français, Deutsch, Italiano, 日本語. Valem para o card, o pular e os ajustes deles; os outros ajustes ficam em inglês.
-- **Outros aparelhos** (desligado por padrão): o que você assiste no celular ou na TV com a mesma conta do Stremio.
-- **Um ícone só na bandeja do Windows:** o servidor de streaming do Stremio Service roda sem o ícone dele.
-
-<img src="docs/skip-button.png" alt="Com o pulo automático ligado: o player depois de pular uma abertura, com o botão para voltar" width="600">
-
-<sub>Com o pulo automático ligado.</sub>
-
-<table>
-<tr><td width="33%"><img src="docs/player.png" alt="Ajustes do player"></td><td width="33%"><img src="docs/marketplace.png" alt="Temas e plugins da comunidade"></td><td width="33%"><img src="docs/controller.png" alt="Ajustes do controle"></td></tr>
-<tr><td align="center"><sub>Ajustes do player</sub></td><td align="center"><sub>Temas e plugins da comunidade</sub></td><td align="center"><sub>Ajustes do controle</sub></td></tr>
-</table>
-
 **Aparência**
 - **16 temas de cor próprios**, suaves e fáceis de ler: Void, Rosa, Coral, Pêssego, Manteiga, Menta, Céu e Lavanda, cada um em escuro e claro.
 - **Capas largas** em Continuar assistindo, com o episódio e os minutos que faltam.
@@ -46,9 +30,36 @@
 - **Estilos de legenda** com prévia.
 - **Uma apresentação** mostra cada escolha ligada e desligada na primeira vez; tudo pode ser mudado depois em Settings > Themes.
 
-<img src="docs/themes.png" alt="Oito dos dezesseis temas na tela inicial">
+<img src="docs/wide-covers.jpg" alt="Capas largas em Continuar assistindo, com o menu lateral">
 
-<sub>Oito dos dezesseis temas, com títulos inventados.</sub>
+<sub>Capas largas com o menu lateral, no tema Void.</sub>
+
+<table>
+<tr><td width="50%"><img src="docs/theme-pink.jpg" alt="Rosa claro"></td><td width="50%"><img src="docs/theme-sky.jpg" alt="Céu escuro"></td></tr>
+<tr><td width="50%"><img src="docs/theme-lavender.jpg" alt="Lavanda escuro"></td><td width="50%"><img src="docs/theme-mint.jpg" alt="Menta claro"></td></tr>
+<tr><td width="50%"><img src="docs/theme-peach.jpg" alt="Pêssego claro"></td><td width="50%"><img src="docs/theme-coral.jpg" alt="Coral escuro"></td></tr>
+</table>
+
+<sub>Rosa, Céu, Lavanda, Menta, Pêssego e Coral. Cada cor vem em escuro e claro.</sub>
+
+<table>
+<tr><td width="50%"><img src="docs/welcome.jpg" alt="A apresentação"></td><td width="50%"><img src="docs/settings-themes.jpg" alt="A escolha de cores nos ajustes"></td></tr>
+<tr><td align="center"><sub>A apresentação, na primeira abertura</sub></td><td align="center"><sub>Settings > Themes</sub></td></tr>
+</table>
+
+**Card do Discord, pular e privacidade**
+- **Card do Discord:** nome do episódio, "3 de 13", links, botões e selos próprios.
+- **Pausa em texto:** "Pausado em 44:20 de 2:39:00", com um relógio que conta o tempo de pausa.
+- **Pular abertura, recapitulação e créditos** com um botão. Se preferir, a abertura e a recapitulação podem ser puladas automaticamente, com um botão para voltar.
+- **Fechar para a bandeja pausa o vídeo**, e o card some.
+- **Privacidade:** modo privacidade, lista de bloqueio e tipos ocultos.
+- **7 idiomas**, seguindo o do sistema: Português, English, Español, Français, Deutsch, Italiano, 日本語. Valem para o card, o pular, os temas e a aparência; os outros ajustes ficam em inglês.
+- **Outros aparelhos** (desligado por padrão): o que você assiste no celular ou na TV com a mesma conta do Stremio.
+- **Um ícone só na bandeja do Windows:** o servidor de streaming do Stremio Service roda sem o ícone dele.
+
+<img src="docs/skip-button.png" alt="Com o pulo automático ligado: o player depois de pular uma abertura, com o botão para voltar" width="600">
+
+<sub>Com o pulo automático ligado.</sub>
 
 **Vídeo**
 - **Player mpv embutido**, com decodificação por hardware e HDR, ou o player HTML5, se preferir.
@@ -80,6 +91,11 @@
 - **Backup:** exporte e importe os seus ajustes e os dos plugins.
 - **Atualização por dentro do app**, com as novidades de cada versão.
 - **Servidor de streaming:** o Stremio Service ou o seu próprio `server.js`, com o estado e o botão de recarregar nos ajustes.
+
+<table>
+<tr><td width="33%"><img src="docs/player.jpg" alt="Estilos e fonte da legenda"></td><td width="33%"><img src="docs/marketplace.jpg" alt="Temas e plugins da comunidade"></td><td width="33%"><img src="docs/controller.jpg" alt="Ajustes do controle"></td></tr>
+<tr><td align="center"><sub>Estilos e fonte da legenda</sub></td><td align="center"><sub>Temas e plugins da comunidade</sub></td><td align="center"><sub>Ajustes do controle</sub></td></tr>
+</table>
 
 Para criar o seu próprio tema ou plugin, veja [esta wiki](https://github.com/REVENGE977/stremio-enhanced/wiki) (em inglês).
 
@@ -116,7 +132,7 @@ A maioria precisa do mpv embutido, que é o padrão. Os outros atalhos são do p
 
 O card e o pular ficam em **Settings → General**; o resto, nas outras abas.
 
-<img src="docs/settings.png" alt="Ajustes do card do Discord" width="480">
+<img src="docs/settings.jpg" alt="Ajustes do card do Discord" width="480">
 
 | Ajuste | O que faz | Padrão |
 |---|---|---|

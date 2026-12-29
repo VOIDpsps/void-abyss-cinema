@@ -79,6 +79,16 @@ onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until
             await shot(name);
         });
     }
+    await step("progress bar and play button are readable over a picture in a light and a dark theme", async () => {
+        for (const theme of ["void:pink-light", "void:void-dark"]) {
+            await js(`StremioEnhancedAPI.applyTheme("${theme}"); 0`);
+            await until(async () => (await js(`localStorage.getItem("currentTheme")`)) === theme, theme);
+            assert.equal(await js(`getComputedStyle(document.querySelector('${row} [class*="progress-bar-layer"] > div')).backgroundColor`), "rgb(255, 255, 255)");
+            // This library has no saved source, so Stremio shows no play button: check the rule itself
+            assert.equal(await js(`(() => { const c = document.querySelector('${row} [class*="poster-container"]'); const d = document.createElement("div"); d.className = "play-icon-layer-x"; d.style.color = "var(--action-foreground-color)"; c.append(d); const v = getComputedStyle(d).color; d.remove(); return v; })()`), "rgb(255, 255, 255)");
+        }
+        await js(`StremioEnhancedAPI.applyTheme("Default"); 0`);
+    });
     await step("turning everything off leaves nothing behind", async () => {
         await go("#/settings/enhanced/themes");
         await until(() => js(`!!document.querySelector("#voidLook-topMenu")`), "options");

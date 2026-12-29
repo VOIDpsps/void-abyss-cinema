@@ -2,6 +2,10 @@
 
 What this fork changes. For Stremio Enhanced itself, see [changelog.md](changelog.md).
 
+## 0.3.1
+
+- With our themes, the progress bar over a cover disappeared in the light ones, and the play button was too dark in the dark ones. Both are now white over any picture.
+
 ## 0.3.0
 
 - **16 themes of our own**, in Settings > Themes: Void, Pink, Coral, Peach, Butter, Mint, Sky and Lavender, each in a dark and a light version, in soft colors. They come with the app, with no download, and are kept after a restart.

@@ -10,6 +10,9 @@
 </p>
 <p align="center"><b><a href="https://github.com/VOIDpsps/void-abyss-cinema/releases/latest">⬇ Download the latest version</a></b></p>
 
+<p align="center"><img src="../docs/home.jpg" alt="The home screen, with the menu at the top and wide covers"></p>
+<p align="center"><sub>The Void theme, with the menu at the top, wide covers and Stremio's Spotlight turned on. Posters and pictures belong to their owners.</sub></p>
+
 > **Unofficial.** This is a community project. It is not affiliated with, endorsed by or sponsored by Stremio or Discord. Stremio is a trademark of Smart Code OOD; Discord is a trademark of Discord Inc.
 
 **Contents:** [Features](#features) · [Installing](#installing-windows) · [Settings](#settings) · [Questions](#questions) · [Your data](#your-data) · [Building](#building) · [Credits](#credits) · [License](#license)
@@ -20,25 +23,6 @@
 
 ## Features
 
-**Discord card, skipping and privacy**
-- **Discord card:** episode name, "3 of 13", links, buttons and its own badges.
-- **Paused as text:** "Paused at 44:20 of 2:39:00", with a clock that counts the pause.
-- **Skip intros, recaps and credits** with a button. If you prefer, intros and recaps can be skipped automatically, with a button to go back.
-- **Closing to the tray pauses the video**, and the card goes away.
-- **Privacy:** privacy mode, blocklist and hidden types.
-- **7 languages**, following the system: Português, English, Español, Français, Deutsch, Italiano, 日本語. They cover the card, skipping and their settings; the other settings are in English.
-- **Other devices** (off by default): what you watch on a phone or TV with the same Stremio account.
-- **One tray icon on Windows:** the streaming server of Stremio Service runs without its own.
-
-<img src="../docs/skip-button.png" alt="With automatic skipping on: the player after an intro was skipped, with the button to go back" width="600">
-
-<sub>With automatic skipping on: "Intro skipped · Go back", in Portuguese.</sub>
-
-<table>
-<tr><td width="33%"><img src="../docs/player.png" alt="Player settings"></td><td width="33%"><img src="../docs/marketplace.png" alt="Community themes and plugins"></td><td width="33%"><img src="../docs/controller.png" alt="Controller settings"></td></tr>
-<tr><td align="center"><sub>Player settings</sub></td><td align="center"><sub>Community themes and plugins</sub></td><td align="center"><sub>Controller settings</sub></td></tr>
-</table>
-
 **Looks**
 - **16 color themes of our own**, soft and easy to read: Void, Pink, Coral, Peach, Butter, Mint, Sky and Lavender, each dark and light.
 - **Wide covers** in Continue Watching, with the episode and the minutes left.
@@ -46,9 +30,36 @@
 - **Subtitle styles** with a preview.
 - **A welcome** shows each choice on and off the first time; everything can be changed later in Settings > Themes.
 
-<img src="../docs/themes.png" alt="Eight of the sixteen themes on the home screen">
+<img src="../docs/wide-covers.jpg" alt="Wide covers in Continue Watching, with the side menu">
 
-<sub>Eight of the sixteen themes, with invented titles.</sub>
+<sub>Wide covers with the side menu, in the Void theme.</sub>
+
+<table>
+<tr><td width="50%"><img src="../docs/theme-pink.jpg" alt="Pink, light"></td><td width="50%"><img src="../docs/theme-sky.jpg" alt="Sky, dark"></td></tr>
+<tr><td width="50%"><img src="../docs/theme-lavender.jpg" alt="Lavender, dark"></td><td width="50%"><img src="../docs/theme-mint.jpg" alt="Mint, light"></td></tr>
+<tr><td width="50%"><img src="../docs/theme-peach.jpg" alt="Peach, light"></td><td width="50%"><img src="../docs/theme-coral.jpg" alt="Coral, dark"></td></tr>
+</table>
+
+<sub>Pink, Sky, Lavender, Mint, Peach and Coral. Each color comes dark and light.</sub>
+
+<table>
+<tr><td width="50%"><img src="../docs/welcome.jpg" alt="The welcome"></td><td width="50%"><img src="../docs/settings-themes.jpg" alt="The color picker in Settings"></td></tr>
+<tr><td align="center"><sub>The welcome, on the first start</sub></td><td align="center"><sub>Settings > Themes</sub></td></tr>
+</table>
+
+**Discord card, skipping and privacy**
+- **Discord card:** episode name, "3 of 13", links, buttons and its own badges.
+- **Paused as text:** "Paused at 44:20 of 2:39:00", with a clock that counts the pause.
+- **Skip intros, recaps and credits** with a button. If you prefer, intros and recaps can be skipped automatically, with a button to go back.
+- **Closing to the tray pauses the video**, and the card goes away.
+- **Privacy:** privacy mode, blocklist and hidden types.
+- **7 languages**, following the system: Português, English, Español, Français, Deutsch, Italiano, 日本語. They cover the card, skipping, themes and layout; the other settings are in English.
+- **Other devices** (off by default): what you watch on a phone or TV with the same Stremio account.
+- **One tray icon on Windows:** the streaming server of Stremio Service runs without its own.
+
+<img src="../docs/skip-button.png" alt="With automatic skipping on: the player after an intro was skipped, with the button to go back" width="600">
+
+<sub>With automatic skipping on: "Intro skipped · Go back", in Portuguese.</sub>
 
 **Video**
 - **Embedded mpv player**, with hardware decoding and HDR, or the HTML5 player if you prefer.
@@ -80,6 +91,11 @@
 - **Backup:** export and import your settings and those of the plugins.
 - **Updates from inside the app**, with the release notes.
 - **Streaming server:** Stremio Service or your own `server.js`, with status and reload in the settings.
+
+<table>
+<tr><td width="33%"><img src="../docs/player.jpg" alt="Subtitle styles and font"></td><td width="33%"><img src="../docs/marketplace.jpg" alt="Community themes and plugins"></td><td width="33%"><img src="../docs/controller.jpg" alt="Controller settings"></td></tr>
+<tr><td align="center"><sub>Subtitle styles and font</sub></td><td align="center"><sub>Community themes and plugins</sub></td><td align="center"><sub>Controller settings</sub></td></tr>
+</table>
 
 To create your own theme or plugin, see [this wiki](https://github.com/REVENGE977/stremio-enhanced/wiki).
 
@@ -116,7 +132,7 @@ You need Windows 10 or 11, 64-bit. For the card, the Discord desktop app must be
 
 The card and skipping are in **Settings → General**; the rest is in the other tabs. The names of the card and skipping settings follow your language.
 
-<img src="../docs/settings.png" alt="Settings of the Discord card, in Portuguese" width="480">
+<img src="../docs/settings.jpg" alt="Settings of the Discord card, in Portuguese" width="480">
 
 | Setting | What it does | Default |
 |---|---|---|

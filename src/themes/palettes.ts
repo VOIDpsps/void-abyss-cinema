@@ -141,6 +141,10 @@ export function themeCss(id: OwnTheme): string {
     // The controls of the player are over the video, dark in every theme
     const over = paletteOf(`${id.slice(0, id.lastIndexOf("-"))}-dark` as OwnTheme);
     const player = dark ? "" : `[class*="control-bar-container"]{--accent-background-color:${css(over.accent)};--accent-foreground-color:${css(over.onAccent)}}`;
+    // Over a picture, the play button at rest and the progress bar are white on black in every theme:
+    // Stremio paints them with the theme's text colors, which are dark in some of them
+    const onPicture = `[class*="meta-item-container"]:not(.hovered,.active,.selected,:focus-within) [class*="play-icon-layer"]{--action-foreground-color:#fff;--background-color-primary:#000}`
+        + `[class*="poster-container"] [class*="progress-bar-layer"]{--foreground-color-primary:#fff;background:rgba(0,0,0,.35)}`;
     // "html:root" wins over the ":root" rule that Stremio adds later for its own theme
-    return `html:root{color-scheme:${dark ? "dark" : "light"};${lines}--stremio-symbol:initial!important;}${extras}${page}${player}`;
+    return `html:root{color-scheme:${dark ? "dark" : "light"};${lines}--stremio-symbol:initial!important;}${extras}${onPicture}${page}${player}`;
 }
