@@ -1,3 +1,4 @@
+import { t } from "../i18n/translate";
 import { dialog, webFrame } from "electron";
 import logger from "./logger";
 import { TIMEOUTS } from "../constants";
@@ -86,7 +87,7 @@ class Helpers {
         status: "success" | "fail" | "info",
         timeoutMs: number = 3000
     ) {
-        const shown = await showNativeToast(toastId, title, message, status, timeoutMs);
+        const shown = await showNativeToast(toastId, t(title), t(message), status, timeoutMs);
         if (!shown) {
             logger.warn(`Could not display native Stremio toast (${toastId}): ToastProvider unavailable.`);
         }

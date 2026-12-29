@@ -17,6 +17,7 @@
 		"test:e2e:card": "node tests/e2e/discord-card.js",
 		"test:e2e:themes": "node tests/e2e/themes.js",
 		"test:e2e:look": "node tests/e2e/look.js",
+		"test:e2e:language": "node tests/e2e/language.js",
 		"dev": "node -e \"console.clear()\" && npm run dist && npx electron --log-level=3 . --devtools",
 		"bundle:libmpv": "node ./scripts/bundle-libmpv.js",
 		"build": "npm run dist && npm run bundle:libmpv && electron-builder",

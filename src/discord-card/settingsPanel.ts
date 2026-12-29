@@ -3,6 +3,7 @@
 import { ipcRenderer } from "electron";
 import { createOptionRow, createSelectOption, createSubsectionTitle, createTextInput, createToggleOption } from "../components/ui-controls/uiControls";
 import DiscordPresence from "../core/DiscordPresence";
+import { applyLanguage } from "../i18n/page";
 import { CARD_IPC } from "./channels";
 import type { CardSettings } from "./settings";
 import { SKIP_KEY, skipMode } from "../skip/player";
@@ -58,6 +59,7 @@ function render(panel: HTMLElement, systemLanguage: string): void {
             onChange: (v) => {
                 save({ language: v as CardSettings["language"] });
                 render(panel, systemLanguage);
+                applyLanguage();
             },
         }).row,
         createSubsectionTitle(skip.title),

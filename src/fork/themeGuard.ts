@@ -2,6 +2,7 @@
 // A theme can cover the settings and leave no way back to turn it off. Two protections: the tray menu
 // always offers the default theme, and themes known to break without a plugin ask for it first.
 import type { BrowserWindow, MenuItemConstructorOptions } from "electron";
+import { t } from "../i18n/translate";
 
 export const DEFAULT_THEME = "fork:default-theme";
 
@@ -17,7 +18,7 @@ export function requirementsOf(theme: string, declared: string[] | undefined): s
 /** Main process: item of the tray menu. */
 export function defaultThemeItem(getWindow: () => BrowserWindow | null, show: () => void): MenuItemConstructorOptions {
     return {
-        label: "Use the Default Theme",
+        label: t("Use the Default Theme"),
         click: () => {
             show();
             const win = getWindow();

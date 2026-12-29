@@ -4,6 +4,7 @@ import { dirname, join } from 'path';
 import { IPC_CHANNELS } from '../constants';
 import { getLogger } from '../utils/logger';
 import { defaultThemeItem } from '../fork/themeGuard';
+import { t } from '../i18n/translate';
 import { isWindowFullscreen, setWindowFullscreen } from '../utils/WindowFullscreen';
 import { hideWindow } from '../utils/WindowHide';
 import { isOnScreenWayland, isWayland, reopenWaylandWindow } from '../utils/WaylandWindow';
@@ -67,6 +68,8 @@ export const trayController = {
         refreshTrayMenu?.();
         logger.info(`Close to system tray set to: ${closeToTrayEnabled}`);
     },
+
+    refreshMenu: (): void => refreshTrayMenu?.(),
 
     isAppQuitting: (): boolean => isQuitting,
 
@@ -192,13 +195,13 @@ export const trayController = {
                 if (!tray) return;
                 const contextMenu = Menu.buildFromTemplate([
                     {
-                        label: closeToTrayEnabled ? 'Show / Hide Stremio Enhanced' : 'Show Stremio Enhanced',
+                        label: t(closeToTrayEnabled ? 'Show / Hide Stremio Enhanced' : 'Show Stremio Enhanced'),
                         click: toggleWindow,
                     },
                     defaultThemeItem(getMainWindow, showWindow),
                     { type: 'separator' },
                     {
-                        label: 'Quit',
+                        label: t('Quit'),
                         click: () => {
                             isQuitting = true;
                             app.quit();

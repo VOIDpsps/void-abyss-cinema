@@ -6,6 +6,7 @@ import logger from "./utils/logger";
 import { IPC_CHANNELS, URLS, SERVER_JS_URL } from "./constants";
 import { FORK } from "./fork/identity";
 import { watchTray } from "./fork/tray";
+import { setupLanguage } from "./i18n/main";
 import { setupWindowTitle } from "./fork/windowTitle";
 
 // Fix GTK 2/3 and GTK 4 conflict on Linux
@@ -393,6 +394,7 @@ app.on("ready", async () => {
     setupPluginSettingsAPI();
     setupPluginAlertAPI();
     setupServiceController(userDataPath);
+    setupLanguage(() => trayController.refreshMenu());
     trayController.setup(userDataPath, () => mainWindow, () => createWindow());
     ipcMain.on(IPC_CHANNELS.SET_ESC_EXIT_FULLSCREEN, (_, enabled: boolean) => {
         escExitFullscreenEnabled = Boolean(enabled);
