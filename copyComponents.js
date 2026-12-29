@@ -39,3 +39,6 @@ const srcDir = 'src/components';
 const destDir = 'dist/components';
 
 copyFiles(srcDir, destDir);
+
+
+require("./scripts/rebrand");

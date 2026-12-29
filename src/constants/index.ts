@@ -3,6 +3,8 @@
  * Using constants instead of magic strings improves maintainability
  */
 
+import { FORK } from "../fork/identity";
+
 // CSS Selectors used to interact with Stremio's UI
 // Note: These may need updating when Stremio updates their class names
 export const SELECTORS = {
@@ -179,9 +181,9 @@ export const URLS = {
     STREMIO_WEB: 'https://web.stremio.com/',
     STREMIO_WEB_ADD_ADDON: 'https://web.stremio.com/#/addons?addon=',
     REGISTRY: 'https://raw.githubusercontent.com/REVENGE977/stremio-enhanced-registry/refs/heads/main/registry.json',
-    VERSION_CHECK: 'https://github.com/REVENGE977/stremio-enhanced/raw/main/version',
-    RELEASES_API: 'https://api.github.com/repos/REVENGE977/stremio-enhanced/releases/latest',
-    RELEASES_PAGE: 'https://github.com/REVENGE977/stremio-enhanced/releases/latest',
+    VERSION_CHECK: `${FORK.REPO_URL}/raw/main/version`,
+    RELEASES_API: `${FORK.REPO_API}/releases/latest`,
+    RELEASES_PAGE: `${FORK.REPO_URL}/releases/latest`,
     STREMIO_SERVICE_GITHUB_API: "https://api.github.com/repos/Stremio/stremio-service/releases/latest",
     STREMIO_SERVICE_DOWNLOAD_PAGE: "https://www.stremio.com/download-service"
 } as const;

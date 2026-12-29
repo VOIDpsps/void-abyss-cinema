@@ -8,9 +8,10 @@ import { UpdateCheckResult, UpdateManager } from "../core/UpdateManager";
 import { getLogger } from "../utils/logger";
 import { detectInstallType, getRelaunchArgs, RunCommand, spawnDetached } from "../utils/updateInstall";
 import { trayController } from "./trayController";
+import { FORK } from "../fork/identity";
 
 const logger = getLogger("UpdateController");
-const APP_ID = "com.revenge977.stremio-enhanced";
+const APP_ID = FORK.APP_ID;
 const MAX_LOG_BYTES = 512 * 1024;
 
 export type UpdateCheckResponse = { ok: true; result: UpdateCheckResult } | { ok: false; error: string };

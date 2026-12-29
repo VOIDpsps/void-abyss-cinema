@@ -16,7 +16,7 @@ const { UpdateManager } = require(path.join(distDir, "core/UpdateManager.js"));
 const Updater = require(path.join(distDir, "core/Updater.js")).default;
 
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
-const RELEASE_BASE = "https://github.com/REVENGE977/stremio-enhanced/releases/download/v9.0.0/";
+const RELEASE_BASE = "https://github.com/VOIDpsps/void-stremio-cinema/releases/download/v9.0.0/";
 
 function tempDir(t) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stremio-updater-test-"));

@@ -4,6 +4,7 @@ import Updater from "./core/Updater";
 import Properties from "./core/Properties";
 import logger from "./utils/logger";
 import { IPC_CHANNELS, URLS, SERVER_JS_URL } from "./constants";
+import { FORK } from "./fork/identity";
 
 // Fix GTK 2/3 and GTK 4 conflict on Linux
 import { app } from 'electron';
@@ -42,9 +43,9 @@ for (const stream of [process.stdout, process.stderr]) {
     });
 }
 
-app.setName("stremio-enhanced");
+app.setName(FORK.SLUG);
 if (!app.commandLine.hasSwitch("user-data-dir")) {
-    const targetUserDataPath = join(app.getPath("appData"), "stremio-enhanced");
+    const targetUserDataPath = join(app.getPath("appData"), FORK.SLUG);
     if (!existsSync(targetUserDataPath)) {
         mkdirSync(targetUserDataPath, { recursive: true });
     }

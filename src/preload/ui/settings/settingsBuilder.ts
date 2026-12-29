@@ -1,3 +1,4 @@
+import { createForkNotice } from "../../../fork/notice";
 import { shell } from "electron";
 import Helpers from "../../../utils/Helpers";
 import { MetaData } from "../../../interfaces/MetaData";
@@ -148,6 +149,7 @@ function createDeveloperFooter(attrName: string, groupClass?: string, labelClass
 
     label.appendChild(link);
     group.appendChild(label);
+    group.appendChild(createForkNotice());
     return group;
 }
 

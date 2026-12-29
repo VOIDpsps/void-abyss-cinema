@@ -1,3 +1,4 @@
+import { FORK } from "../fork/identity";
 import { existsSync } from "fs";
 import { chmod, copyFile, mkdir, readFile, readdir, rm, rmdir, writeFile } from "fs/promises";
 import { basename, dirname, join } from "path";
@@ -66,7 +67,7 @@ interface DownloadedUpdate extends ExpectedFile {
     version: string;
 }
 
-const RELEASE_DOWNLOAD_PREFIX = "https://github.com/REVENGE977/stremio-enhanced/releases/download/";
+const RELEASE_DOWNLOAD_PREFIX = `${FORK.REPO_URL}/releases/download/`;
 const PROGRESS_INTERVAL_MS = 250;
 const PENDING_FILE = "pending-install.json";
 
