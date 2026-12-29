@@ -124,7 +124,7 @@ You need Windows 10 or 11, 64-bit. For the card, the Discord desktop app must be
    - `The.Voids.Abyss.Cinema.X.Y.Z.exe`: portable, runs without installing.
 2. Open it. The app is not signed, so SmartScreen may warn you: **More info → Run anyway**. To check the file first, compare the result of `Get-FileHash <file>` in PowerShell with the `SHA256SUMS.txt` of the release.
 3. On the first start, choose **Stremio Service**: it is what plays the streams, and the app installs it if needed.
-4. Sign in to your Stremio account. For the card, turn on **Settings → General → Discord Rich Presence**.
+4. Sign in to your Stremio account. For the card, turn on **Settings → Integrations → Show on Discord**.
 
 **Updating:** the app checks for new versions when it opens and offers them in **Settings → Client Updates**.
 
@@ -132,13 +132,13 @@ You need Windows 10 or 11, 64-bit. For the card, the Discord desktop app must be
 
 ## Settings
 
-The card, skipping and title details are in **Settings → General**; the rest is in the other tabs. The names follow your language.
+The card and title details are in **Settings → Integrations**, and skipping is in **Settings → Player**. On those pages, Stremio's own options come first and the app's below them. The names follow your language.
 
 <img src="../docs/settings.jpg" alt="Settings of the Discord card, in Portuguese" width="480">
 
 | Setting | What it does | Default |
 |---|---|---|
-| Discord Rich Presence | Turns the card on | Off |
+| Show on Discord | Turns the card on | Off |
 | Card language | Follows the system, or one of the 7 | Automatic |
 | Privacy mode | The card only says "Watching something on Stremio" | Off |
 | Blocklist | Titles that must not show, by part of the name or ID | Empty |
@@ -154,7 +154,7 @@ The card, skipping and title details are in **Settings → General**; the rest i
 <details>
 <summary><b>The card does not show on Discord</b></summary>
 
-- Turn on **Discord Rich Presence** in Settings → General.
+- Turn on **Show on Discord** in Settings → Integrations, or in the menu of your account picture.
 - Use the Discord desktop app on the same PC; the browser version does not work.
 - In Discord, turn on **Settings → Activity Privacy → Share your detected activities with others**.
 - Check whether the title is in the blocklist or its type is hidden.

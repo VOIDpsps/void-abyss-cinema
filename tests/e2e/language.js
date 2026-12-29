@@ -55,7 +55,7 @@ onStremioWeb(__filename, "language", async ({ js, go, shot, step, until, sleep, 
         const all = await pick("pt-BR");
         for (const text of ["Fechar para a bandeja", "Mostrar no menu", "Chave do TMDB", "Capas largas", "Amarelo de cinema", "Cores escuras"]) assert.ok(all.some((x) => x.toLowerCase() === text.toLowerCase()), text);
     });
-    await step("Integrations: our option in place of Stremio's, in step with Settings > General", async () => {
+    await step("Integrations: our option in place of Stremio's, with the options of the card below it", async () => {
         await go("#/settings/integrations");
         await until(() => js(`!!document.querySelector("#voidDiscordRow")`), "row");
         // Stremio only draws its own with the embedded player: here a copy stands for it
@@ -71,11 +71,11 @@ onStremioWeb(__filename, "language", async ({ js, go, shot, step, until, sleep, 
         assert.equal(await checked("voidDiscordToggle"), "true");
         await js(`document.querySelector("#theirs").remove()`);
         await shot("integrations");
-        await js(`document.querySelector("#voidDiscordRow a").click()`);
-        await until(() => js(`location.hash === "#/settings/enhanced/general" && !!document.querySelector("#discordrichpresence")`), "more options");
+        await js(`document.querySelector("#voidDiscordMore").click()`);
+        await until(() => js(`(() => { const b = document.querySelector("#voidCardOptions").getBoundingClientRect(); return b.height > 0 && b.top >= 0 && b.top < innerHeight / 2; })()`), "the other options in sight");
+        assert.equal(await js(`document.querySelector("#discordrichpresence").getBoundingClientRect().height`), 0); // one is enough
         assert.equal(await checked("discordrichpresence"), "true");
         await js(`document.querySelector("#discordrichpresence").click()`);
-        await go("#/settings/integrations");
         await until(async () => (await checked("voidDiscordToggle")) === "false", "off in both");
     });
 });

@@ -1,4 +1,6 @@
 import { createForkNotice } from "../../../fork/notice";
+import { mergedAt, movedTo, pageHref } from "../../../fork/menus";
+import { appendCardSettings } from "../../../discord-card/settingsPanel";
 import { shell } from "electron";
 import Helpers from "../../../utils/Helpers";
 import { MetaData } from "../../../interfaces/MetaData";
@@ -6,7 +8,7 @@ import { getPluginItemTemplate } from "../../../components/plugin-item/pluginIte
 import { getThemeItemTemplate } from "../../../components/theme-item/themeItem";
 import { createButton } from "../../../components/ui-controls/uiControls";
 import { getLogger } from "../../../utils/logger";
-import { SELECTORS, CLASSES, STORAGE_KEYS, FILE_EXTENSIONS, ENHANCED_ROUTE } from "../../../constants";
+import { SELECTORS, CLASSES, STORAGE_KEYS, FILE_EXTENSIONS } from "../../../constants";
 import { settingsAPI } from "../../api/settings";
 import { applyThemeAPI } from "../../api/applyTheme";
 import { modController } from "../mod/modController";
@@ -178,7 +180,7 @@ function injectDesktopNav(title: string, items: NavItem[]): boolean {
     for (const item of items) {
         const link = document.createElement("a");
         link.className = itemClass;
-        link.href = `${ENHANCED_ROUTE}/${item.id}`;
+        link.href = pageHref(item.id);
         link.setAttribute("data-enhanced-item", item.id);
         link.innerHTML = item.icon.replace(`class="icon"`, `class="${iconClass}"`);
         const text = document.createElement("div");
@@ -188,7 +190,7 @@ function injectDesktopNav(title: string, items: NavItem[]): boolean {
         group.appendChild(link);
     }
 
-    nav.insertBefore(group, groups[groups.length - 1]);
+    nav.insertBefore(group, sampleGroup); // ours first: Stremio's own groups come after
     nav.appendChild(createDeveloperFooter("data-enhanced-nav", classOf(sampleGroup), classOf(sampleGroup.firstElementChild)));
     return true;
 }
@@ -229,7 +231,7 @@ function injectHubNav(title: string, items: NavItem[]): boolean {
         link.setAttribute("tabindex", "0");
         link.setAttribute("title", item.label);
         link.className = rowClass;
-        link.href = `${ENHANCED_ROUTE}/${item.id}`;
+        link.href = pageHref(item.id);
         link.setAttribute("data-enhanced-item", item.id);
         link.innerHTML = item.icon.replace(`class="icon"`, `class="${iconClass}"`);
 
@@ -254,7 +256,7 @@ function injectHubNav(title: string, items: NavItem[]): boolean {
         card.appendChild(link);
     }
 
-    const insertBeforeEl = labels.length > 0 ? labels[labels.length - 1] : null;
+    const insertBeforeEl = sampleLabel; // ours first
     if (insertBeforeEl && insertBeforeEl.parentElement === hub) {
         hub.insertBefore(label, insertBeforeEl);
         hub.insertBefore(card, insertBeforeEl);
@@ -390,11 +392,18 @@ export const settingsBuilder = {
         const applyRouteState = (): boolean => {
             const content = document.querySelector(SELECTORS.SETTINGS_CONTENT);
             if (!content) return false;
+            const moved = movedTo(location.hash);
+            if (moved) {
+                location.replace(moved); // comes back here with the new address
+                return false;
+            }
+            const merged = mergedAt(location.hash);
             const match = location.hash.match(/^#\/settings\/enhanced(?:\/([a-z]+))?/);
-            const current = match ? (match[1] || "themes") : "";
+            const current = match ? (match[1] || "themes") : merged;
             const selected = selectedClass();
 
             content.classList.toggle("enhanced-open", !!match);
+            content.classList.toggle("enhanced-merged", !!merged);
             const page = document.getElementById("enhanced");
             if (page) page.setAttribute("data-show", current);
             syncListLayoutUI(current);
@@ -411,7 +420,7 @@ export const settingsBuilder = {
                     renderMarketplaceInline();
                 }
             }
-            return !!match;
+            return !!match || !!merged;
         };
 
         if (applyRouteState()) {
@@ -481,6 +490,8 @@ export const settingsBuilder = {
             category.appendChild(marketplaceContent);
         } else if (key === "player") {
             buildPlayerCategoryContent(category);
+        } else if (key === "integrations") {
+            appendCardSettings(category);
         } else if (key === "controller") {
             buildControllerCategoryContent(category);
         } else if (key === "general") {

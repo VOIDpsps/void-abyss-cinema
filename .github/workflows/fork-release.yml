@@ -41,7 +41,9 @@ jobs:
           [ "$VERSION" = "$(git show "$SHA:package.json" | jq -r .version)" ] || { echo "::error::version and package.json differ"; exit 1; }
           awk -v v="## $VERSION" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGES.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGES.md has no section for $VERSION"; exit 1; }
-          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "::error::v$VERSION already exists"; exit 1; fi
+          DRAFT="$(gh release view "v$VERSION" --json isDraft --jq .isDraft 2>/dev/null || true)"
+          [ "$DRAFT" != false ] || { echo "::error::v$VERSION is already published"; exit 1; }
+          echo "DRAFT=$DRAFT" >> "$GITHUB_ENV"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v7
         with:
@@ -56,5 +58,7 @@ jobs:
           # GitHub turns spaces into dots; done here so that the names in SHA256SUMS.txt match
           for f in *.exe; do mv -n "$f" "${f// /.}"; done
           sha256sum *.exe | tee SHA256SUMS.txt
+          # A newer build of a version that nobody has yet takes the place of its draft
+          if [ "$DRAFT" = true ]; then gh release delete "v$VERSION" --repo "$GITHUB_REPOSITORY" --yes; fi
           gh release create "v$VERSION" *.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft \
             --target "$GITHUB_SHA" --title "v$VERSION" --notes-file ../notes.md

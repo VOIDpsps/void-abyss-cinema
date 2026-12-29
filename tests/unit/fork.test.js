@@ -50,3 +50,15 @@ test("no files that only make sense in the original project", () => {
     for (const f of ["README.md", "changelog.md", "todo.md", "examples", "flatpak", "build/stremio-enhanced.desktop", ".github/workflows/build.yml", ".github/FUNDING.yml", "scripts/build-flatpak.sh", "scripts/lint-flatpak.sh", "scripts/prepare-flathub-pr.js"]) assert.ok(!fs.existsSync(path.join(root, f)), f);
     assert.deepEqual(fs.readdirSync(path.join(root, "images")).sort(), ["icon.icns", "icon.ico", "icon.png"]);
 });
+
+test("settings menus: one address for each page, and what is hidden", () => {
+    const { pageHref, mergedAt, movedTo, replacedRows } = require("../../dist/fork/menus.js");
+    assert.equal(pageHref("themes"), "#/settings/enhanced/themes");
+    assert.equal(pageHref("server"), "#/settings/streaming");
+    assert.equal(mergedAt("#/settings/streaming"), "server");
+    for (const h of ["#/settings", "#/settings/interface", "#/settings/enhanced/general", "#/"]) assert.equal(mergedAt(h), "", h);
+    assert.equal(movedTo("#/settings/enhanced/player"), "#/settings/player");
+    assert.equal(movedTo("#/settings/enhanced/themes"), null);
+    assert.deepEqual(replacedRows(undefined, "Default", false), ["pause", "quit", "zoom", "external"]);
+    assert.deepEqual(replacedRows({ interfaceScale: 125, playerType: "vlc" }, "void:void-dark", true), ["pause", "quit", "theme", "gamepad"]);
+});

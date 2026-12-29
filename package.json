@@ -21,6 +21,7 @@
 		"test:e2e:details": "node tests/e2e/details.js",
 		"test:e2e:external": "node tests/e2e/external-player.js",
 		"test:e2e:subtitles": "node tests/e2e/subtitles-mpv.js",
+		"test:e2e:menus": "node tests/e2e/menus.js",
 		"test:e2e:minimize": "node tests/e2e/minimize.js",
 		"dev": "node -e \"console.clear()\" && npm run dist && npx electron --log-level=3 . --devtools",
 		"bundle:libmpv": "node ./scripts/bundle-libmpv.js",

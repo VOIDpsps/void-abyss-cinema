@@ -19,6 +19,7 @@ import {
 } from "../../../utils/icons";
 import { modController } from "../mod/modController";
 import { applyThemeAPI } from "../../api/applyTheme";
+import { getIntegrationsIcon } from "../../../fork/menus";
 import { createThemePanel } from "../../../themes/panel";
 import { createPluginNotice } from "../../../fork/pluginNotice";
 import { localized } from "../../../i18n/live";
@@ -69,15 +70,17 @@ export function checkSettings(): void {
                 { id: "plugins", label: "Plugins", icon: getPluginIcon(), summary: "Manage installed plugins" },
                 { id: "marketplace", label: "Marketplace", icon: getMarketplaceIcon(), summary: "Browse community themes and plugins" },
                 { id: "player", label: "Player", icon: getPlayerIcon(), summary: "Thumbnails, chapters, shaders, and playback" },
-                { id: "controller", label: "Controller", icon: getControllerIcon(), summary: "Gamepad navigation and bindings" },
-                { id: "general", label: "General", icon: getGeneralIcon(), summary: "App preferences, external player, and backup" },
+                { id: "integrations", label: "Integrations", icon: getIntegrationsIcon(), summary: "Trakt, calendar, Discord, and TMDB" },
                 { id: "server", label: "Streaming Server", icon: getServerIcon(), summary: "Local streaming server status and updates" },
+                { id: "controller", label: "Controller", icon: getControllerIcon(), summary: "Gamepad navigation and bindings" },
+                { id: "general", label: "General", icon: getGeneralIcon(), summary: "App preferences and backup" },
                 { id: "updates", label: "Client Updates", icon: getUpdateIcon(), summary: "Check for updates and view release notes" },
             ]);
             settingsBuilder.addCategory("Themes", "enhanced", getThemeIcon(), "themes");
             settingsBuilder.addCategory("Plugins", "enhanced", getPluginIcon(), "plugins");
             settingsBuilder.addCategory("Community Marketplace", "enhanced", getMarketplaceIcon(), "marketplace");
             settingsBuilder.addCategory("Player", "enhanced", getPlayerIcon(), "player");
+            settingsBuilder.addCategory("Integrations", "enhanced", getIntegrationsIcon(), "integrations");
             settingsBuilder.addCategory("Controller", "enhanced", getControllerIcon(), "controller");
             settingsBuilder.addCategory("General", "enhanced", getGeneralIcon(), "general");
             settingsBuilder.addCategory("Streaming Server", "enhanced", getServerIcon(), "server");

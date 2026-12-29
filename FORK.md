@@ -88,13 +88,17 @@ Plugins run in Stremio's page, and the app gives that page a player, downloads a
 
 Anything new offered to the page has to be checked in the main process: nothing the page sends is trusted.
 
+## Menus of Settings (`src/fork/menus.ts`)
+
+One entry for each subject. Our options for the player, the streaming server and Discord are shown on Stremio's page about it (`MERGED`), below its own, and our group comes first in the menu. An option of Stremio that does nothing here, or that ours replaces, is hidden (`replacedRows`), except when the person had already changed it there. Stremio's elements are never moved or removed, only hidden with CSS. `profileMenu.ts` adds two shortcuts to the menu of the account picture. `npm run test:e2e:menus` checks it all: run it after each merge.
+
 ## Subtitles and pause (`src/subtitles`)
 
 Stremio only sends mpv the color of the background; `box.ts` turns the box on, which mpv needs since 0.38. `fonts.ts` lists the fonts that come with the app, in `assets/fonts`. `npm run test:e2e:subtitles` draws subtitles with the real mpv and measures the picture, also on every Windows build; `test:e2e:minimize` plays in Stremio's player and minimizes it.
 
 ## Title details (`src/details`)
 
-TMDB is only asked with the person's own key, never one of ours: the key would be public here. Its notice and logo in Settings > General are a condition of its API. `npm run test:e2e:details` uses a made-up TMDB.
+TMDB is only asked with the person's own key, never one of ours: the key would be public here. Its notice and logo in Settings > Integrations are a condition of its API. `npm run test:e2e:details` uses a made-up TMDB.
 
 ## Layout (`src/look`)
 

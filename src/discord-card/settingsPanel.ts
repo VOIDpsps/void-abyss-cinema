@@ -1,25 +1,46 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// The options of this fork in Settings > General.
+// Settings > Integrations: the Discord card and TMDB. Settings > Player: skipping.
 import { createOptionRow, createSelectOption, createSubsectionTitle, createTextInput, createToggleOption } from "../components/ui-controls/uiControls";
 import DiscordPresence from "../core/DiscordPresence";
 import { createDetailsSettings } from "../details/settingsPanel";
 import { localized } from "../i18n/live";
 import { forkLang } from "../look/texts";
+import { CARD_OPTIONS, cardOn, turnCard } from "./integrationsRow";
 import type { CardSettings } from "./settings";
 import { SKIP_KEY, skipMode } from "../skip/player";
 import { SKIP_TEXTS } from "../skip/texts";
 import { LANG_NAMES, LANGS, UI_TEXTS } from "./texts";
 
 export function appendCardSettings(category: HTMLElement): void {
-    category.append(localized(createCardSettings), localized(createDetailsSettings));
+    // Only seen if the row in Stremio's list could not be placed (integrationsRow.ts)
+    const { row } = createToggleOption({ id: "discordrichpresence", label: "Discord Rich Presence", description: "Show what you are watching on your Discord profile.", checked: cardOn(), onChange: turnCard });
+    row.classList.add("void-discord-main");
+    category.append(row, localized(createCardSettings), localized(createDetailsSettings));
+}
+
+export function createSkipSettings(): HTMLElement {
+    const skip = SKIP_TEXTS[forkLang()];
+    const panel = document.createElement("div");
+    panel.append(
+        createSubsectionTitle(skip.title),
+        createSelectOption({
+            id: "skipSegments",
+            label: skip.mode,
+            description: skip.modeDesc,
+            options: [{ value: "button", label: skip.button }, { value: "auto", label: skip.auto }, { value: "off", label: skip.off }],
+            value: skipMode(),
+            onChange: (v) => localStorage.setItem(SKIP_KEY, v),
+        }).row,
+    );
+    return panel;
 }
 
 function createCardSettings(): HTMLElement {
     const panel = document.createElement("div");
+    panel.id = CARD_OPTIONS;
     const cfg = DiscordPresence.settings();
     const lang = forkLang();
     const tx = UI_TEXTS[lang];
-    const skip = SKIP_TEXTS[lang];
     const save = (change: Partial<CardSettings>) => DiscordPresence.saveSettings(change);
 
     const toggle = (id: string, label: string, checked: boolean, apply: (on: boolean) => void, description?: string) =>
@@ -55,15 +76,6 @@ function createCardSettings(): HTMLElement {
             options: [{ value: "auto", label: tx.languageAuto }, ...LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))],
             value: cfg.language,
             onChange: (v) => save({ language: v as CardSettings["language"] }),
-        }).row,
-        createSubsectionTitle(skip.title),
-        createSelectOption({
-            id: "skipSegments",
-            label: skip.mode,
-            description: skip.modeDesc,
-            options: [{ value: "button", label: skip.button }, { value: "auto", label: skip.auto }, { value: "off", label: skip.off }],
-            value: skipMode(),
-            onChange: (v) => localStorage.setItem(SKIP_KEY, v),
         }).row,
     );
     return panel;

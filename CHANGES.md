@@ -9,6 +9,10 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - The installer of Stremio Service is checked before it runs, and an external player can no longer be a program on another computer.
 - **Skipping intros and recaps:** moved to version 4 of TheIntroDB. The one used until now stops on January 18, 2027, so this update is needed to keep skipping in series.
 - **Discord card:** in the menu and in privacy mode it shows the icon of this app instead of Stremio's logo, and the small badges (playing, paused, menu, other device, private) are now drawn in the same style: a dark disc with a ring from amber to teal.
+- **Settings with one place for each thing:** the app's pages come first in the menu, and there is a single Player, a single Integrations and a single Streaming Server, each with Stremio's options and the app's together. The Discord card and TMDB are now in Integrations; skipping and the external player are in Player.
+- **Repeated options of Stremio are hidden** when they do nothing here or when the app has its own (theme, zoom, external player, pause and quit). One you had already changed there stays in sight.
+- **Menu of the account picture:** shortcuts for the themes and to show or hide the Discord card.
+- With our themes, all switches in Settings have the same color, and "Add URL" is readable.
 - A [privacy policy](PRIVACY.md), also linked in Settings.
 
 ## 0.4.1

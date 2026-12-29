@@ -123,6 +123,7 @@ export function themeCss(id: OwnTheme): string {
         "danger-color": css(p.danger),
         // Older names, still read by plugins and by the Enhanced settings pages
         "accent-color": css(p.accent),
+        "void-switch": css(p.accent),
         "action-color": css(p.action),
         "primary-accent-color": css(p.accent),
         "primary-background-color": css(p.from),
@@ -135,6 +136,9 @@ export function themeCss(id: OwnTheme): string {
     const onAccent = ".enhanced-option-content .button:hover,.enhanced-button:hover,.enhanced-link:hover *,.enhanced-icon-button.active,.enhanced-modal-btn.variant-primary";
     const extras = `:is(${onAccent}){color:${css(p.onAccent)}!important}`
         + `.enhanced-toggle.checked .enhanced-toggle-thumb{background-color:${css(p.onAccent)}!important}.enhanced-action-btn.is-install,.enhanced-action-btn.is-install *{color:${css(p.onAction)}!important}`;
+    // Settings show Stremio's switches next to ours: one color for all. And its "Add URL" writes in the text color over the button's
+    const switches = `[class*="settings-content-"] [class*="toggle-container-"].checked{--action-background-color:${css(p.accent)};--action-foreground-color:${css(p.onAccent)}}`
+        + `[class*="add-url-"]:not(:hover),[class*="add-url-"]:not(:hover) *{color:${css(p.onAction)}!important}`;
     const page = dark ? "" : `html:root{--void-ink:48,38,42;--void-popup:${css(p.modal)}}`
         + `.enhanced-ui-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2330262a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important}`
         + `.enhanced-markdown pre{background:rgba(48,38,42,.08)!important}`;
@@ -146,5 +150,5 @@ export function themeCss(id: OwnTheme): string {
     const onPicture = `[class*="meta-item-container"]:not(.hovered,.active,.selected,:focus-within) [class*="play-icon-layer"]{--action-foreground-color:#fff;--background-color-primary:#000}`
         + `[class*="poster-container"] [class*="progress-bar-layer"]{--foreground-color-primary:#fff;background:rgba(0,0,0,.35)}`;
     // "html:root" wins over the ":root" rule that Stremio adds later for its own theme
-    return `html:root{color-scheme:${dark ? "dark" : "light"};${lines}--stremio-symbol:initial!important;}${extras}${onPicture}${page}${player}`;
+    return `html:root{color-scheme:${dark ? "dark" : "light"};${lines}--stremio-symbol:initial!important;}${extras}${switches}${onPicture}${page}${player}`;
 }

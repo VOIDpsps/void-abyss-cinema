@@ -124,7 +124,7 @@ A maioria precisa do mpv embutido, que é o padrão. Os outros atalhos são do p
    - `The.Voids.Abyss.Cinema.X.Y.Z.exe`: portátil, roda sem instalar.
 2. Abra o arquivo. O app não é assinado, então o SmartScreen pode avisar: **Mais informações → Executar assim mesmo**. Para conferir o arquivo antes, compare o resultado de `Get-FileHash <arquivo>` no PowerShell com o `SHA256SUMS.txt` do release.
 3. Na primeira vez, escolha o **Stremio Service**: é ele que reproduz os streams, e o app o instala se for preciso.
-4. Entre na sua conta do Stremio. Para o card, ative **Settings → Geral → Mostrar no Discord**.
+4. Entre na sua conta do Stremio. Para o card, ative **Settings → Integrações → Mostrar no Discord**.
 
 **Atualizar:** o app procura versões novas ao abrir e as oferece em **Settings → Atualizações**.
 
@@ -132,7 +132,7 @@ A maioria precisa do mpv embutido, que é o padrão. Os outros atalhos são do p
 
 ## Ajustes
 
-O card, o pular e as informações dos títulos ficam em **Settings → Geral**; o resto, nas outras abas.
+O card e as informações dos títulos ficam em **Settings → Integrações**, e o pular fica em **Settings → Player**. Nessas páginas, as opções do próprio Stremio vêm primeiro e as do app logo abaixo.
 
 <img src="docs/settings.jpg" alt="Ajustes do card do Discord" width="480">
 
@@ -154,7 +154,7 @@ O card, o pular e as informações dos títulos ficam em **Settings → Geral**;
 <details>
 <summary><b>O card não aparece no Discord</b></summary>
 
-- Ative **Mostrar no Discord** em Settings → Geral.
+- Ative **Mostrar no Discord** em Settings → Integrações, ou no menu da sua foto de perfil.
 - Use o Discord para computador, no mesmo PC; a versão do navegador não funciona.
 - No Discord, ative em **Configurações → Privacidade da atividade** a opção de compartilhar as atividades detectadas.
 - Veja se o título está na lista de bloqueio ou se o tipo dele está oculto.

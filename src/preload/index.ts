@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer, webFrame } from "electron";
 import DiscordPresence from "../core/DiscordPresence";
 import { discordTracker } from "./ui/discordTracker";
+import { setupMenus } from "../fork/menus";
+import { setupProfileMenu } from "../fork/profileMenu";
 import { setupSkip } from "../skip/player";
 import { setupPauseInTray } from "../fork/pauseInTray";
 import { DEFAULT_THEME } from "../fork/themeGuard";
@@ -260,7 +262,7 @@ window.addEventListener("load", () => {
     void loadBundledFonts();
     void pauseByDefault();
     window.addEventListener("stremio-enhanced-profile-changed", () => void pauseByDefault());
-    void loadLanguage().then(() => { applyLanguage(); setupIntegrationsRow(); setupLook(); setupDetails(); setupWelcome(); });
+    void loadLanguage().then(() => { applyLanguage(); setupIntegrationsRow(); setupMenus(); setupProfileMenu(); setupLook(); setupDetails(); setupWelcome(); });
     ipcRenderer.on(DEFAULT_THEME, () => void applyThemeAPI.applyTheme("Default"));
 
     // Discord RPC

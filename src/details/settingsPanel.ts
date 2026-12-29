@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Settings > General: the option and the TMDB key.
+// Settings > Integrations: the option and the TMDB key.
 import { ipcRenderer, shell } from "electron";
 import { createButton, createOptionRow, createSubsectionTitle, createTextInput, createToggleOption } from "../components/ui-controls/uiControls";
 import { forkLang } from "../look/texts";

@@ -23,7 +23,7 @@ onStremioWeb(__filename, "details", async ({ js, go, shot, step, until, sleep, s
         assert.equal(await has("[data-void-overview]"), false);
     });
     await step("the key: refused, accepted, and never back on the page", async () => {
-        await go("#/settings/enhanced/general");
+        await go("#/settings/enhanced/integrations");
         await until(() => has("#voidDetails-key"), "settings");
         await type("f".repeat(32));
         await until(async () => (await status())?.includes("não aceitou"), "refused");
@@ -61,13 +61,13 @@ onStremioWeb(__filename, "details", async ({ js, go, shot, step, until, sleep, s
         assert.equal(await has("#voidDetails"), false);
     });
     await step("turned off, and the key removed", async () => {
-        await go("#/settings/enhanced/general");
+        await go("#/settings/enhanced/integrations");
         await until(() => has("#voidDetails-on"), "settings");
         await js(`document.querySelector("#voidDetails-on").click()`);
         await go("#/detail/movie/tt10000010");
         await sleep(1500);
         assert.equal(await has("#voidDetails"), false);
-        await go("#/settings/enhanced/general");
+        await go("#/settings/enhanced/integrations");
         await until(() => has("#voidDetails-remove"), "settings");
         await js(`document.querySelector("#voidDetails-remove").click()`);
         await until(() => has("#voidDetails-key"), "removed");

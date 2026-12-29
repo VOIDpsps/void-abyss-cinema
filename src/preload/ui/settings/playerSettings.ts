@@ -33,6 +33,7 @@ import {
     createToggleOption,
 } from "../../../components/ui-controls/uiControls";
 import { createSubtitleFontOptionRow } from "./subtitleFontOption";
+import { createSkipSettings } from "../../../discord-card/settingsPanel";
 import { createSubtitlePresets } from "../../../look/subtitles";
 import { localized } from "../../../i18n/live";
 import { createPauseOption } from "../../../subtitles/page";
@@ -65,6 +66,9 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
         },
     });
     category.appendChild(videoPlayerOption);
+    const externalPlayer = document.createElement("div");
+    externalPlayer.id = "voidExternalPlayer"; // filled by generalSettings.ts
+    category.appendChild(externalPlayer);
 
     if (!isEmbeddedMpvEnabled()) {
         const unavailableRow = createOptionRow({
@@ -87,6 +91,7 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
         category.appendChild(createSubtitleFontOptionRow());
 
         category.appendChild(localized(createSubtitlePresets));
+        category.appendChild(localized(createSkipSettings));
         mpvPlayerAPI.getPlayerPrefs().then((prefs) => {
             videoPlayerSelect.value = prefs.videoPlayer;
             setSubtitleFontState(prefs.subFont ?? null);
@@ -259,6 +264,8 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
     });
     mpvConfigOption.querySelector(".enhanced-option-input-group")?.appendChild(mpvConfigBrowseBtn);
     category.appendChild(mpvConfigOption);
+
+    category.appendChild(localized(createSkipSettings));
 
     // Auto-Preload Next Episode subsection
     category.appendChild(createSubsectionTitle("Auto-Preload Next Episode"));

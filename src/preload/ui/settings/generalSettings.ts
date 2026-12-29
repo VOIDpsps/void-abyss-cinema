@@ -12,8 +12,6 @@ import { SETTINGS_KEY } from "../../../discord-card/settings";
 import { SKIP_KEY } from "../../../skip/player";
 import { LOOK_KEY } from "../../../look/settings";
 import { DETAILS_KEY } from "../../../details/page";
-import { appendCardSettings } from "../../../discord-card/settingsPanel";
-import { turnCard } from "../../../discord-card/integrationsRow";
 import { isOwnTheme } from "../../../themes/palettes";
 import { getTransparencyStatus, setTransparencyStatusCache } from "../titleBar";
 import { gpuRendererAPI } from "../../api/gpuRenderer";
@@ -304,25 +302,10 @@ async function importEnhancedSetup(): Promise<void> {
 }
 
 export function buildGeneralCategoryContent(category: HTMLElement): void {
-    const discordRpcInitial = localStorage.getItem(STORAGE_KEYS.DISCORD_RPC) === "true";
     const currentExternalPlayer = (localStorage.getItem(STORAGE_KEYS.EXTERNAL_PLAYER) ?? "disabled") as ExternalPlayer;
     const vlcCustomPath = localStorage.getItem(STORAGE_KEYS.EXTERNAL_PLAYER_VLC_PATH) ?? "";
     const mpvCustomPath = localStorage.getItem(STORAGE_KEYS.EXTERNAL_PLAYER_MPV_PATH) ?? "";
     const potplayerCustomPath = localStorage.getItem(STORAGE_KEYS.EXTERNAL_PLAYER_POTPLAYER_PATH) ?? "";
-
-    // Discord Rich Presence
-    const { row: discordRow } = createToggleOption({
-        id: "discordrichpresence",
-        label: "Discord Rich Presence",
-        description: "Show what you are watching on your Discord profile.",
-        checked: discordRpcInitial,
-        onChange: (isChecked) => {
-            logger.info(`Discord Rich Presence toggled ${isChecked ? "ON" : "OFF"}`);
-            turnCard(isChecked);
-        },
-    });
-    category.appendChild(discordRow);
-    appendCardSettings(category);
 
     // Close to system tray
     const { row: trayRow, setChecked: setTrayChecked } = createToggleOption({
@@ -418,7 +401,8 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
         });
     }
 
-    // External Player
+    // External Player: shown with the other player options
+    const playerCategory = document.getElementById("voidExternalPlayer") ?? category;
     const { row: externalPlayerOption, select: dropdown } = createSelectOption({
         id: "external-player-dropdown",
         dataKey: "externalPlayer",
@@ -432,7 +416,7 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
             { value: "potplayer", label: "PotPlayer" },
         ],
     });
-    category.appendChild(externalPlayerOption);
+    playerCategory.appendChild(externalPlayerOption);
 
     const createPathOption = (
         rowId: string,
@@ -499,9 +483,9 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
         currentExternalPlayer === "potplayer"
     );
 
-    category.appendChild(vlcPathOption);
-    category.appendChild(mpvPathOption);
-    category.appendChild(potplayerPathOption);
+    playerCategory.appendChild(vlcPathOption);
+    playerCategory.appendChild(mpvPathOption);
+    playerCategory.appendChild(potplayerPathOption);
 
     dropdown.value = currentExternalPlayer;
     dropdown.addEventListener("change", async () => {

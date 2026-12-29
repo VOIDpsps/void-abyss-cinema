@@ -331,7 +331,7 @@ async function run() {
         assert.ok(at(c) >= 599 && at(c) < 660, `position ${at(c)}`);
     });
     await step("settings on screen", async () => {
-        await go("#/settings/enhanced/general");
+        await go("#/settings/enhanced/integrations");
         const labels = await until(() => js(`[...document.querySelectorAll("[id^=discordCard-]")].map((e) => e.id).length >= 9 && document.querySelector("#enhanced").innerText`), "settings panel");
         assert.match(labels, /Modo privacidade/);
         await js(`document.getElementById("discordCard-privacy").scrollIntoView(); 0`);
