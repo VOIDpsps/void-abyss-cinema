@@ -2,6 +2,11 @@
 
 What this fork changes. For Stremio Enhanced itself, see [changelog.md](changelog.md).
 
+## Next
+
+- **Settings > Integrations:** Stremio's Discord option, which did nothing in this app, gives way to ours. It is the same as the one in Settings > General: turning one on or off changes both.
+- From Stremio Enhanced: the media controls of Windows show the name of the app instead of "Unknown app".
+
 ## 0.4.0
 
 - **Title details**, with a free TMDB key of your own: on the page of a movie or series, the cast with photos, the synopsis in your language and similar titles. The key is typed in Settings > General, checked, and kept encrypted on the PC. Without a key nothing is asked and nothing changes.

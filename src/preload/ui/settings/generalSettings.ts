@@ -13,6 +13,7 @@ import { SKIP_KEY } from "../../../skip/player";
 import { LOOK_KEY } from "../../../look/settings";
 import { DETAILS_KEY } from "../../../details/page";
 import { appendCardSettings } from "../../../discord-card/settingsPanel";
+import { turnCard } from "../../../discord-card/integrationsRow";
 import { isOwnTheme } from "../../../themes/palettes";
 import { getTransparencyStatus, setTransparencyStatusCache } from "../titleBar";
 import { gpuRendererAPI } from "../../api/gpuRenderer";
@@ -317,15 +318,7 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
         checked: discordRpcInitial,
         onChange: (isChecked) => {
             logger.info(`Discord Rich Presence toggled ${isChecked ? "ON" : "OFF"}`);
-            if (isChecked) {
-                localStorage.setItem(STORAGE_KEYS.DISCORD_RPC, "true");
-                DiscordPresence.start();
-                discordTracker.init();
-            } else {
-                localStorage.setItem(STORAGE_KEYS.DISCORD_RPC, "false");
-                discordTracker.stop();
-                DiscordPresence.stop();
-            }
+            turnCard(isChecked);
         },
     });
     category.appendChild(discordRow);

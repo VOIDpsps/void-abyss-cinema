@@ -6,6 +6,7 @@ import { setupPauseInTray } from "../fork/pauseInTray";
 import { DEFAULT_THEME } from "../fork/themeGuard";
 import { setupLook } from "../look/apply";
 import { applyLanguage } from "../i18n/page";
+import { setupIntegrationsRow } from "../discord-card/integrationsRow";
 import { setupDetails } from "../details/page";
 import { loadLanguage } from "../look/texts";
 import { setupWelcome } from "../look/welcome";
@@ -255,7 +256,7 @@ window.addEventListener("load", () => {
 
     setupSkip();
     setupPauseInTray();
-    void loadLanguage().then(() => { applyLanguage(); setupLook(); setupDetails(); setupWelcome(); });
+    void loadLanguage().then(() => { applyLanguage(); setupIntegrationsRow(); setupLook(); setupDetails(); setupWelcome(); });
     ipcRenderer.on(DEFAULT_THEME, () => void applyThemeAPI.applyTheme("Default"));
 
     // Discord RPC

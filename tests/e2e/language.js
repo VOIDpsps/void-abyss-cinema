@@ -54,4 +54,27 @@ onStremioWeb(__filename, "language", async ({ js, go, shot, step, until, sleep, 
         assert.ok((await pick("ja")).includes("閉じるとトレイに格納"));
         assert.ok((await pick("pt-BR")).includes("Fechar para a bandeja"));
     });
+    await step("Integrations: our option in place of Stremio's, in step with Settings > General", async () => {
+        await go("#/settings/integrations");
+        await until(() => js(`!!document.querySelector("#voidDiscordRow")`), "row");
+        // Stremio only draws its own with the embedded player: here a copy stands for it
+        await js(`(() => { const r = document.querySelector('[data-row="trakt"]').cloneNode(true); r.dataset.row = "discord"; r.id = "theirs"; document.querySelector("#voidDiscordRow").after(r); })()`);
+        await sleep(300);
+        assert.equal(await js(`document.querySelectorAll("#voidDiscordRow").length`), 1);
+        assert.equal(await js(`getComputedStyle(document.querySelector("#theirs")).display`), "none");
+        assert.equal(await js(`document.querySelector('[data-row="discord"]').id`), "voidDiscordRow");
+        assert.match(await js(`document.querySelector("#voidDiscordRow").textContent`), /Mostrar no Discord/);
+        const checked = (id) => js(`document.getElementById(${JSON.stringify(id)}).getAttribute("aria-checked")`);
+        assert.equal(await checked("voidDiscordToggle"), "false");
+        await js(`document.querySelector("#voidDiscordToggle").click()`);
+        assert.equal(await checked("voidDiscordToggle"), "true");
+        await js(`document.querySelector("#theirs").remove()`);
+        await shot("integrations");
+        await js(`document.querySelector("#voidDiscordRow a").click()`);
+        await until(() => js(`location.hash === "#/settings/enhanced/general" && !!document.querySelector("#discordrichpresence")`), "more options");
+        assert.equal(await checked("discordrichpresence"), "true");
+        await js(`document.querySelector("#discordrichpresence").click()`);
+        await go("#/settings/integrations");
+        await until(async () => (await checked("voidDiscordToggle")) === "false", "off in both");
+    });
 });
