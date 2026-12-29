@@ -1,54 +1,38 @@
-# Contributing to Stremio Enhanced
+# Contributing to The Void's Abyss Cinema
 
-Thank you for your interest in contributing to **Stremio Enhanced**! We welcome contributions from everyone. Please take a moment to review these guidelines to help us maintain a healthy and productive community.
+Thank you for your interest! This is a fork of [Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced), so first see where your report or change belongs.
 
-## How Can I Contribute?
+## Here or in the original project?
 
-### 1. Reporting Bugs
+| About | Where |
+|---|---|
+| Discord card, privacy, other devices, skipping intros, the tray icon, the installer or updates of this app | [Issues of this repository](https://github.com/VOIDpsps/void-abyss-cinema/issues) |
+| Player, subtitles, themes, plugins, downloads, controller | If it also happens in Stremio Enhanced, [its issues](https://github.com/REVENGE977/stremio-enhanced/issues). If it only happens here, or you are not sure, open it here |
 
-- Search for existing issues before opening a new one.
-- If you find a relevant issue, add your comments or additional information.
-- When reporting a bug, please include:
-  - Environment (OS, Stremio Enhanced version)
-  - Steps to reproduce the issue
-  - Expected vs. actual behavior
-  - Screenshots or logs, if possible
+Please do not report problems of this fork to the author of Stremio Enhanced.
 
-### 2. Suggesting Enhancements
+## Reporting bugs
 
-- Check the [issues](https://github.com/REVENGE977/stremio-enhanced/issues) to avoid duplicates.
-- Clearly describe your suggestion.
-- Explain why it would be useful.
+Search the [existing issues](https://github.com/VOIDpsps/void-abyss-cinema/issues) first. Then include:
 
-### 3. Pull Requests
+- Windows version and app version (Settings → Client Updates)
+- Steps to reproduce, what you expected and what happened
+- Whether it also happens in Stremio Enhanced, if you can check
+- Screenshots or logs, if possible. Remove anything personal, such as links to your streams
 
-- Fork the repository and create your branch from `main`.
-- Write clear, concise commit messages.
-- Ensure your code follows our style guidelines (see below).
-- Test your changes before submitting.
-- Reference related issues in your pull request description (e.g., “Fixes #123”).
+Issues in English or Portuguese are welcome.
 
-## Code Style
+## Suggesting improvements
 
-- Use clear and descriptive variable names.
-- Format your code consistently (Tab indentation with size of 4 is preferred).
-- Add comments where necessary.
+Check the [issues](https://github.com/VOIDpsps/void-abyss-cinema/issues) to avoid duplicates, then describe the idea and why it would be useful.
 
-## Process
+## Pull requests
 
-1. Open an issue to discuss your proposal.
-2. Fork and clone the repo.
-3. Create your feature branch (`git checkout -b feature/AmazingFeature`).
-4. Commit your changes (`git commit -m 'Add some feature'`).
-5. Push to the branch (`git push origin feature/AmazingFeature`).
-6. Open a pull request.
+1. For anything big, open an issue first.
+2. Read [FORK.md](../FORK.md): new code goes in the fork's own folders, and the files of the original change as little as possible.
+3. Create your branch from `main`, and test with `npm run dist`, `npm test` and `npm run test:e2e:card`.
+4. Your contribution is licensed under the [GPL-3.0](../COPYING).
 
-## Code of Conduct
+Translations live in `src/discord-card/texts.ts` and `src/skip/texts.ts`; corrections from native speakers are welcome.
 
-All contributors are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
-
-## Questions?
-
-If you have any questions, reach out on the GitHub Discussions tab or Discord (link in README.md).
-
-Thank you for contributing!
+Everyone is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).

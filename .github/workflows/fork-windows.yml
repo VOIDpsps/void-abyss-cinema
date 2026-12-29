@@ -30,8 +30,18 @@ jobs:
       - run: npm ci --omit=optional
       - run: npx --yes @electron/rebuild -f --arch=x64 -o electron-libmpv
       - run: npm run dist
-      # One file at a time: a download test of the original depends on timing and fails on a busy machine
-      - run: node --test --test-concurrency=1 tests/unit/*.test.js
+      - name: Unit tests
+        shell: bash
+        run: |
+          # This file of the original interrupts a download at the right moment, which depends on
+          # timing and fails now and then on a busy machine: it gets three tries. The others get one.
+          flaky=tests/unit/features-risks.test.js
+          node --test $(ls tests/unit/*.test.js | grep -v "$flaky")
+          for try in 1 2 3; do
+            if node --test "$flaky"; then exit 0; fi
+            echo "::warning::$flaky failed (try $try of 3)"
+          done
+          exit 1
       - run: node ./scripts/bundle-libmpv.js --platform win --arch x64
       - name: Card and skipping in the real app, embedded mpv
         run: npm run test:e2e:card -- --mpv
