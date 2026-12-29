@@ -1,197 +1,60 @@
-import { Client as DiscordClient, StatusDisplayType } from '@xhayper/discord-rpc';
-import { getLogger } from '../utils/logger';
-import { ActivityType } from 'discord-api-types/v10';
-import type { SetActivity } from '@xhayper/discord-rpc/dist/structures/ClientUser';
-import { DISCORD } from '../constants';
+// SPDX-License-Identifier: GPL-3.0-only
+// Page side of the Discord card. The card itself lives in the main process (src/discord-card);
+// this class keeps the name and the calls the rest of the original app uses.
+import { ipcRenderer } from "electron";
+import { CARD_IPC } from "../discord-card/channels";
+import type { CardState } from "../discord-card/card";
+import type { Activity } from "../discord-card/discord";
+import { parseSettings, SETTINGS_KEY, type CardSettings } from "../discord-card/settings";
 
 class DiscordPresence {
-    private static logger = getLogger("DiscordPresence");
-    private static rpc: DiscordClient | null = null;
     private static enabled = false;
-    private static ready = false;
-    private static reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-    private static readyCallback: (() => void) | null = null;
-    private static activityObserver: ((activity: SetActivity) => void) | null = null;
+    private static observer: ((activity: Activity | null) => void) | null = null;
 
-    public static onReady(cb: (() => void) | null): void {
-        this.readyCallback = cb;
+    /** Test bridge only: every card sent to Discord. */
+    public static onActivity(cb: ((activity: Activity | null) => void) | null): void {
+        if (!this.observer && cb) {
+            ipcRenderer.on(CARD_IPC.SHOWN, (_event, activity: Activity | null) => this.observer?.(activity));
+        }
+        this.observer = cb;
     }
 
-    public static onActivity(cb: ((activity: SetActivity) => void) | null): void {
-        this.activityObserver = cb;
+    public static settings(): CardSettings {
+        return parseSettings(localStorage.getItem(SETTINGS_KEY));
     }
 
-    public static start(): void {
-        if (this.enabled) return;
+    /** Saves the settings and applies them right away. */
+    public static saveSettings(change: Partial<CardSettings>): void {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...this.settings(), ...change }));
+        if (this.enabled) this.start();
+    }
+
+    public static start(override: Partial<CardSettings> = {}): void {
         this.enabled = true;
-        this.ready = false; 
-        this.connect();
-    }
-
-    private static clearReconnectTimer(): void {
-        if (this.reconnectTimer) {
-            clearTimeout(this.reconnectTimer);
-            this.reconnectTimer = null;
-        }
-    }
-
-    private static connect(): void {
-        if (!this.enabled) return;
-        this.clearReconnectTimer();
-
-        if (this.rpc) {
-            try {
-                Promise.resolve(this.rpc.destroy()).catch(() => {});
-            } catch {
-                // Ignore teardown errors
-            }
-            this.rpc = null;
-        }
-
-        try {
-            const client = new DiscordClient({ clientId: DISCORD.CLIENT_ID });
-            this.rpc = client;
-            let reconnectScheduled = false;
-            const scheduleOnce = () => {
-                if (this.rpc !== client || reconnectScheduled) return;
-                reconnectScheduled = true;
-                this.handleReconnect();
-            };
-
-            client.on('ready', () => {
-                if (this.rpc !== client) return;
-                this.ready = true;
-                this.logger.info('Connected to DiscordRPC.');
-
-                try {
-                    this.readyCallback?.();
-                } catch {
-                    // Ignore callback errors
-                }
-            });
-
-            client.on('disconnected', () => {
-                if (this.rpc !== client) return;
-                this.ready = false;
-                this.logger.warn(`DiscordRPC Disconnected! Attempting to reconnect...`);
-                scheduleOnce();
-            });
-
-            client.login().catch(() => {
-                if (this.rpc !== client) return;
-                this.logger.error("Failed to connect to DiscordRPC.");
-                scheduleOnce();
-            });
-        } catch (error) {
-            this.logger.error(`An unexpected error occurred: ${(error as Error).message}`);
-            this.handleReconnect();
-        }
-    }
-
-    private static handleReconnect(): void {
-        if (!this.enabled) return;
-        this.clearReconnectTimer();
-        this.reconnectTimer = setTimeout(() => {
-            this.reconnectTimer = null;
-            this.connect();
-        }, DISCORD.RECONNECT_INTERVAL);
+        ipcRenderer.send(CARD_IPC.ENABLE, { ...this.settings(), ...override });
+        this.syncSession();
     }
 
     public static stop(): void {
-        if (!this.enabled) return;
         this.enabled = false;
-        this.ready = false;
-        this.clearReconnectTimer();
+        ipcRenderer.send(CARD_IPC.DISABLE);
+    }
 
-        if (this.rpc) {
-            this.logger.info('Clearing DiscordRPC.');
-            const oldRpc = this.rpc;
-            this.rpc = null;
-            Promise.resolve(oldRpc.user?.clearActivity())
-                .catch(() => {})
-                .finally(() => {
-                    Promise.resolve(oldRpc.destroy()).catch(() => {});
-                });
+    public static update(state: CardState): void {
+        ipcRenderer.send(CARD_IPC.STATE, state);
+    }
+
+    /** Hands over the Stremio session only while "other devices" is on; it is kept in memory only. */
+    public static syncSession(): void {
+        if (!this.enabled || !this.settings().otherDevices) return;
+        let key = "";
+        try {
+            const profile = JSON.parse(localStorage.getItem("profile") ?? "null");
+            if (typeof profile?.auth?.key === "string") key = profile.auth.key;
+        } catch {
+            // Unreadable profile: treated as signed out
         }
-    }
-
-    public static setPlaying(
-        details: string,
-        state: string,
-        startTimestamp: number,
-        endTimestamp: number | undefined,
-        imageKey: string | undefined
-    ): void {
-        this._updateActivity({
-            details,
-            state,
-            startTimestamp,
-            endTimestamp,
-            largeImageKey: imageKey || DISCORD.DEFAULT_IMAGE,
-            largeImageText: "Stremio Enhanced",
-            smallImageKey: "play",
-            smallImageText: "Playing..",
-            instance: false,
-            type: ActivityType.Watching,
-            // Show the title (details) in the member list instead of the app name.
-            statusDisplayType: StatusDisplayType.DETAILS
-        });
-    }
-
-    public static setPaused(details: string, state: string, imageKey: string | undefined): void {
-        this._updateActivity({
-            details,
-            state,
-            largeImageKey: imageKey || DISCORD.DEFAULT_IMAGE,
-            largeImageText: "Stremio Enhanced",
-            smallImageKey: "pause",
-            smallImageText: "Paused",
-            instance: false,
-            type: ActivityType.Watching,
-            // Show the title (details) in the member list instead of the app name.
-            statusDisplayType: StatusDisplayType.DETAILS
-        });
-    }
-
-    public static setExploring(details: string, imageKey: string | undefined): void {
-        this._updateActivity({
-            details,
-            state: 'Exploring',
-            largeImageKey: imageKey || DISCORD.DEFAULT_IMAGE,
-            largeImageText: "Stremio Enhanced",
-            smallImageKey: "menuburger",
-            smallImageText: "Main Menu",
-            instance: false,
-            type: ActivityType.Playing
-        });
-    }
-
-    public static setMainMenu(menuName: string): void {
-        this._updateActivity({
-            details: menuName,
-            largeImageKey: DISCORD.DEFAULT_IMAGE,
-            largeImageText: "Stremio Enhanced",
-            smallImageKey: "menuburger",
-            smallImageText: "Main Menu",
-            instance: false,
-            type: ActivityType.Playing
-        });
-    }
-
-    private static _updateActivity(newActivity: SetActivity): void {
-        if (this.activityObserver) {
-            try {
-                this.activityObserver(newActivity);
-            } catch {
-                // Ignore test observer errors
-            }
-        }
-        if (!this.rpc || !this.enabled) return;
-        if (!this.ready) return;
-
-        this.rpc.user?.setActivity(newActivity).catch((error) => {
-            this.logger.error(`Failed to set Discord activity: ${(error as Error).message}`);
-        });
+        ipcRenderer.send(CARD_IPC.SESSION, key);
     }
 }
 

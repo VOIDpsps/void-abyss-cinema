@@ -98,6 +98,7 @@ export function setupPreloadTestBridge(): void {
                         break;
                     }
                     case "startDiscordTracker": {
+                        DiscordPresence.start({ language: "en" });
                         discordTracker.init();
                         reply({ started: true });
                         break;

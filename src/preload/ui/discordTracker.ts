@@ -1,238 +1,173 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Watches the page and tells the Discord card what is on screen. Same name and entry points as in
+// the original app; what the card looks like is decided in src/discord-card.
+import DiscordPresence from "../../core/DiscordPresence";
+import { EMPTY_STATE, type CardState } from "../../discord-card/card";
+import { readPlayer } from "../../discord-card/playerState";
+import PlayerState from "../../interfaces/PlayerState";
 import Helpers from "../../utils/Helpers";
 import PlaybackState from "../../utils/PlaybackState";
-import DiscordPresence from "../../core/DiscordPresence";
-import PlayerState from "../../interfaces/PlayerState";
 import { isEmbeddedMpvEnabled } from "./mpvShellBridge";
 import { getMpvPlaybackState, subscribeMpvPlayback } from "./mpvPlaybackState";
 
-let activeVideoEl: HTMLVideoElement | null = null;
-let mpvUnsubscribe: (() => void) | null = null;
-let activePlayerState: PlayerState | null = null;
-let navEpoch = 0;
+const HEARTBEAT = 5000; // corrects the card after buffering
+const JUMP = 3000; // a bigger difference is a seek
+const RETRIES = 30;
+const PROFILE_CHANGED = "stremio-enhanced-profile-changed"; // see profileSyncBridge.ts
+const VIDEO_EVENTS = ["playing", "pause", "seeked", "timeupdate", "durationchange"] as const;
 
-function detachPlayerTracking(): void {
-    activePlayerState = null;
-    if (mpvUnsubscribe) {
-        mpvUnsubscribe();
-        mpvUnsubscribe = null;
+interface Position {
+    timeMs: number;
+    durationMs: number;
+    paused: boolean;
+}
+
+let navigation = 0; // invalidates pending reads of the previous screen
+let listening: AbortController | null = null;
+let info: CardState | null = null; // title in the player
+let sent: (Position & { at: number }) | null = null;
+
+const inPlayer = (): boolean => location.hash.startsWith("#/player");
+
+/** The element or the embedded mpv; null until the video starts. */
+function readPosition(): Position | null {
+    if (isEmbeddedMpvEnabled()) {
+        const mpv = getMpvPlaybackState();
+        return mpv.path && (mpv.duration > 0 || mpv.timePos > 0)
+            ? { timeMs: mpv.timePos * 1000, durationMs: mpv.duration * 1000, paused: mpv.paused }
+            : null;
     }
-    if (activeVideoEl) {
-        activeVideoEl.onplaying = null;
-        activeVideoEl.onpause = null;
-        activeVideoEl.onseeked = null;
-        activeVideoEl = null;
+    const video = document.querySelector("video");
+    return video && video.readyState > 0
+        ? {
+            timeMs: video.currentTime * 1000,
+            durationMs: Number.isFinite(video.duration) ? video.duration * 1000 : 0,
+            paused: video.paused && !video.ended,
+        }
+        : null;
+}
+
+function publish(force: boolean): void {
+    if (!info || !inPlayer() || discordTracker._externalPlayerActive) return;
+    const pos = readPosition();
+    if (!force) {
+        if (!pos) return;
+        if (sent && sent.paused === pos.paused) {
+            const elapsed = Date.now() - sent.at;
+            const expected = sent.timeMs + (sent.paused ? 0 : elapsed);
+            if (Math.abs(pos.timeMs - expected) < JUMP && elapsed < HEARTBEAT) return;
+        }
+    }
+    sent = pos && { ...pos, at: Date.now() };
+    DiscordPresence.update(pos ? { ...info, ...pos, durationMs: pos.durationMs || info.durationMs, loading: false } : info);
+}
+
+/** Reads the title from Stremio's core, again and again until its details are loaded. */
+async function readTitle(mine: number): Promise<void> {
+    for (let attempt = 0; attempt < RETRIES; attempt++) {
+        const raw = await Helpers._eval('core.getState("player")').catch(() => null);
+        if (mine !== navigation || !inPlayer()) return;
+        const read = readPlayer(raw, location.hash) ?? readPlayer(null, location.hash);
+        // Without details for a while (an addon that has none), what is known has to do
+        if (read && (read.complete || attempt === 3)) {
+            const changed = JSON.stringify(read.state) !== JSON.stringify(info);
+            info = read.state;
+            if (changed) publish(true);
+        }
+        if (read?.complete) return;
+        await new Promise((resolve) => setTimeout(resolve, 1000));
     }
 }
 
-function pushPlayingPresence(playerState: PlayerState, currentTime: number, duration: number): void {
-    if (!location.href.includes("#/player") || discordTracker._externalPlayerActive) return;
-
-    const { metaDetails, seriesInfoDetails } = playerState;
-    const startTimestamp = Math.floor(Date.now() / 1000) - Math.floor(currentTime || 0);
-    const hasValidDuration = Number.isFinite(duration) && duration > 0;
-    const endTimestamp = hasValidDuration ? startTimestamp + Math.floor(duration) : undefined;
-
-    if (metaDetails.type === "series" && seriesInfoDetails) {
-        const { episode, season } = seriesInfoDetails;
-        const isKitsu = metaDetails.id.startsWith("kitsu:");
-        const stateStr = `Watching ${!isKitsu ? `S${season} E${episode}` : `E${episode}`}`;
-
-        DiscordPresence.setPlaying(metaDetails.name, stateStr, startTimestamp, endTimestamp, metaDetails.poster);
-    } else {
-        DiscordPresence.setPlaying(metaDetails.name, "Watching", startTimestamp, endTimestamp, metaDetails.poster);
+async function readDetails(mine: number): Promise<void> {
+    const [, type, id] = location.hash.match(/^#\/detail\/([^/]+)\/([^/?#]+)/) ?? [];
+    if (!id) return;
+    let decoded = id;
+    try {
+        decoded = decodeURIComponent(id);
+    } catch {
+        // Used as it is
     }
-}
-
-function pushPausedPresence(playerState: PlayerState, currentTime: number): void {
-    if (!location.href.includes("#/player") || discordTracker._externalPlayerActive) return;
-
-    const { metaDetails, seriesInfoDetails } = playerState;
-    const formattedTime = Helpers.formatTime(currentTime || 0);
-
-    if (metaDetails.type === "series" && seriesInfoDetails) {
-        const { episode, season } = seriesInfoDetails;
-        const isKitsu = metaDetails.id.startsWith("kitsu:");
-        const stateStr = `Paused at ${formattedTime} in ${!isKitsu ? `S${season} E${episode}` : `E${episode}`}`;
-
-        DiscordPresence.setPaused(metaDetails.name, stateStr, metaDetails.poster);
-    } else {
-        DiscordPresence.setPaused(metaDetails.name, `Paused at ${formattedTime}`, metaDetails.poster);
-    }
+    const meta = await PlaybackState.getMetaDetails(decoded).catch(() => null);
+    if (mine !== navigation || !meta) return;
+    DiscordPresence.update({ ...EMPTY_STATE, route: "detail", type, id: decoded, name: meta.name, poster: meta.poster ?? "" });
 }
 
 export const discordTracker = {
+    // Set by externalPlayerInterceptor.ts
     _externalPlayerActive: false,
     lastPlayerState: null as PlayerState | null,
 
-    init: () => {
-        window.removeEventListener("hashchange", discordTracker.handleNavigation);
-        window.addEventListener("hashchange", discordTracker.handleNavigation);
-        DiscordPresence.onReady(() => discordTracker.handleNavigation());
+    init: (): void => {
+        discordTracker.stop();
+        listening = new AbortController();
+        const { signal } = listening;
+        window.addEventListener("hashchange", discordTracker.handleNavigation, { signal });
+
+        const syncSession = () => DiscordPresence.syncSession();
+        window.addEventListener(PROFILE_CHANGED, syncSession, { signal });
+        window.addEventListener("storage", (e) => {
+            if (!e.key || e.key === "profile") syncSession();
+        }, { signal });
+
+        if (isEmbeddedMpvEnabled()) {
+            signal.addEventListener("abort", subscribeMpvPlayback((event) => {
+                if (event === "load") {
+                    sent = null;
+                    if (inPlayer()) void readTitle(navigation);
+                } else if (event !== "ended" && event !== "volume") {
+                    publish(false);
+                }
+            }));
+        } else {
+            // Stremio replaces the <video> between episodes; media events do not bubble but can be captured
+            const onVideo = (e: Event) => {
+                if (e.target === document.querySelector("video")) publish(false);
+            };
+            for (const name of VIDEO_EVENTS) document.addEventListener(name, onVideo, { capture: true, signal });
+        }
         discordTracker.handleNavigation();
     },
 
-    stop: () => {
-        navEpoch += 1;
-        window.removeEventListener("hashchange", discordTracker.handleNavigation);
-        DiscordPresence.onReady(null);
-        detachPlayerTracking();
+    stop: (): void => {
+        navigation++;
+        listening?.abort();
+        listening = null;
+        info = sent = null;
     },
 
-    handleNavigation: () => {
-        navEpoch += 1;
-        if (!location.href.includes("#/player")) {
-            detachPlayerTracking();
+    handleNavigation: (): void => {
+        if (!listening) return;
+        const mine = ++navigation;
+        if (inPlayer()) {
+            discordTracker._externalPlayerActive = false;
+            void readTitle(mine);
+            return;
         }
+        info = sent = null;
         if (discordTracker._externalPlayerActive) return;
-        void discordTracker._checkWatching();
-        void discordTracker._checkExploring();
-        discordTracker._checkMainMenu();
+        if (location.hash.startsWith("#/detail")) void readDetails(mine);
+        else DiscordPresence.update(EMPTY_STATE);
     },
 
-    _checkWatching: async () => {
-        if (!location.href.includes("#/player")) return;
-        const myEpoch = navEpoch;
-        discordTracker._externalPlayerActive = false;
-
-        if (isEmbeddedMpvEnabled()) {
-            await discordTracker._watchEmbeddedMpv(myEpoch);
-            return;
-        }
-
-        await discordTracker._watchHtml5Fallback(myEpoch);
-    },
-
-    _watchEmbeddedMpv: async (myEpoch: number) => {
-        detachPlayerTracking();
-
-        const refreshStateAndPush = async () => {
-            const playerState = await PlaybackState.getPlayerState();
-            if (myEpoch !== navEpoch || !location.href.includes("#/player") || !playerState) return;
-            activePlayerState = playerState;
-
-            const mpv = getMpvPlaybackState();
-            if (mpv.paused) {
-                pushPausedPresence(playerState, mpv.timePos);
-            } else {
-                pushPlayingPresence(playerState, mpv.timePos, mpv.duration);
-            }
-        };
-
-        mpvUnsubscribe = subscribeMpvPlayback((event, mpv) => {
-            if (myEpoch !== navEpoch || !location.href.includes("#/player") || discordTracker._externalPlayerActive) {
-                return;
-            }
-
-            if (event === "load") {
-                void refreshStateAndPush();
-                return;
-            }
-
-            if (!activePlayerState) return;
-
-            if (event === "play" || event === "seeked" || event === "duration") {
-                if (!mpv.paused && !mpv.ended) {
-                    pushPlayingPresence(activePlayerState, mpv.timePos, mpv.duration);
-                }
-            } else if (event === "pause") {
-                if (mpv.paused && !mpv.ended) {
-                    pushPausedPresence(activePlayerState, mpv.timePos);
-                }
-            }
+    /** Progress of VLC, mpv or PotPlayer, in seconds. */
+    externalPosition: ({ position, duration, state }: { position: number; duration?: number | null; state: string }): void => {
+        const last = discordTracker.lastPlayerState;
+        if (!listening || !last || (state !== "playing" && state !== "paused")) return;
+        const read = readPlayer({
+            metaItem: { content: last.metaDetails },
+            seriesInfo: last.seriesInfoDetails,
+            selected: last.selected,
+            libraryItem: last.libraryItem,
+        }, "");
+        if (!read) return;
+        DiscordPresence.update({
+            ...read.state,
+            timeMs: position * 1000,
+            durationMs: (duration ?? 0) * 1000,
+            paused: state === "paused",
+            loading: false,
+            external: true,
         });
-
-        await refreshStateAndPush();
-    },
-
-    _watchHtml5Fallback: async (myEpoch: number) => {
-        try {
-            await Helpers.waitForElm("video");
-            if (myEpoch !== navEpoch || !location.href.includes("#/player")) return;
-            const video = document.querySelector<HTMLVideoElement>("video");
-            if (!video) return;
-
-            const playerState = await PlaybackState.getPlayerState();
-            if (myEpoch !== navEpoch || !location.href.includes("#/player") || !playerState) return;
-            activePlayerState = playerState;
-
-            if (activeVideoEl && activeVideoEl !== video) {
-                activeVideoEl.onplaying = null;
-                activeVideoEl.onpause = null;
-                activeVideoEl.onseeked = null;
-            }
-            activeVideoEl = video;
-
-            video.onplaying = () => {
-                if (activePlayerState) {
-                    pushPlayingPresence(activePlayerState, video.currentTime, video.duration);
-                }
-            };
-            video.onpause = () => {
-                if (activePlayerState && video.paused && !video.ended) {
-                    pushPausedPresence(activePlayerState, video.currentTime);
-                }
-            };
-            video.onseeked = () => {
-                if (activePlayerState && !video.paused && !video.ended) {
-                    pushPlayingPresence(activePlayerState, video.currentTime, video.duration);
-                }
-            };
-
-            if (!video.paused && !video.ended) {
-                pushPlayingPresence(playerState, video.currentTime, video.duration);
-            } else {
-                pushPausedPresence(playerState, video.currentTime);
-            }
-        } catch (error) {
-            console.error(error);
-        }
-    },
-
-    _checkExploring: async () => {
-        if (!location.href.includes("#/detail")) return;
-        const myEpoch = navEpoch;
-
-        // Parse optional item id from #/detail/<type>/<id>[/...] so we wait for the right item
-        // straight from Stremio Core instead of depending on brittle detail-page DOM class names.
-        const detailMatch = location.hash.match(/^#\/detail\/[^/]+\/([^/?#]+)/);
-        let expectedId: string | undefined;
-        if (detailMatch?.[1]) {
-            try {
-                expectedId = decodeURIComponent(detailMatch[1]);
-            } catch {
-                expectedId = detailMatch[1];
-            }
-        }
-
-        try {
-            const metaDetails = await PlaybackState.getMetaDetails(expectedId);
-            if (myEpoch !== navEpoch || !location.href.includes("#/detail") || !metaDetails) return;
-            DiscordPresence.setExploring(metaDetails.name, metaDetails.poster);
-        } catch (error) {
-            console.error(error);
-        }
-    },
-
-    _checkMainMenu: () => {
-        const hash = location.hash || "";
-        if (hash === "" || hash === "#/") {
-            DiscordPresence.setMainMenu("Home");
-            return;
-        }
-        const prefixToActivity: Array<[string, string]> = [
-            ["#/discover", "Discover"],
-            ["#/library", "Library"],
-            ["#/calendar", "Calendar"],
-            ["#/addons", "Addons"],
-            ["#/settings", "Settings"],
-            ["#/search", "Search"],
-        ];
-
-        for (const [prefix, activity] of prefixToActivity) {
-            if (hash === prefix || hash.startsWith(`${prefix}/`) || hash.startsWith(`${prefix}?`)) {
-                DiscordPresence.setMainMenu(activity);
-                return;
-            }
-        }
     },
 };

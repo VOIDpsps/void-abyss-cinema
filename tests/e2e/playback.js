@@ -51,7 +51,7 @@ async function main() {
             await waitFor(async () => {
                 const s = await api("GET", "/state");
                 return s.discordActivities.find(
-                    (e) => e.activity?.state === "Exploring" && /Matrix/i.test(String(e.activity?.details || ""))
+                    (e) => e.activity?.details === "Viewing details" && /Matrix/i.test(String(e.activity?.state || ""))
                 );
             }, "Exploring activity on #/detail", 15000);
 
@@ -204,19 +204,19 @@ async function main() {
         });
 
         await runStep("4. (#2) Discord RPC Watching, Paused, Resume & Seeked via mpvPlaybackState", async () => {
-            // Confirm Watching activity with valid endTimestamp was pushed
+            // Confirm Watching activity with a valid end was pushed
             const watching = await waitFor(async () => {
                 const s = await api("GET", "/state");
                 return s.discordActivities.find(
                     (e) =>
-                        e.activity?.state === "Watching" &&
+                        e.activity?.assets?.small_text === "Watching" &&
                         /Matrix/i.test(String(e.activity?.details || "")) &&
-                        typeof e.activity?.endTimestamp === "number" &&
-                        e.activity.endTimestamp > e.activity.startTimestamp
+                        typeof e.activity?.timestamps?.end === "number" &&
+                        e.activity.timestamps.end > e.activity.timestamps.start
                 );
             }, "Discord Watching activity with endTimestamp", 10000);
 
-            const initialEndTs = watching.activity.endTimestamp;
+            const initialEndTs = watching.activity.timestamps.end;
 
             // Pause via MPV prop -> verify mpvPlaybackState.paused && Discord "Paused at HH:MM:SS"
             await api("POST", "/clear-logs");
@@ -225,7 +225,7 @@ async function main() {
             });
             const pausedAct = await waitFor(async () => {
                 const s = await api("GET", "/state");
-                return s.discordActivities.find((e) => /^Paused at \d{2}:\d{2}/.test(String(e.activity?.state || "")));
+                return s.discordActivities.find((e) => /^Paused at \d+:\d{2}/.test(String(e.activity?.state || "")));
             }, "Discord Paused at HH:MM:SS activity", 6000);
 
             const mpvPaused = (await api("POST", "/preload-action", { action: "getMpvState" })).result;
@@ -238,7 +238,7 @@ async function main() {
             });
             await waitFor(async () => {
                 const s = await api("GET", "/state");
-                return s.discordActivities.find((e) => e.activity?.state === "Watching");
+                return s.discordActivities.find((e) => e.activity?.assets?.small_text === "Watching");
             }, "Discord Watching activity after resume", 6000);
 
             // Seek forward by +60s -> verify mpvPlaybackState timePos jumps & Discord emits updated Watching timestamp
@@ -257,13 +257,13 @@ async function main() {
                 const s = await api("GET", "/state");
                 return s.discordActivities.find(
                     (e) =>
-                        e.activity?.state === "Watching" &&
-                        typeof e.activity?.endTimestamp === "number" &&
-                        e.activity.endTimestamp < initialEndTs - 20
+                        e.activity?.assets?.small_text === "Watching" &&
+                        typeof e.activity?.timestamps?.end === "number" &&
+                        e.activity.timestamps.end < initialEndTs - 20000
                 );
             }, "Discord Watching activity with updated post-seek timestamp", 8000);
 
-            return `paused="${pausedAct.activity.state}", seek=${Math.round(beforeSeekPos)}s->${Math.round(afterSeekMpv.timePos)}s, endTs shifted ${initialEndTs - seekedAct.activity.endTimestamp}s`;
+            return `paused="${pausedAct.activity.state}", seek=${Math.round(beforeSeekPos)}s->${Math.round(afterSeekMpv.timePos)}s, endTs shifted ${Math.round((initialEndTs - seekedAct.activity.timestamps.end) / 1000)}s`;
         });
 
         await runStep("5. (#8) Thumbnail Preview & Chapter Markers via mpvPlaybackState", async () => {

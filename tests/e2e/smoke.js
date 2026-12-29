@@ -171,11 +171,11 @@ async function main() {
             const exploring = await waitFor(async () => {
                 const s = await api("GET", "/state");
                 return s.discordActivities.find(
-                    (entry) => entry.activity?.state === "Exploring" && typeof entry.activity?.details === "string"
+                    (entry) => entry.activity?.details === "Viewing details" && typeof entry.activity?.state === "string"
                 );
             }, "Discord Exploring activity for The Matrix", 15000);
 
-            assert.match(exploring.activity.details, /Matrix/i);
+            assert.match(exploring.activity.state, /Matrix/i);
 
             const finalState = await api("GET", "/state");
             const metaTimeoutErr = finalState.consoleErrors.find((e) =>

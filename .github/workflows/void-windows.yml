@@ -1,0 +1,45 @@
+# Builds and tests the Windows version of this fork. It never publishes anything:
+# the files are kept as artifacts of the run.
+name: Void Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      - run: npm ci --omit=optional
+      - run: npx --yes @electron/rebuild -f --arch=x64 -o electron-libmpv
+      - run: npm run dist
+      - run: npm test
+      - name: Card in the real app, embedded mpv
+        run: npm run test:e2e:card -- --mpv
+      - run: npm run build:win:x64 -- --publish never
+      - name: The packaged app opens
+        shell: pwsh
+        run: |
+          $exe = 'release-builds/win-unpacked/Void Stremio Cinema.exe'
+          $data = Join-Path $env:RUNNER_TEMP 'void-data'
+          $p = Start-Process $exe -ArgumentList '--no-stremio-server', "--user-data-dir=$data" -PassThru
+          Start-Sleep 20
+          if ($p.HasExited) { throw "The app closed by itself with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+      - uses: actions/upload-artifact@v7
+        with:
+          name: void-stremio-cinema-windows-x64
+          path: release-builds/*.exe
+          if-no-files-found: error

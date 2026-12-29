@@ -6,6 +6,8 @@ import DiscordPresence from "../../../core/DiscordPresence";
 import Helpers from "../../../utils/Helpers";
 import { getLogger } from "../../../utils/logger";
 import { discordTracker } from "../discordTracker";
+import { SETTINGS_KEY } from "../../../discord-card/settings";
+import { appendCardSettings } from "../../../discord-card/settingsPanel";
 import { getTransparencyStatus, setTransparencyStatusCache } from "../titleBar";
 import { gpuRendererAPI } from "../../api/gpuRenderer";
 import { externalPlayerAPI } from "../../api/externalPlayer";
@@ -24,6 +26,7 @@ const BACKUP_STORAGE_KEYS: readonly string[] = [
     STORAGE_KEYS.ENABLED_PLUGINS,
     STORAGE_KEYS.CURRENT_THEME,
     STORAGE_KEYS.DISCORD_RPC,
+    SETTINGS_KEY,
     STORAGE_KEYS.CHECK_UPDATES_ON_STARTUP,
     STORAGE_KEYS.AUTO_DOWNLOAD_UPDATES,
     STORAGE_KEYS.AUTOKILL_SERVICE,
@@ -310,6 +313,7 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
         },
     });
     category.appendChild(discordRow);
+    void appendCardSettings(category);
 
     // Close to system tray
     const { row: trayRow, setChecked: setTrayChecked } = createToggleOption({

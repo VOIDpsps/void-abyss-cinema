@@ -272,7 +272,7 @@ async function main() {
             await waitFor(async () => {
                 const s = await api("GET", "/state");
                 return s.discordActivities.find(
-                    (e) => e.activity?.state === "Exploring" && /Breaking Bad/i.test(String(e.activity?.details || ""))
+                    (e) => e.activity?.details === "Viewing details" && /Breaking Bad/i.test(String(e.activity?.state || ""))
                 );
             }, "Exploring Breaking Bad activity", 15000);
 
@@ -315,7 +315,7 @@ async function main() {
             const watching = await waitFor(async () => {
                 const s = await api("GET", "/state");
                 return s.discordActivities.find(
-                    (e) => /Watching S1 E1/i.test(String(e.activity?.state || "")) && /Breaking Bad/i.test(String(e.activity?.details || ""))
+                    (e) => /^S1:E1/.test(String(e.activity?.state || "")) && /Breaking Bad/i.test(String(e.activity?.details || ""))
                 );
             }, "Discord Watching S1 E1 activity", 10000);
 
@@ -326,7 +326,7 @@ async function main() {
             });
             const paused = await waitFor(async () => {
                 const s = await api("GET", "/state");
-                return s.discordActivities.find((e) => /Paused at \d{2}:\d{2}.*in S1 E1/i.test(String(e.activity?.state || "")));
+                return s.discordActivities.find((e) => /^Paused at \d+:\d{2}.*S1:E1/.test(String(e.activity?.state || "")));
             }, "Discord Paused in S1 E1 activity", 6000);
 
             const chapters = (await api("POST", "/preload-action", { action: "getChapters" })).result || [];
