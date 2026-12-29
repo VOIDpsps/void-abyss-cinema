@@ -1,6 +1,6 @@
 <p align="center"><img src="images/icon.png" alt="" width="128"></p>
 <h1 align="center">The Void's Abyss Cinema</h1>
-<p align="center">Um cliente não oficial do Stremio, com um card melhor no Discord e pulo automático de aberturas · <a href=".github/README.md">Read in English</a></p>
+<p align="center">Um cliente não oficial do Stremio, com um card melhor no Discord e botão para pular aberturas e recapitulações · <a href=".github/README.md">Read in English</a></p>
 
 <p align="center">
 <a href="https://github.com/VOIDpsps/void-abyss-cinema/releases/latest"><img src="https://img.shields.io/github/v/release/VOIDpsps/void-abyss-cinema?label=vers%C3%A3o&color=7B5BF5" alt="versão"></a>
@@ -26,11 +26,16 @@ Um fork do [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced
 
 - **Card do Discord:** nome do episódio, "3 de 13", links, botões e selos próprios.
 - **Pausa em texto:** "Pausado em 44:20 de 2:39:00", com um relógio que conta o tempo de pausa.
-- **Abertura e recapitulação puladas automaticamente**, com um botão para voltar. Também dá para deixar só o botão, ou desligar.
+- **Pular abertura, recapitulação e créditos** com um botão. Se preferir, a abertura e a recapitulação podem ser puladas automaticamente, com um botão para voltar.
+- **Fechar para a bandeja pausa o vídeo**, e o card some.
 - **Privacidade:** modo privacidade, lista de bloqueio e tipos ocultos.
 - **7 idiomas**, seguindo o do sistema: Português, English, Español, Français, Deutsch, Italiano, 日本語. Valem para o card, o pular e os ajustes deles; os outros ajustes ficam em inglês.
 - **Outros aparelhos** (desligado por padrão): o que você assiste no celular ou na TV com a mesma conta do Stremio.
 - **Um ícone só na bandeja do Windows:** o servidor de streaming do Stremio Service roda sem o ícone dele.
+
+<img src="docs/skip-button.png" alt="Com o pulo automático ligado: o player depois de pular uma abertura, com o botão para voltar" width="600">
+
+<sub>Com o pulo automático ligado.</sub>
 
 ### O que vem do Stremio Enhanced
 
@@ -59,6 +64,8 @@ Detalhes e imagens estão no [README dele](README.md) (em inglês).
 
 Todos em **Settings → General**.
 
+<img src="docs/settings.png" alt="Ajustes do card do Discord" width="480">
+
 | Ajuste | O que faz | Padrão |
 |---|---|---|
 | Discord Rich Presence | Liga o card | Desligado |
@@ -66,10 +73,10 @@ Todos em **Settings → General**.
 | Modo privacidade | O card só diz "Assistindo algo no Stremio" | Desligado |
 | Lista de bloqueio | Títulos que não devem aparecer, por parte do nome ou ID | Vazia |
 | Títulos bloqueados mostram | Um card genérico, ou nada | Card genérico |
-| Ocultar filmes, séries, TV e canais | Sem card para esses tipos | Desligado |
+| Esconder filmes, séries, TV e canais | Sem card para esses tipos | Desligado |
 | Mostrar no menu | Card enquanto você navega no catálogo | Ligado |
 | Mostrar outros aparelhos (celular, TV) | O que você assiste no celular ou na TV | Desligado |
-| Abertura e recapitulação | Pular sozinho, mostrar um botão, ou desligado | Automático |
+| Abertura e recapitulação | Mostrar um botão, pular automaticamente, ou desligado | Botão |
 
 ## Dúvidas
 
@@ -85,7 +92,7 @@ Todos em **Settings → General**.
 <details>
 <summary><b>Uma abertura não foi pulada, ou foi pulada na hora errada</b></summary>
 
-Os horários são enviados pelas comunidades do [TheIntroDB](https://theintrodb.org) (séries) e do [AniSkip](https://api.aniskip.com/api-docs) (anime dos catálogos Kitsu ou MyAnimeList). Nem todo episódio tem, e alguns podem estar errados. Use o botão para voltar, ou deixe só o botão nos ajustes. Os créditos só ganham um botão. Com o plugin do TheIntroDB ou do AniSkip ligado, não aparece um segundo botão.
+Os horários são enviados pelas comunidades do [TheIntroDB](https://theintrodb.org) (séries) e do [AniSkip](https://api.aniskip.com/api-docs) (anime dos catálogos Kitsu ou MyAnimeList). Nem todo episódio tem, e alguns podem estar errados. Se o pulo automático estiver ligado, use o botão para voltar, ou escolha "Mostrar um botão" nos ajustes. Os créditos nunca são pulados sozinhos. Com o plugin do TheIntroDB ou do AniSkip ligado, não aparece um segundo botão.
 </details>
 
 <details>
@@ -97,7 +104,7 @@ O Stremio sincroniza a cada 3 minutos durante a reprodução e quando o vídeo p
 <details>
 <summary><b>Fechei a janela e o app continua aberto</b></summary>
 
-Fechar manda o app para a bandeja. Para sair, use **Quit** no menu do ícone.
+Fechar manda o app para a bandeja e pausa o vídeo. Para sair, use **Quit** no menu do ícone.
 </details>
 
 <details>

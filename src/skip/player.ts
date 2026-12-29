@@ -18,7 +18,7 @@ export const SKIP_FIND = "skip:find"; // IPC
 
 export function skipMode(): SkipMode {
     const v = localStorage.getItem(SKIP_KEY);
-    return v === "button" || v === "off" ? v : "auto";
+    return v === "auto" || v === "off" ? v : "button"; // skipping by itself is a choice of the user
 }
 
 const inPlayer = (): boolean => location.hash.startsWith("#/player");

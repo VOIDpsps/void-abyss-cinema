@@ -18,9 +18,9 @@ export function createForkNotice(): HTMLElement {
     });
 
     notice.append(
-        `${FORK.NAME}: fork of Stremio Enhanced by `,
+        `${FORK.NAME} by `,
         link,
-        ". Not affiliated with or endorsed by Stremio or Discord.",
+        ", a fork of Stremio Enhanced. Not affiliated with or endorsed by Stremio or Discord.",
     );
     return notice;
 }

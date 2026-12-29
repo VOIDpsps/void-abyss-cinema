@@ -2,8 +2,10 @@
 
 What this fork changes. For Stremio Enhanced itself, see [changelog.md](changelog.md).
 
-## Unreleased
+## 0.2.1
 
+- **Skipping intros and recaps automatically is now off by default:** a button shows instead. To turn it on, choose "Skip automatically" in Settings → General.
+- **Closing the window to the tray pauses the video.** Before, the sound went on. The Discord card also goes away while the video is paused in the tray.
 - Build tools updated to versions without known vulnerabilities. `tar`, which came inside the app without ever being used, is no longer included.
 
 ## 0.2.0

@@ -117,7 +117,9 @@ export class CardService {
     private build(now: number): Activity | null {
         const ctx: CardContext = { cfg: this.cfg, lang: this.language, tracker: this.tracker, now };
         const s = this.state;
-        const local = s.route === "player" && Boolean(s.id || s.name);
+        // Closed to the tray with the video paused: for the user, the app is closed
+        const away = s.paused && !s.external && !this.deps.windowVisible();
+        const local = s.route === "player" && Boolean(s.id || s.name) && !away;
         if (local) {
             this.localUntil = now + LOCAL_COOLDOWN;
             this.localId = s.id;

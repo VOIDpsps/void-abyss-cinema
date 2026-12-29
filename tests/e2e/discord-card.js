@@ -224,12 +224,21 @@ async function run() {
     await step("never more than 5 updates in 20 s", () => {
         for (let i = 5; i < cards.length; i++) assert.ok(cards[i].at - cards[i - 5].at >= 19_900, `updates ${i - 5}-${i}: ${cards[i].at - cards[i - 5].at} ms`);
     });
-    await step("recap and intro are skipped by themselves, with a way back", async () => {
+    await step("skipping: a button by default; by itself when turned on, with a way back", async () => {
         player.stop();
         const position = () => (useMpv ? pos + (Date.now() - since) / 1000 : js(`document.querySelector("video")?.currentTime ?? 0`));
         const label = () => js(`document.getElementById("void-skip-button")?.textContent ?? ""`);
         const onSeek = (_e, name, value) => { if (name === "time-pos") player.seek(value); };
         if (useMpv) ipcMain.on("mpv-set-property", onSeek);
+        await go("#/");
+        await go(ep(1));
+        await sleep(300);
+        player.load();
+        await until(async () => (await label()) === "Pular recapitulação", "only a button by default", 20_000);
+        await sleep(1500);
+        assert.ok((await position()) < 14, "nothing skipped by itself");
+        player.stop();
+        await js(`localStorage.setItem("skipSegments", "auto"); 0`);
         await go("#/");
         await go(ep(1));
         await sleep(300);
@@ -251,6 +260,40 @@ async function run() {
         await until(async () => (await label()) === "", "no second button next to the plugin's");
         await js(`localStorage.setItem("enabledPlugins", "[]"); 0`);
         if (useMpv) ipcMain.off("mpv-set-property", onSeek);
+    });
+    await step("closing to the tray pauses the video and takes the card away; opening brings it back", async () => {
+        player.stop();
+        const isPaused = () => (useMpv ? paused : js(`document.querySelector("video").paused`));
+        const onPause = (_e, name, value) => { if (name === "pause" && value === true && !paused) player.pause(); };
+        if (useMpv) ipcMain.on("mpv-set-property", onPause);
+        await go("#/");
+        await go(ep(2));
+        await sleep(300);
+        player.load();
+        await until(() => /Episode name 2/.test(JSON.stringify(cards.at(-1))) && cards.at(-1).timestamps?.end, "playing", 30_000);
+        await sleep(1000);
+        assert.equal(await isPaused(), false);
+        win.close();
+        await until(() => !win.isVisible(), "tray");
+        await until(isPaused, "pause", 5000);
+        await until(() => cards.at(-1).cleared, "no card", 30_000);
+        await player.play(); // with the keyboard's media keys, for example: not paused again
+        await sleep(1500);
+        assert.equal(await isPaused(), false);
+        await player.pause();
+        win.show();
+        await until(() => /Episode name 2/.test(JSON.stringify(cards.at(-1))), "card back", 30_000);
+        // Closed while the video is still loading
+        player.stop();
+        await go("#/");
+        await go(ep(3));
+        win.close();
+        await until(() => !win.isVisible(), "tray again");
+        await sleep(300);
+        player.load();
+        await until(isPaused, "pause as soon as it starts", 5000);
+        win.show();
+        if (useMpv) ipcMain.off("mpv-set-property", onPause);
     });
     await step("privacy", async () => {
         player.stop();

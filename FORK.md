@@ -6,7 +6,7 @@ The goal is to change as little as possible in the files of Stremio Enhanced, so
 |---|---|
 | `src/discord-card/` | The Discord card. New code, runs in the main process |
 | `src/skip/` | Skipping intros and recaps |
-| `src/fork/` | Name, folder, app id, repository, the notice in Settings and the streaming server without a tray icon |
+| `src/fork/` | Name, folder, app id, repository, the notice in Settings, the streaming server without a tray icon and the pause when closing to the tray |
 | `scripts/rebrand.js` | Swaps the visible name in `dist/` after compiling, so the texts in `src/` stay as in the original |
 | `src/core/DiscordPresence.ts`, `src/preload/ui/discordTracker.ts` | Replaced: same names and calls, now thin adapters to `src/discord-card/` |
 | `.github/README.md`, `README.pt-BR.md` | GitHub shows the first one instead of the original `README.md`, which is untouched |

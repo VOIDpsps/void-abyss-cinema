@@ -1,6 +1,6 @@
 <p align="center"><img src="../images/icon.png" alt="" width="128"></p>
 <h1 align="center">The Void's Abyss Cinema</h1>
-<p align="center">An unofficial Stremio client with a better Discord card and automatic intro skipping · <a href="../README.pt-BR.md">Leia em português</a></p>
+<p align="center">An unofficial Stremio client with a better Discord card and intro and recap skipping · <a href="../README.pt-BR.md">Leia em português</a></p>
 
 <p align="center">
 <a href="https://github.com/VOIDpsps/void-abyss-cinema/releases/latest"><img src="https://img.shields.io/github/v/release/VOIDpsps/void-abyss-cinema?label=release&color=7B5BF5" alt="release"></a>
@@ -26,11 +26,16 @@ A fork of [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced)
 
 - **Discord card:** episode name, "3 of 13", links, buttons and its own badges.
 - **Paused as text:** "Paused at 44:20 of 2:39:00", with a clock that counts the pause.
-- **Intros and recaps skipped automatically**, with a button to go back. It can also be just a button, or off.
+- **Skip intros, recaps and credits** with a button. If you prefer, intros and recaps can be skipped automatically, with a button to go back.
+- **Closing to the tray pauses the video**, and the card goes away.
 - **Privacy:** privacy mode, blocklist and hidden types.
 - **7 languages**, following the system: Português, English, Español, Français, Deutsch, Italiano, 日本語. They cover the card, skipping and their settings; the other settings are in English.
 - **Other devices** (off by default): what you watch on a phone or TV with the same Stremio account.
 - **One tray icon on Windows:** the streaming server of Stremio Service runs without its own.
+
+<img src="../docs/skip-button.png" alt="With automatic skipping on: the player after an intro was skipped, with the button to go back" width="600">
+
+<sub>With automatic skipping on: "Intro skipped · Go back", in Portuguese.</sub>
 
 ### From Stremio Enhanced
 
@@ -57,7 +62,9 @@ You need Windows 10 or 11, 64-bit. For the card, the Discord desktop app must be
 
 ## Settings
 
-All in **Settings → General**. The names follow your language.
+All in **Settings → General**. The names of the card and skipping settings follow your language.
+
+<img src="../docs/settings.png" alt="Settings of the Discord card, in Portuguese" width="480">
 
 | Setting | What it does | Default |
 |---|---|---|
@@ -69,7 +76,7 @@ All in **Settings → General**. The names follow your language.
 | Hide movies, series, TV and channels | No card for these types | Off |
 | Show in the menu | Card while you browse the catalog | On |
 | Show other devices | What you watch on a phone or TV | Off |
-| Intros and recaps | Skip automatically, show a button, or off | Automatic |
+| Intros and recaps | Show a button, skip automatically, or off | Button |
 
 ## Questions
 
@@ -85,7 +92,7 @@ All in **Settings → General**. The names follow your language.
 <details>
 <summary><b>An intro was not skipped, or was skipped at the wrong time</b></summary>
 
-The times are submitted by the communities of [TheIntroDB](https://theintrodb.org) (series) and [AniSkip](https://api.aniskip.com/api-docs) (anime from Kitsu or MyAnimeList catalogs), so not every episode has them and some may be off. Use the button to go back, or choose "Show a button" in the settings. Credits only get a button. If the TheIntroDB or AniSkip plugin is on, there is no second button.
+The times are submitted by the communities of [TheIntroDB](https://theintrodb.org) (series) and [AniSkip](https://api.aniskip.com/api-docs) (anime from Kitsu or MyAnimeList catalogs), so not every episode has them and some may be off. If automatic skipping is on, use the button to go back, or choose "Show a button" in the settings. Credits are never skipped automatically. If the TheIntroDB or AniSkip plugin is on, there is no second button.
 </details>
 
 <details>
@@ -97,7 +104,7 @@ Stremio syncs every 3 minutes while playing and when the video stops, but not wh
 <details>
 <summary><b>I closed the window and the app is still open</b></summary>
 
-Closing sends it to the tray. To quit, use **Quit** in the menu of the tray icon.
+Closing sends it to the tray and pauses the video. To quit, use **Quit** in the menu of the tray icon.
 </details>
 
 <details>

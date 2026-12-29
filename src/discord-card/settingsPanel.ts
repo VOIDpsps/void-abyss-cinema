@@ -65,7 +65,7 @@ function render(panel: HTMLElement, systemLanguage: string): void {
             id: "skipSegments",
             label: skip.mode,
             description: skip.modeDesc,
-            options: [{ value: "auto", label: skip.auto }, { value: "button", label: skip.button }, { value: "off", label: skip.off }],
+            options: [{ value: "button", label: skip.button }, { value: "auto", label: skip.auto }, { value: "off", label: skip.off }],
             value: skipMode(),
             onChange: (v) => localStorage.setItem(SKIP_KEY, v),
         }).row,

@@ -35,3 +35,8 @@ export function seekTo(ms: number): void {
     const video = document.querySelector("video");
     if (video) video.currentTime = ms / 1000;
 }
+
+export function pausePlayer(): void {
+    if (isEmbeddedMpvEnabled()) mpvPlayerAPI.setProperty("pause", true);
+    else document.querySelector("video")?.pause();
+}
