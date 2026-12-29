@@ -12,9 +12,7 @@
 
 > **Não oficial.** Este é um projeto da comunidade. Não é afiliado, endossado nem patrocinado pelo Stremio ou pelo Discord. Stremio é marca da Smart Code OOD; Discord é marca da Discord Inc.
 
-Um fork do [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced), de [REVENGE977](https://github.com/REVENGE977), com os recursos do [StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc) embutidos. Apoie também o [projeto original](https://github.com/REVENGE977/stremio-enhanced).
-
-**Conteúdo:** [Recursos](#recursos) · [Instalação](#instalação-windows) · [Ajustes](#ajustes) · [Dúvidas](#dúvidas) · [Seus dados](#seus-dados) · [Compilar](#compilar) · [Licença](#licença)
+**Conteúdo:** [Recursos](#recursos) · [Instalação](#instalação-windows) · [Ajustes](#ajustes) · [Dúvidas](#dúvidas) · [Seus dados](#seus-dados) · [Compilar](#compilar) · [Créditos](#créditos) · [Licença](#licença)
 
 ![Card do Discord: assistindo, pausado e no menu](docs/discord-card.png)
 
@@ -22,8 +20,7 @@ Um fork do [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced
 
 ## Recursos
 
-### O que este fork acrescenta
-
+**Card do Discord, pular e privacidade**
 - **Card do Discord:** nome do episódio, "3 de 13", links, botões e selos próprios.
 - **Pausa em texto:** "Pausado em 44:20 de 2:39:00", com um relógio que conta o tempo de pausa.
 - **Pular abertura, recapitulação e créditos** com um botão. Se preferir, a abertura e a recapitulação podem ser puladas automaticamente, com um botão para voltar.
@@ -36,10 +33,6 @@ Um fork do [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced
 <img src="docs/skip-button.png" alt="Com o pulo automático ligado: o player depois de pular uma abertura, com o botão para voltar" width="600">
 
 <sub>Com o pulo automático ligado.</sub>
-
-### O que vem do Stremio Enhanced
-
-Tudo abaixo vem do projeto original e também funciona aqui.
 
 <table>
 <tr><td width="33%"><img src="docs/player.png" alt="Ajustes do player"></td><td width="33%"><img src="docs/marketplace.png" alt="Temas e plugins da comunidade"></td><td width="33%"><img src="docs/controller.png" alt="Ajustes do controle"></td></tr>
@@ -77,7 +70,7 @@ Tudo abaixo vem do projeto original e também funciona aqui.
 - **Atualização por dentro do app**, com as novidades de cada versão.
 - **Servidor de streaming:** o Stremio Service ou o seu próprio `server.js`, com o estado e o botão de recarregar nos ajustes.
 
-Temas, plugins e como criá-los estão explicados no [README do Stremio Enhanced](README.md) (em inglês).
+Para criar o seu próprio tema ou plugin, veja [esta wiki](https://github.com/REVENGE977/stremio-enhanced/wiki) (em inglês).
 
 ### Atalhos do player
 
@@ -110,7 +103,7 @@ A maioria precisa do mpv embutido, que é o padrão. Os outros atalhos são do p
 
 ## Ajustes
 
-O que este fork acrescenta fica em **Settings → General**; o resto, nas outras abas.
+O card e o pular ficam em **Settings → General**; o resto, nas outras abas.
 
 <img src="docs/settings.png" alt="Ajustes do card do Discord" width="480">
 
@@ -156,13 +149,18 @@ Fechar manda o app para a bandeja e pausa o vídeo. Para sair, use **Quit** no m
 </details>
 
 <details>
-<summary><b>Este app, o Stremio Enhanced ou o StremioRPC?</b></summary>
+<summary><b>Este app ou o StremioRPC?</b></summary>
 
 - **Este app:** um cliente completo do Stremio, com o card e o pular embutidos.
-- **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc):** se você prefere o app oficial, o Stremio 5. Ele acrescenta o card a ele. Não é preciso ter os dois.
-- **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced):** o original, também para macOS e Linux, e o primeiro a receber as novidades dele.
+- **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc):** se você prefere o app oficial, o Stremio 5. Ele acrescenta o card a ele.
 
-Ajustes, temas e plugins deste app ficam separados do Stremio Enhanced. Para trazer os ajustes, exporte lá e importe aqui (Settings → General).
+Não é preciso ter os dois.
+</details>
+
+<details>
+<summary><b>Uso o Stremio Enhanced. Dá para trazer os meus ajustes?</b></summary>
+
+Dá: exporte lá e importe aqui (Settings → General). Os dois apps guardam ajustes, temas e plugins separados, então você pode ter ambos.
 </details>
 
 <details>
@@ -191,6 +189,13 @@ npm run build:win:x64   # instalador e portátil, no Windows
 ```
 
 Como o fork é organizado, como trazer atualizações e como lançar versões: [FORK.md](FORK.md). Mudanças: [CHANGES.md](CHANGES.md). Os dois estão em inglês.
+
+## Créditos
+
+- **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced)**, de [REVENGE977](https://github.com/REVENGE977): este app é um fork dele, e a maior parte do código vem de lá, incluindo o player, os temas, os plugins, o suporte a controles e as atualizações. Se você gosta deste app, apoie também o original. A página dele está guardada [aqui](README.md) (em inglês).
+- **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc)**, também nosso: de onde vêm o card do Discord e o pular. Ele começou a partir do *StremioDiscordRichPresence*, de Loukious.
+- **[TheIntroDB](https://theintrodb.org)** e **[AniSkip](https://api.aniskip.com/api-docs)**: os horários de aberturas, recapitulações e créditos, enviados pelas comunidades deles.
+- **[mpv](https://mpv.io)**: o motor que reproduz os vídeos.
 
 ## Licença
 

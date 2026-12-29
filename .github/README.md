@@ -12,9 +12,7 @@
 
 > **Unofficial.** This is a community project. It is not affiliated with, endorsed by or sponsored by Stremio or Discord. Stremio is a trademark of Smart Code OOD; Discord is a trademark of Discord Inc.
 
-A fork of [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced) by [REVENGE977](https://github.com/REVENGE977) with the features of [StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc) built in. Please support [the original project](https://github.com/REVENGE977/stremio-enhanced) too.
-
-**Contents:** [Features](#features) · [Installing](#installing-windows) · [Settings](#settings) · [Questions](#questions) · [Your data](#your-data) · [Building](#building) · [License](#license)
+**Contents:** [Features](#features) · [Installing](#installing-windows) · [Settings](#settings) · [Questions](#questions) · [Your data](#your-data) · [Building](#building) · [Credits](#credits) · [License](#license)
 
 ![Discord card: watching, paused and in the menu](../docs/discord-card.png)
 
@@ -22,8 +20,7 @@ A fork of [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced)
 
 ## Features
 
-### Added by this fork
-
+**Discord card, skipping and privacy**
 - **Discord card:** episode name, "3 of 13", links, buttons and its own badges.
 - **Paused as text:** "Paused at 44:20 of 2:39:00", with a clock that counts the pause.
 - **Skip intros, recaps and credits** with a button. If you prefer, intros and recaps can be skipped automatically, with a button to go back.
@@ -36,10 +33,6 @@ A fork of [**Stremio Enhanced**](https://github.com/REVENGE977/stremio-enhanced)
 <img src="../docs/skip-button.png" alt="With automatic skipping on: the player after an intro was skipped, with the button to go back" width="600">
 
 <sub>With automatic skipping on: "Intro skipped · Go back", in Portuguese.</sub>
-
-### From Stremio Enhanced
-
-Everything below comes from the original project and works here too.
 
 <table>
 <tr><td width="33%"><img src="../docs/player.png" alt="Player settings"></td><td width="33%"><img src="../docs/marketplace.png" alt="Community themes and plugins"></td><td width="33%"><img src="../docs/controller.png" alt="Controller settings"></td></tr>
@@ -77,7 +70,7 @@ Everything below comes from the original project and works here too.
 - **Updates from inside the app**, with the release notes.
 - **Streaming server:** Stremio Service or your own `server.js`, with status and reload in the settings.
 
-Themes, plugins and how to create them are explained in the [README of Stremio Enhanced](../README.md).
+To create your own theme or plugin, see [this wiki](https://github.com/REVENGE977/stremio-enhanced/wiki).
 
 ### Keyboard shortcuts of the player
 
@@ -110,7 +103,7 @@ You need Windows 10 or 11, 64-bit. For the card, the Discord desktop app must be
 
 ## Settings
 
-What this fork adds is in **Settings → General**; the rest is in the other tabs. The names of the card and skipping settings follow your language.
+The card and skipping are in **Settings → General**; the rest is in the other tabs. The names of the card and skipping settings follow your language.
 
 <img src="../docs/settings.png" alt="Settings of the Discord card, in Portuguese" width="480">
 
@@ -156,13 +149,18 @@ Closing sends it to the tray and pauses the video. To quit, use **Quit** in the 
 </details>
 
 <details>
-<summary><b>This app, Stremio Enhanced or StremioRPC?</b></summary>
+<summary><b>This app or StremioRPC?</b></summary>
 
 - **This app:** a complete Stremio client with the card and skipping built in.
-- **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc):** if you prefer the official Stremio 5 app. It adds the card to it. You do not need both.
-- **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced):** the original, also for macOS and Linux, and the first to get its new features.
+- **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc):** if you prefer the official Stremio 5 app. It adds the card to it.
 
-Settings, themes and plugins of this app are kept apart from Stremio Enhanced. To bring settings over, export them there and import them here (Settings → General).
+You do not need both.
+</details>
+
+<details>
+<summary><b>I use Stremio Enhanced. Can I bring my settings?</b></summary>
+
+Yes: export them there and import them here (Settings → General). The two apps keep separate settings, themes and plugins, so you can have both.
 </details>
 
 <details>
@@ -191,6 +189,13 @@ npm run build:win:x64   # installer and portable, on Windows
 ```
 
 How the fork is organized, how to bring in updates and how to release: [FORK.md](../FORK.md). Changes: [CHANGES.md](../CHANGES.md).
+
+## Credits
+
+- **[Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced)**, by [REVENGE977](https://github.com/REVENGE977): this app is a fork of it, and most of the code comes from there, including the player, themes, plugins, controller support and updates. If you like this app, please support the original too. Its page is kept [here](../README.md).
+- **[StremioRPC](https://github.com/VOIDpsps/stremio-discord-rpc)**, also ours: where the Discord card and skipping come from. It started from Loukious's *StremioDiscordRichPresence*.
+- **[TheIntroDB](https://theintrodb.org)** and **[AniSkip](https://api.aniskip.com/api-docs)**: the times of intros, recaps and credits, submitted by their communities.
+- **[mpv](https://mpv.io)**: the engine that plays the videos.
 
 ## License
 
