@@ -100,6 +100,8 @@ Keep the release title as `vX.Y.Z`: the app reads the version from it.
 
 `fork-interface.yml` runs the interface tests on every push, with the Stremio Web of `STREMIO_WEB`. Every Monday it also uses the newest one and runs `scripts/watch.js`, which asks TheIntroDB, AniSkip, Kitsu, Cinemeta and Metahub with the app's own code, looks for new commits in the original and for vulnerable dependencies. What it finds goes to an issue called "Weekly check".
 
+A test that fails gets a second try (`scripts/retry.js`), because the machines are slow at times. When it passes only then, the run stays green but shows a warning with the reason. Read it: the defect of Discover in 0.5.1 had shown itself like that.
+
 `npm run photos` takes again the pictures of our own screens for the README. `npm run measure` says how long the app takes to open and what it uses.
 
 ## Languages (`src/i18n`)
