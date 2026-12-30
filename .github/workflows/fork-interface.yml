@@ -77,7 +77,10 @@ jobs:
         if: env.WEEKLY == 'true' && !cancelled()
         working-directory: app
         run: |
-          echo 'pcm.!default { type null }' > ~/.asoundrc # there is no sound card here
+          # There is no sound card here; mpv keeps time by the sound
+          sudo apt-get install -y -qq pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=none && pactl set-default-sink none
           failed=""
           for test in plugin-api pause-on-minimize; do
             echo "::group::$test"
