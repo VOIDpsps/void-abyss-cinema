@@ -24,6 +24,9 @@ export const SETTINGS: Record<string, Row> = {
     "Local streaming server status and updates": ["Estado e atualizações do servidor local", "Estado y actualizaciones del servidor local", "État et mises à jour du serveur local", "Status und Updates des lokalen Servers", "Stato e aggiornamenti del server locale", "ローカルサーバーの状態と更新"],
     "Check for updates and view release notes": ["Procure atualizações e veja as novidades", "Busca actualizaciones y mira las novedades", "Rechercher des mises à jour et voir les nouveautés", "Nach Updates suchen und Neuerungen ansehen", "Cerca aggiornamenti e leggi le novità", "更新の確認とリリースノート"],
     "Developed by:": ["Desenvolvido por:", "Desarrollado por:", "Développé par :", "Entwickelt von:", "Sviluppato da:", "開発："],
+    // {0} is the original's name: written here, the build would replace it with ours
+    "An improved version of {0}, created by": ["Versão aperfeiçoada do {0}, criado por", "Versión mejorada de {0}, creado por", "Version améliorée de {0}, créé par", "Weiterentwicklung von {0}, erstellt von", "Versione migliorata di {0}, creato da", "{0}の改良版です。元の作者："],
+    "Not affiliated with or endorsed by Stremio or Discord.": ["Sem vínculo com o Stremio ou o Discord, nem apoio deles.", "Sin relación con Stremio ni Discord, ni respaldo de ellos.", "Sans lien avec Stremio ni Discord, ni approbation de leur part.", "Weder mit Stremio oder Discord verbunden noch von ihnen unterstützt.", "Non affiliato a Stremio o Discord, né approvato da loro.", "StremioおよびDiscordとは無関係で、承認も受けていません。"],
     "Privacy": ["Privacidade", "Privacidad", "Confidentialité", "Datenschutz", "Privacy", "プライバシー"],
     "Settings": ["Ajustes", "Ajustes", "Réglages", "Einstellungen", "Impostazioni", "設定"],
 

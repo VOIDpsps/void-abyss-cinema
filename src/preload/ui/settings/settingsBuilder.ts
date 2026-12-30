@@ -1,3 +1,4 @@
+import { FORK } from "../../../fork/identity";
 import { createForkNotice } from "../../../fork/notice";
 import { mergedAt, movedTo, pageHref } from "../../../fork/menus";
 import { appendCardSettings } from "../../../discord-card/settingsPanel";
@@ -139,14 +140,16 @@ function createDeveloperFooter(attrName: string, groupClass?: string, labelClass
     label.appendChild(document.createTextNode("Developed by:"));
 
     const link = document.createElement("a");
-    link.href = "https://github.com/REVENGE977";
+    link.href = FORK.REPO_URL;
     link.target = "_blank";
     link.rel = "noreferrer";
     link.className = "enhanced-nav-footer-link";
-    link.textContent = "REVENGE977";
+    link.style.cssText = "margin:0 !important;padding:0 !important;white-space:nowrap;";
+    label.style.cssText = "flex-wrap:wrap;column-gap:0.35em;";
+    link.textContent = FORK.AUTHOR; // the original author is credited right below
     link.addEventListener("click", (e) => {
         e.preventDefault();
-        shell.openExternal("https://github.com/REVENGE977").catch(() => {});
+        shell.openExternal(FORK.REPO_URL).catch(() => {});
     });
 
     label.appendChild(link);

@@ -69,3 +69,15 @@ test("the windows of the first start are translated, with the text the original 
         setLang("en");
     }
 });
+
+test("the credits in Settings keep the original's name, in every language", () => {
+    const notice = fs.readFileSync(path.join(dist, "fork/notice.js"), "utf8");
+    const text = "An improved version of Stremio Enhanced, created by ";
+    assert.ok(notice.includes(text) && notice.includes('"REVENGE977"'));
+    for (const lang of LANGS) {
+        setLang(lang);
+        assert.match(t(text), /Stremio Enhanced/, lang);
+        if (lang !== "en") assert.notEqual(t(text), text, lang);
+    }
+    setLang("en");
+});

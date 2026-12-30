@@ -39,6 +39,10 @@ onStremioWeb(__filename, "language", async ({ js, go, shot, step, until, sleep, 
         await sleep(1500);
         const now = await texts();
         assert.ok(now.includes("Fechar para a bandeja"));
+        const credits = await js(`document.querySelector('[data-enhanced-nav="footer"]').textContent`);
+        assert.match(credits, /Desenvolvido por:\s*VOIDpsps\s*Versão aperfeiçoada do Stremio Enhanced, criado por REVENGE977\s*Sem vínculo/);
+        await js(`document.querySelector('[data-enhanced-nav="footer"]').scrollIntoView({ block: "end" })`);
+        await shot("credits");
         const left = [...new Set(now)].filter((s) => english.has(s) && !SAME.test(s));
         if (left.length) console.log(left.map((s) => `   ? ${s}`).join("\n"));
         assert.deepEqual(left, []);

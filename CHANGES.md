@@ -9,6 +9,7 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - **Installer:** you choose the folder. It installs for your user only, so neither installing nor updating asks for an administrator. Updates stay in the folder you already have.
 - **Folder of the prepared episodes:** in Settings > Player, with the free space of that drive in sight. If the drive is not connected, the app says so and does not fill another one.
 - **Folder of the streaming cache:** Stremio's own setting now works here too, in Settings > Streaming Server, also with a whole drive.
+- **Credits in Settings:** who makes this app first, and right below, whose work it starts from. In the 7 languages.
 
 **Safer**
 - Whatever folder is asked for, also from the command line or by a package manager, the app is installed in one of its own inside it. The uninstaller deletes the whole folder, so before this, choosing `D:\Games` that way could delete what else was there.
