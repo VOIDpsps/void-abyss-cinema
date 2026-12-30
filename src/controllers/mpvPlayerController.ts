@@ -362,6 +362,8 @@ class MpvPlayerController {
     } | null = null;
     private lastTimePosSentAt = 0;
     private lastTimePosSentVal = -1;
+    private lastSeekingSent: boolean | null = null;
+    private hasPlaybackStarted = false;
     private lastCacheTimeSentAt = 0;
     private lastBufferingStateSentAt = 0;
     private mediaEpoch = 0;
@@ -399,6 +401,7 @@ class MpvPlayerController {
     private mpvConfigLocation = '';
     private isConfirmingMpvConfig = false;
     private videoPlayer: VideoPlayer = 'mpv';
+    private videoPlayerAtLaunch: VideoPlayer = 'mpv';
     private loadfileHasIndexArg = true;
 
     public isAvailable(): boolean {
@@ -443,6 +446,7 @@ class MpvPlayerController {
     public async init(userDataPath: string): Promise<boolean> {
         this.userDataPath = userDataPath;
         this.loadPlayerPrefs();
+        this.videoPlayerAtLaunch = this.videoPlayer;
         thumbnailController.setEnabled(this.thumbnailPreviewEnabled);
         thumbnailController.setReadyCallback((payload) => {
             if (mainWindow && !mainWindow.isDestroyed()) {
@@ -1048,6 +1052,7 @@ class MpvPlayerController {
         const baseDir = this.userDataPath || app.getPath('userData');
         return {
             videoPlayer: this.videoPlayer,
+            videoPlayerAtLaunch: this.videoPlayerAtLaunch,
             thumbnailPreview: this.thumbnailPreviewEnabled,
             chapterMarkers: this.chapterMarkersEnabled,
             shaderPreset: this.shaderPreset,
@@ -1899,6 +1904,8 @@ class MpvPlayerController {
         this.videoReadyState.reset();
         this.lastTimePosSentAt = 0;
         this.lastTimePosSentVal = -1;
+        this.lastSeekingSent = null;
+        this.hasPlaybackStarted = false;
         this.lastCacheTimeSentAt = 0;
         this.lastBufferingStateSentAt = 0;
         this.streamHdrGamma = null;
@@ -2771,11 +2778,21 @@ class MpvPlayerController {
         return this.mpv.command('loadfile', ...args) >= 0;
     }
 
+    /** mpv only reports the latest "seeking" value, so a seek that finishes right away would go unnoticed. */
+    private reportFastSeek(): void {
+        const report = (name: string, value: unknown) => this.handleMpvEvent({ type: 'property-change', name, value });
+        report('seeking', true);
+        const position = this.readMpvNumber('time-pos');
+        if (position !== null) report('time-pos', position);
+        report('seeking', false);
+    }
+
     private handleMpvEvent(event: MPV.MpvEvent): void {
         switch (event.type) {
             case 'start-file':
                 this.videoReadyState.startFile();
                 this.playbackActive = true;
+                this.hasPlaybackStarted = false;
                 this.preventDisplaySleep();
                 if (this.pendingMediaUrl) {
                     thumbnailController.setSource(this.pendingMediaUrl);
@@ -2791,6 +2808,9 @@ class MpvPlayerController {
 
             case 'playback-restart':
                 this.emitVideoReadyIfPending();
+                // Also sent when a file starts playing, which isn't a seek
+                if (this.hasPlaybackStarted && !this.lastSeekingSent && this.isForwardedProperty('seeking')) this.reportFastSeek();
+                this.hasPlaybackStarted = true;
                 break;
 
             case 'end-file': {
@@ -2899,6 +2919,10 @@ class MpvPlayerController {
                         break;
                     }
                 } else if (event.name === 'seeking' || event.name === 'pause') {
+                    if (event.name === 'seeking') {
+                        if (data === false && this.lastSeekingSent === false) break; // Already sent by reportFastSeek
+                        this.lastSeekingSent = typeof data === 'boolean' ? data : null;
+                    }
                     // Force next time-pos update immediately after seek or pause toggle.
                     this.lastTimePosSentAt = 0;
                     // There is no next update once paused: send the last position if the throttle held it back.

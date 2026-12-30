@@ -5,6 +5,10 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 ## Next version
 
 - **No more portable file:** from this version on there is only the installer, which asks for no administrator and updates itself. If you use the portable file, close the app (also in the tray), install this version and delete the old `.exe`. On the same PC and Windows account your settings, themes and sign-in stay, because both kept them in the same folder. A portable copy does not offer newer versions by itself any more. The files of older versions stay where they are.
+- **Player:** short jumps in the video are always noticed by the Discord card, the media controls and plugins. After changing from HTML5 to MPV, Settings no longer say that MPV could not be loaded.
+- The lists in the app's notices show their bullets and numbers.
+
+The last two come from Stremio Enhanced.
 
 ## 0.5.2
 
