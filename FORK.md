@@ -38,7 +38,7 @@ In a conflict:
   In `images/`, only the icons are ours. `tests/unit/fork.test.js` fails if any of these is left.
 - `package.json`: keep our name, version, license, app id and repository, and take their dependencies. Then run `npm install --package-lock-only`.
 
-Afterwards: `npm ci && npm run dist && npm test && npm run test:e2e:card`.
+Afterwards: `npm run setup && npm run dist && npm test && npm run test:e2e:card`.
 
 ## Releases
 
@@ -49,6 +49,10 @@ Afterwards: `npm ci && npm run dist && npm test && npm run test:e2e:card`.
 5. winget: in *Actions → winget package*, give the version. It installs, opens and removes the app with winget and leaves the three files of [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) in the run (`node scripts/winget.js X.Y.Z out` writes the same).
 
 Keep the release title as `vX.Y.Z`: the app reads the version from it.
+
+## Installing the dependencies
+
+`npm run setup` is what the workflows use. A plain `npm ci` works too, but npm prepares a package that comes from git (`electron-libmpv`) by installing its own dependencies apart, outside `package-lock.json`, with another Electron, and compiles it twice for nothing. So `setup` runs no install script at all, and then only the two steps the app needs: the files of `@kmamal/sdl` and `electron-libmpv` for our Electron, with the `@electron/rebuild` of `package-lock.json`. If a new dependency has an install script (`hasInstallScript` in the lock file), decide whether to add it there; `tests/unit/fork.test.js` checks that the compiled parts exist.
 
 ## Pinned binaries
 

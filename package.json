@@ -4,6 +4,7 @@
 	"description": "Unofficial Stremio client based on Stremio Enhanced, with a richer Discord card.",
 	"main": "./dist/main.js",
 	"scripts": {
+		"setup": "npm ci --omit=optional --ignore-scripts && npm rebuild @kmamal/sdl && electron-rebuild -f -o electron-libmpv",
 		"dist": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\" && tsc && node ./copyComponents.js",
 		"watch": "tsc -w",
 		"lint": "tsc --noEmit",

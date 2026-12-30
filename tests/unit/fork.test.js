@@ -63,6 +63,14 @@ test("settings menus: one address for each page, and what is hidden", () => {
     assert.deepEqual(replacedRows({ interfaceScale: 125, playerType: "vlc" }, "void:void-dark", true), ["pause", "quit", "theme", "gamepad"]);
 });
 
+test("the parts of the app that are compiled are there", () => {
+    // npm run setup does not run every install script: a missing one must not reach the installer
+    for (const file of ["@kmamal/sdl/dist/sdl.node", "electron-libmpv/build/Release"]) {
+        assert.ok(fs.existsSync(path.join(__dirname, "../../node_modules", file)), file);
+    }
+    assert.ok(fs.readdirSync(path.join(__dirname, "../../node_modules/electron-libmpv/build/Release")).some((f) => f.endsWith(".node")), "electron-libmpv");
+});
+
 test("the packages allowed to run install scripts are the ones installed", () => {
     const root = path.resolve(__dirname, "../..");
     const { allowScripts } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));

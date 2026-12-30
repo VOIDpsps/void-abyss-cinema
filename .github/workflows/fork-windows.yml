@@ -27,8 +27,8 @@ jobs:
         run: |
           echo "TEMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
           echo "TMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
-      - run: npm ci --omit=optional
-      - run: npx --yes @electron/rebuild -f --arch=x64 -o electron-libmpv
+      # Only the versions of package-lock.json, and only the install steps the app needs (see FORK.md)
+      - run: npm run setup
       - run: npm run dist
       - name: Unit tests
         shell: bash

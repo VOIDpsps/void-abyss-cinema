@@ -58,7 +58,7 @@ jobs:
       # The browser cannot make its sandbox on this Ubuntu without it
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - working-directory: app
-        run: npm ci --omit=optional && npx --yes @electron/rebuild -f -o electron-libmpv && npm run dist
+        run: npm run setup && npm run dist
       - name: Interface tests
         working-directory: app
         env:
