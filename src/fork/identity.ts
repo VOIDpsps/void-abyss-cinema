@@ -12,8 +12,8 @@ export const FORK = {
     REPO_URL: "https://github.com/VOIDpsps/void-abyss-cinema",
     PRIVACY_URL: "https://github.com/VOIDpsps/void-abyss-cinema/blob/main/PRIVACY.md",
     REPO_API: "https://api.github.com/repos/VOIDpsps/void-abyss-cinema",
-    /** Discord application of this project, shown as "Watching Stremio". */
-    DISCORD_CLIENT_ID: "1587195248851943476",
+    /** Discord application of this project; its name is the first line of the card. StremioRPC has another. */
+    DISCORD_CLIENT_ID: "1587848593283481622",
     /** The original also ships preview builds. This project does not, so that setting is hidden. */
     PREVIEW_BUILDS: false as boolean,
 } as const;

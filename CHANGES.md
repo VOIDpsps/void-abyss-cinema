@@ -2,6 +2,10 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
+## Next version
+
+- **Discord card:** it now says "Watching The Void's Abyss Cinema" instead of "Watching Stremio". The title of what you watch stays where it was.
+
 ## 0.5.0
 
 **New**
