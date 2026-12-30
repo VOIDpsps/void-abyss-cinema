@@ -8,6 +8,10 @@ on:
       version:
         description: 'Published version, such as 0.5.0'
         required: true
+      keep_question:
+        description: "Keep Windows' question about unsigned files"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,13 +19,14 @@ permissions:
 jobs:
   install:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     defaults:
       run:
         shell: pwsh
     env:
       VERSION: ${{ inputs.version }}
       GH_TOKEN: ${{ github.token }}
+      KEEP_QUESTION: ${{ inputs.keep_question && '1' || '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,8 +51,20 @@ jobs:
           winget validate --manifest manifests
           if ($LASTEXITCODE) { throw "validate: $LASTEXITCODE" }
           winget settings --enable LocalManifestFiles
-          winget install --manifest manifests --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-          if ($LASTEXITCODE) { throw "install: $LASTEXITCODE" }
+          # With files that do not come from winget's own source, Windows asks before opening an unsigned
+          # installer. winget-pkgs turns the question off in its own test too (Tools/SandboxTest.ps1).
+          if (-not $env:KEEP_QUESTION) {
+              $associations = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Associations'
+              New-Item $associations -Force | Out-Null
+              Set-ItemProperty $associations ModRiskFileTypes '.exe'
+          }
+          $install = Start-Process winget -ArgumentList 'install --manifest manifests --silent --accept-package-agreements --accept-source-agreements --disable-interactivity' -NoNewWindow -PassThru
+          $null = $install.Handle
+          if (-not $install.WaitForExit(300000)) {
+              Get-Process | Where-Object MainWindowTitle | Format-Table Id, Name, MainWindowTitle -AutoSize
+              throw 'install: still running after 5 minutes.'
+          }
+          if ($install.ExitCode) { throw "install: $($install.ExitCode)" }
 
           $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like "The Void's Abyss Cinema*"
           $entry | Format-List PSChildName, DisplayName, DisplayVersion, Publisher, UninstallString, QuietUninstallString
