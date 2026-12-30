@@ -73,7 +73,8 @@ test("what the workflows skip is not part of the app, its package or its tests",
     assert.equal(skipped[0], skipped[1]);
     assert.equal(skipped[0], "'*.md', '.github/*.md', '.github/ISSUE_TEMPLATE/**', 'docs/**'");
     // Nothing that is packed, copied or run mentions them, except in addresses, comments and messages
-    const files = execFileSync("git", ["ls-files", "src", "scripts", "build", "assets", "copyComponents.js", "package.json"], { cwd: root, encoding: "utf8" }).trim().split("\n");
+    const files = execFileSync("git", ["ls-files", "src", "scripts", "build", "assets", "copyComponents.js", "package.json"], { cwd: root, encoding: "utf8" }).trim().split("\n")
+        .filter((f) => !f.startsWith("scripts/dev/")); // they read the texts, but no workflow runs them
     for (const file of files.filter((f) => /\.(js|ts|json|nsh|ps1|html)$/.test(f))) {
         for (const line of read(file).split("\n")) {
             if (!/["'`/](docs\/|[\w.-]+\.md\b)/.test(line) || /https?:\/\//.test(line)) continue;

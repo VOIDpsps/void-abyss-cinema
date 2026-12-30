@@ -102,6 +102,9 @@ const end = (text, lines = 15) => text.trimEnd().split("\n").slice(-lines).map((
 	const since = args.find((a) => a.startsWith("--since="))?.slice(8) ?? "origin/main";
 	const base = git("merge-base", since, "HEAD");
 	const changed = [...new Set([...list(git("diff", "--name-only", base)), ...list(git("ls-files", "--others", "--exclude-standard"))])];
+	// Some tests ask git for the files of the project. A new one has to be there, as it will be on GitHub
+	const fresh = list(git("ls-files", "--others", "--exclude-standard"));
+	if (fresh.length) git("add", "--intent-to-add", "--", ...fresh);
 	const app = changed.filter((f) => !TEXT.test(f));
 	const scripts = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).scripts;
 	const known = Object.keys(scripts).filter((s) => s.startsWith("test:e2e:")).map((s) => s.slice(9));
