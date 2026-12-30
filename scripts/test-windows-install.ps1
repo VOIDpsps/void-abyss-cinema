@@ -60,3 +60,64 @@ if (Get-Process stremio-runtime -ErrorAction SilentlyContinue) { throw 'The stre
 Write-Host 'PASS quitting the app ends the streaming server'
 
 Start-Process $uninstall.FullName -ArgumentList '/S' -Wait
+Start-Sleep 5
+
+# The rest is about folders. The uninstaller deletes the whole install folder, so whatever folder is
+# asked for, the app has to go into one of its own and leave everything else alone.
+$app = 'The Voids Abyss Cinema'
+$key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\2a5be52b-e70e-58bc-a386-2ecdf83ddee7'
+function Get-Folder { Split-Path ((Get-ItemProperty $key).UninstallString -split '"')[1] }
+function Remove-App {
+    Start-Process (Join-Path (Get-Folder) "Uninstall $app.exe") -ArgumentList '/S' -Wait
+    foreach ($i in 1..30) { if (-not (Test-Path $key)) { return }; Start-Sleep 1 }
+    throw 'It was not uninstalled.'
+}
+
+$mine = Join-Path $work 'My Files'
+New-Item -ItemType Directory -Force $mine | Out-Null
+Set-Content (Join-Path $mine 'keep.txt') 'mine'
+Start-Process $setup.FullName -ArgumentList "/S /D=$mine" -Wait
+if ((Get-Folder) -ne (Join-Path $mine $app)) { throw "Installed in $(Get-Folder)" }
+Start-Process $setup.FullName -ArgumentList '--updated /S' -Wait
+if ((Get-Folder) -ne (Join-Path $mine $app)) { throw "The update moved it to $(Get-Folder)" }
+Remove-App
+if (-not (Test-Path (Join-Path $mine 'keep.txt'))) { throw 'Uninstalling deleted files that are not ours.' }
+Write-Host 'PASS a chosen folder keeps its other files, also after an update'
+
+# From 0.5.0, which used another folder name and had no pages
+gh release download v0.5.0 --repo VOIDpsps/void-abyss-cinema --pattern '*Setup*.exe' --dir $work
+Start-Process (Get-Item (Join-Path $work '*Setup.0.5.0.exe')).FullName -ArgumentList '/S' -Wait
+$before = Get-Folder
+Start-Process $setup.FullName -ArgumentList '--updated /S' -Wait
+if ((Get-Folder) -ne $before) { throw "The update moved it from $before to $(Get-Folder)" }
+if (-not (Test-Path (Join-Path $before "$app.exe"))) { throw 'The update left no app.' }
+Write-Host "PASS an update from 0.5.0 stays in $before"
+
+# The pages, as a person sees them, over that same installation
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
+$shots = 'installer-pages'
+New-Item -ItemType Directory -Force $shots | Out-Null
+$wizard = Start-Process $setup.FullName -PassThru
+$root = [Windows.Automation.AutomationElement]::RootElement
+$byId = { param($id) New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::AutomationIdProperty, $id) }
+foreach ($page in 1..12) {
+    Start-Sleep 5
+    $wizard.Refresh()
+    if ($wizard.HasExited) { break }
+    $window = [Windows.Automation.AutomationElement]::FromHandle($wizard.MainWindowHandle)
+    $size = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $image = New-Object Drawing.Bitmap $size.Width, $size.Height
+    [Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
+    $image.Save((Join-Path (Resolve-Path $shots) "page-$page.png"))
+    $next = $window.FindFirst('Children', (& $byId '1'))
+    if ($next -and $next.Current.IsEnabled) {
+        Write-Host "Page ${page}: $($next.Current.Name)"
+        $next.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+}
+if (-not $wizard.HasExited) { throw 'The installer did not finish.' }
+if (-not (Test-Path (Join-Path (Get-Folder) "$app.exe"))) { throw 'The pages installed nothing.' }
+Write-Host "PASS installed by hand in $(Get-Folder)"
+Start-Sleep 5
+Get-Process $app -ErrorAction SilentlyContinue | Stop-Process -Force
+Remove-App

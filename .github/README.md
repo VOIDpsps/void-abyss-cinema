@@ -90,7 +90,7 @@
 - The **volume** is remembered.
 
 **Playback**
-- **Next episode prepared in the background**, whole or just its start, to begin without waiting (optional).
+- **Next episode prepared in the background**, whole or just its start, to begin without waiting, in the folder you choose (optional).
 - **External player:** VLC, MPV or PotPlayer. When it closes, Stremio remembers where you stopped.
 - **Media keys** of the keyboard and the media controls of Windows.
 
@@ -132,7 +132,7 @@ Most of these need the embedded mpv, which is the default. The other shortcuts a
 You need Windows 10 or 11, 64-bit. For the card, the Discord desktop app must be open.
 
 1. Download one of the files from the [latest release](https://github.com/VOIDpsps/void-abyss-cinema/releases/latest):
-   - `The.Voids.Abyss.Cinema.Setup.X.Y.Z.exe`: **installer, recommended.** It can update itself.
+   - `The.Voids.Abyss.Cinema.Setup.X.Y.Z.exe`: **installer, recommended.** You choose the folder, it needs no administrator, and it can update itself.
    - `The.Voids.Abyss.Cinema.X.Y.Z.exe`: portable, runs without installing.
 2. Open it. The app is not signed, so SmartScreen may warn you: **More info → Run anyway**. To check the file first, compare the result of `Get-FileHash <file>` in PowerShell with the `SHA256SUMS.txt` of the release.
 3. On the first start, choose **Stremio Service**: it is what plays the streams, and the app installs it if needed.

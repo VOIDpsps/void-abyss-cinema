@@ -1,6 +1,6 @@
 {
 	"name": "voids-abyss-cinema",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"description": "Unofficial Stremio client based on Stremio Enhanced, with a richer Discord card.",
 	"main": "./dist/main.js",
 	"scripts": {
@@ -114,6 +114,8 @@
 			"assets/fonts/**"
 		],
 		"nsis": {
+			"oneClick": false,
+			"allowToChangeInstallationDirectory": true,
 			"shortcutName": "The Void's Abyss Cinema",
 			"uninstallDisplayName": "The Void's Abyss Cinema ${version}"
 		},

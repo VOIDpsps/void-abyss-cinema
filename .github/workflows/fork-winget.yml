@@ -65,7 +65,7 @@ jobs:
           if (-not (Select-String -Path manifests/*.installer.yaml -Pattern "ProductCode: $($entry.PSChildName)")) { throw 'The product code is not the one in the manifest.' }
           if ($entry.DisplayName -ne "The Void's Abyss Cinema $env:VERSION" -or $entry.Publisher -ne 'VOIDpsps') { throw 'The name or the publisher is not the one in the manifest.' }
 
-          $exe = "$env:LOCALAPPDATA\Programs\voids-abyss-cinema\The Voids Abyss Cinema.exe"
+          $exe = Join-Path (Split-Path ($entry.UninstallString -split '"')[1]) 'The Voids Abyss Cinema.exe'
           Get-Process 'The Voids Abyss Cinema' -ErrorAction SilentlyContinue | Stop-Process -Force
           $app = Start-Process $exe -PassThru
           Start-Sleep 15

@@ -1,8 +1,10 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import { randomBytes } from 'crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'fs';
-import { basename, join } from 'path';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, statfsSync, statSync, unlinkSync, writeFileSync } from 'fs';
+import { basename, isAbsolute, join } from 'path';
 import { IPC_CHANNELS } from '../constants';
+import { allowFolder, isFolderAllowed } from '../fork/downloadRules';
+import { t } from '../i18n/translate';
 import { getLogger } from '../utils/logger';
 import DownloadLibrary, { DownloadMeta } from '../utils/DownloadLibrary';
 import { downloadController, DownloadedParts, DownloadProgress, DownloadRequest, DownloadSource } from './downloadController';
@@ -17,6 +19,7 @@ import {
     formatEpisodeCode,
     parseAutoPreloadPrefs,
     preloadAmountSeconds,
+    PreloadCacheInfo,
     PreloadStatusPayload,
     selectBestMatchingStream,
     TorrentFileInfo,
@@ -31,6 +34,8 @@ const MIN_FREE_DISK_BYTES = 1_500 * 1024 * 1024; // 1.5 GB headroom
 const ADDON_FETCH_TIMEOUT_MS = 12_000;
 const TORRENT_INSPECT_TIMEOUT_MS = 8_000;
 const MAX_FALLBACK_ADDONS = 4;
+// Unreferenced files in this folder get deleted, so in a location the user chose it needs a name nothing else uses.
+const CUSTOM_LOCATION_SUBFOLDER = 'voids-abyss-cinema-preload' /* not the original's: the two would delete each other's */;
 
 interface PreloadCacheEntry {
     videoId: string;
@@ -211,7 +216,27 @@ class PreloadController {
     }
 
     private get preloadCacheDir(): string {
+        if (this.prefs.location) return join(this.prefs.location, CUSTOM_LOCATION_SUBFOLDER);
         return join(this.userDataPath || app.getPath('userData'), 'preload-cache');
+    }
+
+    private getFreeBytes(): number | null {
+        try {
+            const { bavail, bsize } = statfsSync(this.prefs.location || this.userDataPath || app.getPath('userData'));
+            return bavail * bsize;
+        } catch {
+            return null;
+        }
+    }
+
+    private isLocationAvailable(): boolean {
+        const { location } = this.prefs;
+        if (!location) return true;
+        try {
+            return isAbsolute(location) && statSync(location).isDirectory();
+        } catch {
+            return false;
+        }
     }
 
     public init(userDataPath: string): void {
@@ -317,7 +342,17 @@ class PreloadController {
 
     public setPrefs(partial: Partial<AutoPreloadPrefs>): AutoPreloadPrefs {
         const prevEnabled = this.prefs.enabled;
-        this.prefs = parseAutoPreloadPrefs({ ...this.prefs, ...partial });
+        const next = parseAutoPreloadPrefs({ ...this.prefs, ...partial });
+        // Plugins and backups can call this too: a folder is only used after the person picked it
+        if (next.location && next.location !== this.prefs.location && !isFolderAllowed(join(next.location, CUSTOM_LOCATION_SUBFOLDER))) {
+            next.location = this.prefs.location;
+        }
+        if (next.location !== this.prefs.location) {
+            // Finished episodes stay in the old folder and are still cleaned up through the index.
+            // Leftover partial files are not in it, and nothing looks in that folder again.
+            this.cleanupOrphanedCacheFiles();
+        }
+        this.prefs = next;
         this.savePrefs();
         downloadController.setRestorePreloadOnlyJobs(this.prefs.enabled);
 
@@ -348,14 +383,46 @@ class PreloadController {
 
     public applyPrefsFromBackup(raw: unknown): void {
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
-        this.setPrefs(parseAutoPreloadPrefs(raw));
+        const restored = parseAutoPreloadPrefs(raw);
+        // The backup may be from before this setting, or from another computer.
+        const hasLocation = typeof (raw as Record<string, unknown>).location === 'string';
+        if (!hasLocation || (restored.location && !(isFolderAllowed(join(restored.location, CUSTOM_LOCATION_SUBFOLDER)) && existsSync(restored.location)))) {
+            restored.location = this.prefs.location;
+        }
+        this.setPrefs(restored);
+    }
+
+    /** Lets the user pick where preloads are saved. Resolves with null when cancelled, throws if it can't be used. */
+    public async chooseLocation(win: BrowserWindow | null): Promise<AutoPreloadPrefs | null> {
+        const { location } = this.prefs;
+        const options: Electron.OpenDialogOptions = {
+            title: t('Choose Preload Location'),
+            properties: ['openDirectory', 'createDirectory'],
+            ...(location && this.isLocationAvailable() ? { defaultPath: location } : {}),
+        };
+        const result = win && !win.isDestroyed()
+            ? await dialog.showOpenDialog(win, options)
+            : await dialog.showOpenDialog(options);
+        const chosen = result.canceled ? null : result.filePaths[0];
+        if (!chosen) return null;
+
+        try {
+            const folder = join(chosen, CUSTOM_LOCATION_SUBFOLDER);
+            mkdirSync(folder, { recursive: true });
+            rmdirSync(mkdtempSync(join(folder, 'write-check-')));
+        } catch (err) {
+            logger.warn(`Can't use ${chosen} for preloads: ${err}`);
+            throw new Error('The app can\'t save files in that folder.');
+        }
+        allowFolder(join(chosen, CUSTOM_LOCATION_SUBFOLDER));
+        return this.setPrefs({ location: chosen });
     }
 
     public getStatus(): PreloadStatusPayload {
         return { ...this.status };
     }
 
-    public getCacheInfo(): { count: number; totalBytes: number } {
+    public getCacheInfo(): PreloadCacheInfo {
         let count = 0;
         let totalBytes = 0;
         for (const entry of this.cacheEntries) {
@@ -367,7 +434,7 @@ class PreloadController {
                 // Ignore missing file
             }
         }
-        return { count, totalBytes };
+        return { count, totalBytes, folder: this.preloadCacheDir, available: this.isLocationAvailable(), freeBytes: this.getFreeBytes() };
     }
 
     public clearPreloadCache(): { removedCount: number; freedBytes: number } {
@@ -973,12 +1040,15 @@ class PreloadController {
 
     private cleanupOrphanedCacheFiles(): void {
         if (!existsSync(this.preloadCacheDir)) return;
-        const referenced = new Set<string>(this.cacheEntries.flatMap(entryFiles));
-        const activeParts = downloadController.getActivePartPaths();
+        // The same folder can be chosen again with different casing on Windows
+        const key = (path: string) => (process.platform === 'win32' ? path.toLowerCase() : path);
+        const inUse = new Set(
+            [...this.cacheEntries.flatMap(entryFiles), ...downloadController.getActivePartPaths()].map(key)
+        );
         try {
             for (const file of readdirSync(this.preloadCacheDir)) {
                 const full = join(this.preloadCacheDir, file);
-                if (referenced.has(full) || activeParts.has(full)) continue;
+                if (inUse.has(key(full))) continue;
                 try {
                     if (statSync(full).isFile()) {
                         unlinkSync(full);
@@ -1245,6 +1315,12 @@ class PreloadController {
         const existingJob = downloadController.hasActiveJobForVideoId(nextVideoId);
         if (existingJob || this.resolvingVideoIds.has(nextVideoId)) {
             return { started: false, status: 'already-in-progress' };
+        }
+
+        if (this.prefs.mode === 'preload' && !this.isLocationAvailable()) {
+            // Don't fall back to the default folder: it may be on a drive the user is keeping free
+            logger.warn(`Skipping auto-preload for ${nextVideoId}: location not found: ${this.prefs.location}`);
+            return { started: false, status: 'location-unavailable' };
         }
 
         this.resolvingVideoIds.add(nextVideoId);
@@ -1520,6 +1596,14 @@ class PreloadController {
         );
         ipcMain.handle(IPC_CHANNELS.PRELOAD_GET_STATUS, () => this.getStatus());
         ipcMain.handle(IPC_CHANNELS.PRELOAD_GET_CACHE_INFO, () => this.getCacheInfo());
+        ipcMain.handle(IPC_CHANNELS.PRELOAD_CHOOSE_LOCATION, async (event) => {
+            try {
+                const prefs = await this.chooseLocation(BrowserWindow.fromWebContents(event.sender));
+                return { prefs };
+            } catch (err) {
+                return { prefs: null, error: (err as Error).message };
+            }
+        });
         ipcMain.handle(IPC_CHANNELS.PRELOAD_CLEAR_CACHE, () => this.clearPreloadCache());
         ipcMain.handle(IPC_CHANNELS.PRELOAD_TRIGGER_NEXT, (_event, payload: PreloadTriggerPayload) =>
             this.triggerPreloadNext(payload)

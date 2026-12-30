@@ -59,6 +59,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/test-windows-install.ps1
       - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: installer-pages
+          path: installer-pages
+      - uses: actions/upload-artifact@v7
         with:
           name: voids-abyss-cinema-windows-x64
           path: release-builds/*.exe
