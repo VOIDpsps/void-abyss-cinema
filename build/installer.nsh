@@ -7,6 +7,13 @@
 ; Name of the folder used up to 0.5.0. Silent updates stay in it.
 !define OLD_FOLDER "${APP_PACKAGE_NAME}"
 
+; The name of the files has no apostrophe; the name on screen has.
+!macro customHeader
+  !pragma warning disable 6029 ; "specified multiple times": electron-builder sets it first
+  Name "${SHORTCUT_NAME}"
+  BrandingText "${SHORTCUT_NAME} ${VERSION}"
+!macroend
+
 !macro splitInstallDir
   StrCpy $0 $INSTDIR 1 -1
   ${If} $0 == "\"
