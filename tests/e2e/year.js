@@ -42,7 +42,7 @@ onStremioWeb(__filename, "year", async ({ win, js, go, shot, step, until, sleep,
         assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1350]);
         fs.writeFileSync(path.join(__dirname, "screenshots", "year-picture.png"), png);
         await press(0);
-        assert.equal(await js(`!!document.querySelector("#voidRecapWindow")`), false);
+        await until(async () => !await js(`!!document.querySelector("#voidRecapWindow")`), "window closed"); // a moment after the click
     });
     await step("a new episode is told once, and clicking opens the series", async () => {
         const shown = [];
