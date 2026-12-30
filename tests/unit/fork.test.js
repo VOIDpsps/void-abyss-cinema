@@ -62,3 +62,12 @@ test("settings menus: one address for each page, and what is hidden", () => {
     assert.deepEqual(replacedRows(undefined, "Default", false), ["pause", "quit", "zoom", "external"]);
     assert.deepEqual(replacedRows({ interfaceScale: 125, playerType: "vlc" }, "void:void-dark", true), ["pause", "quit", "theme", "gamepad"]);
 });
+
+test("the packages allowed to run install scripts are the ones installed", () => {
+    const { allowScripts } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+    const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8")).packages;
+    assert.ok(allowScripts[`electron@${lock["node_modules/electron"].version}`], "electron");
+    assert.ok(allowScripts[`@kmamal/sdl@${lock["node_modules/@kmamal/sdl"].version}`], "sdl");
+    const commit = lock["node_modules/electron-libmpv"].resolved.split("#")[1];
+    assert.ok(allowScripts[`github:REVENGE977/electron-libmpv#${commit}`], "electron-libmpv");
+});

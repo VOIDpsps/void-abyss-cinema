@@ -21,7 +21,11 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - **HDR video** is drawn as HDR again on Windows displays with HDR turned on.
 - **Next episode:** choose how much of it to prepare: 30 seconds, 2 minutes, 5 minutes or all of it. If you already used the option, it still prepares the whole episode.
 - **Faster torrents:** when the streaming server has Stremio's low limits, the app offers once to raise them. Nothing changes unless you accept.
+- A stream reconnects by itself also when the server answers that it is busy or down.
 - Electron 45.8.3.
+
+**Fixed**
+- The windows of the first start (streaming server and Stremio Service) are in the 7 languages, and stay in front of the app.
 
 ## 0.4.2
 
