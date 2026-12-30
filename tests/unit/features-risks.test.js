@@ -455,7 +455,9 @@ test("Risks #1, #3, #5, #6, #8, #9: Preload & Download controllers handle hijack
         for (let i = 0; i < 3; i++) {
             await waitUntil(() => {
                 const j = env.downloadController.getJobById("preload:nonrange");
-                return j && (j.state === "failed" || (j.state === "progressing" && j.received >= 4096));
+                // On the disk too: a restart with nothing saved yet loses nothing and is not counted
+                const part = path.join(env.userDataDir, "preload-cache", "nonrange_ep.mp4.part");
+                return j && (j.state === "failed" || (j.state === "progressing" && j.received >= 4096 && fs.existsSync(part) && fs.statSync(part).size > 0));
             }, 4000);
             const cur = env.downloadController.getJobById("preload:nonrange");
             if (cur.state === "failed") break;
