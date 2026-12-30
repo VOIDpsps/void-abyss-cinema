@@ -94,25 +94,26 @@ if (-not (Test-Path (Join-Path $before "$app.exe"))) { throw 'The update left no
 Write-Host "PASS an update from 0.5.0 stays in $before"
 
 # The pages, as a person sees them, over that same installation
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -Namespace Win -Name Api -MemberDefinition @'
+[DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr window, int id);
+[DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr window);
+[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr a, IntPtr b);
+'@
 $shots = 'installer-pages'
 New-Item -ItemType Directory -Force $shots | Out-Null
 $wizard = Start-Process $setup.FullName -PassThru
-$root = [Windows.Automation.AutomationElement]::RootElement
-$byId = { param($id) New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::AutomationIdProperty, $id) }
 foreach ($page in 1..12) {
     Start-Sleep 5
     $wizard.Refresh()
     if ($wizard.HasExited) { break }
-    $window = [Windows.Automation.AutomationElement]::FromHandle($wizard.MainWindowHandle)
     $size = [Windows.Forms.Screen]::PrimaryScreen.Bounds
     $image = New-Object Drawing.Bitmap $size.Width, $size.Height
     [Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
     $image.Save((Join-Path (Resolve-Path $shots) "page-$page.png"))
-    $next = $window.FindFirst('Children', (& $byId '1'))
-    if ($next -and $next.Current.IsEnabled) {
-        Write-Host "Page ${page}: $($next.Current.Name)"
-        $next.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $next = [Win.Api]::GetDlgItem($wizard.MainWindowHandle, 1) # Next, Install or Finish
+    if ($next -ne [IntPtr]::Zero -and [Win.Api]::IsWindowEnabled($next)) {
+        [Win.Api]::PostMessage($next, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null # BM_CLICK
     }
 }
 if (-not $wizard.HasExited) { throw 'The installer did not finish.' }
