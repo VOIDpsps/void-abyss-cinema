@@ -1,0 +1,6 @@
+# Only for actionlint (npm run check)
+paths:
+  .github/workflows/fork-scan.yml:
+    ignore:
+      # It does not know this one, but GitHub does: Release got both results from here
+      - 'property "result" is not defined in object type'

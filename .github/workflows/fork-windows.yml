@@ -50,7 +50,9 @@ jobs:
           # This file of the original interrupts a download at the right moment, which depends on
           # timing and fails now and then on a busy machine: it gets three tries. The others get one.
           flaky=tests/unit/features-risks.test.js
-          node --test $(ls tests/unit/*.test.js | grep -v "$flaky")
+          others=()
+          for file in tests/unit/*.test.js; do [ "$file" = "$flaky" ] || others+=("$file"); done
+          node --test "${others[@]}"
           node scripts/retry.js --tries 3 --known "it interrupts a download at a moment that depends on the machine" features-risks -- node --test "$flaky"
       # How the tests that may be repeated went. Release asks for it: no record is not a good record
       - uses: actions/upload-artifact@v7
@@ -87,7 +89,7 @@ jobs:
             need="$ASKED"; why="asked by hand"
           elif [ "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$(tr -d '[:space:]' < version)" --jq .draft 2>/dev/null)" != false ]; then
             why="this version is not out yet"
-          elif ! git fetch -q --depth=1 origin "$BEFORE" || ! changed="$(git diff --name-only FETCH_HEAD HEAD -- package.json package-lock.json build scripts vendor images .github/workflows/fork-windows.yml)"; then
+          elif ! git fetch -q --depth=1 origin "$BEFORE" || ! changed="$(git diff --name-only FETCH_HEAD HEAD -- package.json package-lock.json build scripts vendor images .github/workflows/fork-windows.yml ':!scripts/dev')"; then
             why="could not tell what changed"
           elif [ -n "$changed" ]; then
             why="the package changed: $(tr '\n' ' ' <<< "$changed")"

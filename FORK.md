@@ -40,8 +40,18 @@ In a conflict:
 
 Afterwards: `npm run setup && npm run dist && npm test && npm run test:e2e:card`.
 
+## Working on it
+
+- `npm run state`: where the project stands (version, releases, what is new in Stremio Enhanced, last runs, what is waiting). Asked at the moment, so it does not go out of date.
+- `npm run check`, before a push: compiles, runs the unit tests and looks at what goes with the change. It keeps each full output, ends with the real result, and lists what it did **not** see. *READ IT* means a test that only runs on another system tries something that changed.
+- `npm run runs`, after a push: follows GitHub and gives the reason of a failure as soon as it is there. It cancels nothing; `--to-the-end` waits for the rest, which may show more to fix in the same go.
+- [`PENDING.md`](PENDING.md): what is waiting for someone or for a date. Take a line out when it is done. Decisions that last go here in `FORK.md`; what changed, in `CHANGES.md`.
+
+`scripts/dev/` has these three. For workflows it uses actionlint and ShellCheck, and for PowerShell its own parser, at the exact versions of `tools.json`, kept outside the project. That says that they are written correctly, not that they work: PowerShell also runs on Linux, so a piece that does not need Windows can be tried with `~/.cache/voids-abyss-cinema-tools/pwsh-*/pwsh`. The installer, the portable file, Defender and three unit tests need the real Windows of *Windows build*.
+
 ## Releases
 
+0. `npm run state`. If Stremio Enhanced has something new, decide first whether it comes in now: not everything has to, but a security fix found at the end means preparing the version twice.
 1. Update `version`, `package.json` and `package-lock.json` (same number) and add a section to `CHANGES.md`. Push to `main` and wait for **Windows build** and **Interface tests** to pass.
 2. In *Actions → Release → Run workflow*, leave everything empty. It takes the newest build and creates a **draft** release with exactly those files and `SHA256SUMS.txt`, but only if:
     - the build and the interface tests of the same commit are finished and passed (missing, cancelled or skipped is a no), and the app did not change since;

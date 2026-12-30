@@ -8,7 +8,7 @@ const path = require("path");
 
 const BUILD = ".github/workflows/fork-windows.yml", INTERFACE = ".github/workflows/fork-interface.yml";
 /** Not part of the app: they can change after the build. */
-const OUTSIDE = [":!*.md", ":!.github", ":!docs", ":!tests"];
+const OUTSIDE = [":!*.md", ":!.github", ":!docs", ":!tests", ":!scripts/dev"];
 const fileNames = (version) => [`The Voids Abyss Cinema ${version}.exe`, `The Voids Abyss Cinema Setup ${version}.exe`];
 
 /** Why a run is not proof that its commit is good, or null. */
