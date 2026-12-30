@@ -42,11 +42,17 @@ Afterwards: `npm run setup && npm run dist && npm test && npm run test:e2e:card`
 
 ## Releases
 
-1. Update `version`, `package.json` and `package-lock.json` (same number) and add a section to `CHANGES.md`. Push to `main` and wait for **Windows build** to pass.
-2. Test the files of that run on a real PC. *Scan Windows build* checks them for viruses.
-3. In *Actions → Release → Run workflow*, give the number of that run (in its address). It creates a **draft** release with exactly those files and `SHA256SUMS.txt`.
+1. Update `version`, `package.json` and `package-lock.json` (same number) and add a section to `CHANGES.md`. Push to `main` and wait for **Windows build** and **Interface tests** to pass.
+2. In *Actions → Release → Run workflow*, leave everything empty. It takes the newest build and creates a **draft** release with exactly those files and `SHA256SUMS.txt`, but only if:
+    - the build and the interface tests of the same commit are finished and passed (missing, cancelled or skipped is a no), and the app did not change since;
+    - no test saw the app do something wrong and passed when repeated. Find out why first; if it is not a defect, say so in *explained*, and it stays written in the run. Slowness (something did not come in time) is only mentioned;
+    - Microsoft Defender and ClamAV both find a harmless test file, and nothing in ours;
+    - both files are there and are the ones that were scanned.
+3. Test the draft on a real PC.
 4. Review the draft in *Releases* and press *Publish*. Installed copies are offered the update from then on.
 5. winget: in *Actions → winget package*, give the version. It installs, opens and removes the app with winget and leaves the three files of [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) in the run (`node scripts/winget.js X.Y.Z out` writes the same).
+
+*Rehearsal* does all of it with a version that may be out already, and deletes its draft at the end. The rules are in `scripts/release-check.js`, with tests.
 
 Keep the release title as `vX.Y.Z`: the app reads the version from it.
 

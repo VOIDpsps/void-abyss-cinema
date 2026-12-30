@@ -1,64 +1,128 @@
-# Creates a DRAFT release from the files of a "Windows build" run that already passed, so what is
-# published is exactly what was tested and scanned. Nobody sees it until it is published by hand.
+# Prepares a version: checks a "Windows build" and the interface tests of its commit, scans its files,
+# and only then creates a DRAFT release with exactly those files. Nobody sees it until it is published
+# by hand. Anything missing, cancelled, unfinished or failed stops it before the draft.
 name: Release
 
 on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: 'Run of "Windows build" whose files will be released'
-        required: true
+        description: 'Run of "Windows build" to release. Empty: the newest one'
+        required: false
+      explained:
+        description: 'Only if a test passed when repeated: why it is not a defect'
+        required: false
+      rehearsal:
+        description: 'Rehearsal: do everything, then delete the draft'
+        type: boolean
+        default: false
+
+# One at a time, and never cancelled by another
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  draft:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+      run_id: ${{ steps.check.outputs.run_id }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          EXPLAINED: ${{ inputs.explained }}
+          REHEARSAL: ${{ inputs.rehearsal }}
+        run: node scripts/release-check.js check
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes.md
+
+  scan:
+    needs: check
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/fork-scan.yml
+    with:
+      run_id: ${{ needs.check.outputs.run_id }}
+
+  draft:
+    needs: [check, scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}
-      RUN_ID: ${{ inputs.run_id }}
+      SHA: ${{ needs.check.outputs.sha }}
+      VERSION: ${{ needs.check.outputs.version }}
+      REHEARSAL: ${{ inputs.rehearsal }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Check the run
-        run: |
-          set -euo pipefail
-          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run_id must be a number"; exit 1; }
-          RUN="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")"
-          [ "$(jq -r .path <<< "$RUN")" = ".github/workflows/fork-windows.yml" ] || { echo "::error::not a Windows build"; exit 1; }
-          [ "$(jq -r .conclusion <<< "$RUN")" = success ] || { echo "::error::that build did not pass"; exit 1; }
-          SHA="$(jq -r .head_sha <<< "$RUN")"
-          git merge-base --is-ancestor "$SHA" HEAD || { echo "::error::that build is not from this branch"; exit 1; }
-          # The release points to the newest commit (GitHub does not let a workflow tag an older one whose
-          # workflows differ), so everything but texts, tests and workflows has to be what was built
-          git diff --exit-code --stat "$SHA" HEAD -- . ':!*.md' ':!.github' ':!docs' ':!tests' || { echo "::error::the app changed after that build; use a newer one"; exit 1; }
-          VERSION="$(git show "$SHA:version" | tr -d '[:space:]')"
-          [ "$VERSION" = "$(git show "$SHA:package.json" | jq -r .version)" ] || { echo "::error::version and package.json differ"; exit 1; }
-          awk -v v="## $VERSION" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGES.md > notes.md
-          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGES.md has no section for $VERSION"; exit 1; }
-          DRAFT="$(gh release view "v$VERSION" --json isDraft --jq .isDraft 2>/dev/null || true)"
-          [ "$DRAFT" != false ] || { echo "::error::v$VERSION is already published"; exit 1; }
-          echo "DRAFT=$DRAFT" >> "$GITHUB_ENV"
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v7
         with:
-          run-id: ${{ inputs.run_id }}
+          name: notes
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ needs.check.outputs.run_id }}
           github-token: ${{ github.token }}
           name: voids-abyss-cinema-windows-x64
           path: files
+      - name: The same files that were scanned
+        env:
+          HASHES: ${{ needs.scan.outputs.hashes }}
+          DEFENDER: ${{ needs.scan.outputs.defender }}
+          CLAMAV: ${{ needs.scan.outputs.clamav }}
+        run: node scripts/release-check.js files
       - name: Create the draft
         run: |
           set -euo pipefail
+          tag="v$VERSION"
+          if [ "$REHEARSAL" = true ]; then tag="rehearsal-$GITHUB_RUN_ID"; fi
+          drafts() { gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.draft and .tag_name == \"$tag\") | .id"; }
+          older="$(drafts)"
           cd files
           # GitHub turns spaces into dots; done here so that the names in SHA256SUMS.txt match
           for f in *.exe; do mv -n "$f" "${f// /.}"; done
           sha256sum *.exe | tee SHA256SUMS.txt
-          # A newer build of a version that nobody has yet takes the place of its draft
-          if [ "$DRAFT" = true ]; then gh release delete "v$VERSION" --repo "$GITHUB_REPOSITORY" --yes; fi
-          gh release create "v$VERSION" *.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft \
-            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file ../notes.md
+          gh release create "$tag" *.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft \
+            --target "$GITHUB_SHA" --title "$tag" --notes-file ../notes.md
+
+          new="$(drafts | grep -vxF "${older:-none}")"
+          [[ "$new" =~ ^[0-9]+$ ]] || { echo "::error::expected one new draft, found: $new"; exit 1; }
+          # What GitHub has is what was scanned
+          gh api "repos/$GITHUB_REPOSITORY/releases/$new" --jq '.assets[] | select(.name | endswith(".exe")) | "\(.digest | ltrimstr("sha256:"))  \(.name)"' | sort > ../uploaded
+          if ! diff <(sort SHA256SUMS.txt) ../uploaded; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$new"
+            echo "::error::the draft did not keep the files as they were; it was deleted"; exit 1
+          fi
+          # A newer build of a version that nobody has yet takes the place of its draft. Asked again right
+          # before: one that was published meanwhile is left alone
+          for id in $older; do
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .draft)" = true ]; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; fi
+          done
+          if [ "$REHEARSAL" = true ]; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$new"
+            echo "Rehearsal: the draft was created, checked and deleted." >> "$GITHUB_STEP_SUMMARY"
+          else
+            { echo "Draft of v$VERSION ready to review and publish."; echo '```'; cat SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
