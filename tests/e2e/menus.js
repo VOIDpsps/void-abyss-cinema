@@ -119,4 +119,28 @@ onStremioWeb(__filename, "menus", async ({ step, js, until, sleep, go, shot, sta
         await open("integrations", "#voidDiscordRow");
         assert.equal(await js(`document.querySelector("#voidDiscordToggle").getAttribute("aria-checked")`), "true");
     });
+    await step("a theme and a plugin with code in their names and descriptions run nothing", async () => {
+        const fs = require("node:fs"), Properties = require("../../dist/core/Properties.js").default;
+        const evil = `"><img src=x onerror="window.__ran=(window.__ran||0)+1">'+(window.__ran=99)+'`;
+        const meta = `/**\n * @name ${evil}\n * @description ${evil}\n * @updateUrl none\n * @version 1.0.0${evil}\n * @author ${evil}\n */\n`;
+        // Windows does not take these characters in a file name
+        const odd = process.platform === "win32" ? "it's');window.__ran=1;('" : `a"onclick="window.__ran=1"'+(window.__ran=2)+'<img src=x onerror=window.__ran=3>`;
+        const files = [[Properties.themesPath, `${odd}.theme.css`], [Properties.pluginsPath, `${odd}.plugin.js`]].map(([dir, name]) => { fs.mkdirSync(dir, { recursive: true }); return path.join(dir, name); });
+        for (const file of files) fs.writeFileSync(file, meta);
+        try {
+            await go("#/"); await sleep(500);
+            await open("enhanced/themes", ".enhanced-mod-name");
+            const shown = await js(`[...document.querySelectorAll(".enhanced-mod-name")].map((e) => e.textContent)`);
+            assert.ok(shown.filter((n) => n.includes("onerror")).length >= 2, `shown as text: ${JSON.stringify(shown)}`);
+            await js(`document.querySelectorAll("[data-theme-file]").forEach((b) => b.click())`);
+            await sleep(1000);
+            assert.equal(await js("window.__ran ?? null"), null);
+            assert.equal(await js(`document.querySelectorAll('.enhanced-mod-card img').length`), 0);
+        } finally { for (const file of files) fs.rmSync(file, { force: true }); await js(`localStorage.setItem("currentTheme", "Default")`); }
+    });
+    await step("the page cannot open a program, only ask for what the app offers", async () => {
+        const offered = await js("Object.keys(window.StremioEnhancedAPI)");
+        for (const name of ["launchExternalPlayer", "setCustomPlayerPath", "setMpvConfigLocation"]) assert.ok(!offered.includes(name), name);
+        assert.deepEqual(await js(`[typeof require, typeof process, typeof window.ipcRenderer]`), ["undefined", "undefined", "undefined"]);
+    });
 });
