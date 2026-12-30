@@ -24,7 +24,7 @@
 ## Features
 
 **Looks**
-- **16 color themes of our own**, soft and easy to read: Void, Pink, Coral, Peach, Butter, Mint, Sky and Lavender, each dark and light.
+- **16 color themes of our own**, soft and easy to read: Void, Pink, Coral, Peach, Butter, Mint, Sky and Lavender, each dark and light. Or **pick any color**, and the app makes both versions from it.
 - **Wide covers** in Continue Watching, with the episode and the minutes left.
 - **Menu at the top** (off by default), for more room for the titles.
 - **Subtitle styles** with a preview.
@@ -47,6 +47,18 @@
 <tr><td width="50%"><img src="../docs/welcome.jpg" alt="The welcome"></td><td width="50%"><img src="../docs/settings-themes.jpg" alt="The color picker in Settings"></td></tr>
 <tr><td align="center"><sub>The welcome, on the first start</sub></td><td align="center"><sub>Settings > Themes</sub></td></tr>
 </table>
+
+<img src="../docs/details.jpg" alt="The page of a movie with its cast and similar titles">
+
+<sub>Title details, with invented titles.</sub>
+
+**Your library**
+- **Your year:** hours watched, favorite genres and what you watched the most, with a picture to share.
+- **New episodes:** a Windows notification when an episode of a series in your library comes out (off by default).
+
+<img src="../docs/year.jpg" alt="Your year: 74 hours watched, favorite genres and the five titles watched the most" width="420">
+
+<sub>Your year, in Portuguese and with invented titles.</sub>
 
 **Discord card, skipping and privacy**
 - **Discord card:** episode name, "3 of 13", links, buttons and its own badges.
@@ -78,7 +90,7 @@
 - The **volume** is remembered.
 
 **Playback**
-- **Next episode prepared in the background**, to start without waiting (optional).
+- **Next episode prepared in the background**, whole or just its start, to begin without waiting (optional).
 - **External player:** VLC, MPV or PotPlayer. When it closes, Stremio remembers where you stopped.
 - **Media keys** of the keyboard and the media controls of Windows.
 
@@ -88,7 +100,7 @@
 
 **Controls and system**
 - **Controllers:** Xbox, PlayStation, Switch and generic, with remappable buttons and a virtual mouse cursor (optional).
-- **Full keyboard navigation.**
+- **Full keyboard navigation**, and names for screen readers in all the settings.
 - **Tray icon**, `stremio://` addon links and settings search.
 - **Backup:** export and import your settings and those of the plugins.
 - **Updates from inside the app**, with the release notes.
@@ -148,6 +160,7 @@ The card and title details are in **Settings → Integrations**, and skipping is
 | Show other devices | What you watch on a phone or TV | Off |
 | Intros and recaps | Show a button, skip automatically, or off | Button |
 | Cast, synopsis and similar titles | TMDB details on the page of each title | On, but only acts with a key |
+| Tell me about new episodes (General) | A Windows notification for the series in your library | Off |
 
 ## Questions
 
@@ -211,7 +224,7 @@ Something else? See [Support](SUPPORT.md) or open an [issue](https://github.com/
 
 - The card's code never writes your Stremio session to disk or to the log. While "other devices" is on, it is kept in memory and sent only to `api.strem.io`. The Stremio page inside the app keeps its own sign-in, as in any browser.
 - While skipping is on, TheIntroDB or AniSkip receive the title's ID and the episode number (for Kitsu titles, Kitsu receives the ID too).
-- Titles missing details are looked up on Stremio's Cinemeta by their ID.
+- Titles missing details, and the genres in "Your year", are looked up on Stremio's Cinemeta by their ID. The hours are worked out on this PC.
 - With a TMDB key, TMDB receives the ID of the titles you open. The key is kept encrypted on this PC and is not part of the settings backup.
 - What the card shows goes to the Discord app on this PC.
 - Community **plugins** can reach everything in the app, including your Stremio account: only install the ones you trust.

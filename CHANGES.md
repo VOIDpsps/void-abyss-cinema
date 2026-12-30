@@ -2,9 +2,26 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
-## 0.4.3
+## 0.5.0
 
-- **Title details in plain sight:** with a TMDB key, the information of the movie, series or episode moves up to right under its title, so the cast is seen as soon as the page opens. It used to start at the very bottom of the window. Without a key, or with the option off, the page stays as Stremio made it.
+**New**
+- **A theme from any color:** in Settings > Themes, pick a color and the app makes a dark and a light theme from it, as readable as the others.
+- **Your year:** hours watched, movies and series, favorite genres and what you watched the most, with a picture to copy or save. It is in the menu of the account picture and in Settings > General. The number of 2026 is approximate, and the screen says so; from 2027 on it is exact and includes the other devices of the account.
+- **New episodes:** a Windows notification when an episode of a series in your library comes out, also with the app in the tray. Never during a video, and never with the title of the episode. Off by default, in Settings > General.
+- **Title details in plain sight:** with a TMDB key, the information of the movie, series or episode moves up to right under its title, so the cast is seen as soon as the page opens. Without a key, or with the option off, the page stays as Stremio made it.
+
+**Faster**
+- The window opens first, and the player and the streaming server start together behind it.
+- Less work on the page during playback, and the page rests while the app is in the tray.
+
+**Better**
+- **Screen readers** say the name, the value and the description of every list and slider in the settings.
+
+**From Stremio Enhanced 1.4.0 and its next version**
+- **HDR video** is drawn as HDR again on Windows displays with HDR turned on.
+- **Next episode:** choose how much of it to prepare: 30 seconds, 2 minutes, 5 minutes or all of it. If you already used the option, it still prepares the whole episode.
+- **Faster torrents:** when the streaming server has Stremio's low limits, the app offers once to raise them. Nothing changes unless you accept.
+- Electron 45.8.3.
 
 ## 0.4.2
 

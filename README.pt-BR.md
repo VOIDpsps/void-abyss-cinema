@@ -24,7 +24,7 @@
 ## Recursos
 
 **Aparência**
-- **16 temas de cor próprios**, suaves e fáceis de ler: Void, Rosa, Coral, Pêssego, Manteiga, Menta, Céu e Lavanda, cada um em escuro e claro.
+- **16 temas de cor próprios**, suaves e fáceis de ler: Void, Rosa, Coral, Pêssego, Manteiga, Menta, Céu e Lavanda, cada um em escuro e claro. Ou **escolha qualquer cor**, e o app monta as duas versões a partir dela.
 - **Capas largas** em Continuar assistindo, com o episódio e os minutos que faltam.
 - **Menu no topo** (desligado por padrão), para dar mais espaço aos títulos.
 - **Estilos de legenda** com prévia.
@@ -47,6 +47,18 @@
 <tr><td width="50%"><img src="docs/welcome.jpg" alt="A apresentação"></td><td width="50%"><img src="docs/settings-themes.jpg" alt="A escolha de cores nos ajustes"></td></tr>
 <tr><td align="center"><sub>A apresentação, na primeira abertura</sub></td><td align="center"><sub>Settings > Temas</sub></td></tr>
 </table>
+
+<img src="docs/details.jpg" alt="A página de um filme com o elenco e os títulos parecidos">
+
+<sub>Informações dos títulos, com títulos inventados.</sub>
+
+**Sua biblioteca**
+- **Seu ano:** horas assistidas, gêneros favoritos e o que você mais viu, com uma imagem para compartilhar.
+- **Episódios novos:** uma notificação do Windows quando sair um episódio das séries da sua biblioteca (desligado por padrão).
+
+<img src="docs/year.jpg" alt="Seu ano: 74 horas assistidas, gêneros favoritos e os cinco títulos mais vistos" width="420">
+
+<sub>Seu ano, com títulos inventados.</sub>
 
 **Card do Discord, pular e privacidade**
 - **Card do Discord:** nome do episódio, "3 de 13", links, botões e selos próprios.
@@ -78,7 +90,7 @@
 - O **volume** fica salvo.
 
 **Reprodução**
-- **Próximo episódio preparado em segundo plano**, para começar sem espera (opcional).
+- **Próximo episódio preparado em segundo plano**, inteiro ou só o começo, para abrir sem espera (opcional).
 - **Player externo:** VLC, MPV ou PotPlayer. Ao fechar, o ponto em que você parou fica salvo no Stremio.
 - **Teclas de mídia** do teclado e controles de mídia do Windows.
 
@@ -88,7 +100,7 @@
 
 **Controles e sistema**
 - **Controles:** Xbox, PlayStation, Switch e genéricos, com botões configuráveis e cursor de mouse virtual (opcional).
-- **Navegação completa pelo teclado.**
+- **Navegação completa pelo teclado**, e nomes para leitores de tela em todos os ajustes.
 - **Ícone na bandeja**, links de addons `stremio://` e busca nos ajustes.
 - **Backup:** exporte e importe os seus ajustes e os dos plugins.
 - **Atualização por dentro do app**, com as novidades de cada versão.
@@ -148,6 +160,7 @@ O card e as informações dos títulos ficam em **Settings → Integrações**, 
 | Mostrar outros aparelhos (celular, TV) | O que você assiste no celular ou na TV | Desligado |
 | Abertura e recapitulação | Mostrar um botão, pular automaticamente, ou desligado | Botão |
 | Elenco, sinopse e parecidos | Informações do TMDB na página de cada título | Ligado, mas só age com uma chave |
+| Avisar de episódios novos (em Geral) | Uma notificação do Windows para as séries da biblioteca | Desligado |
 
 ## Dúvidas
 
@@ -175,13 +188,13 @@ O Stremio sincroniza a cada 3 minutos durante a reprodução e quando o vídeo p
 <details>
 <summary><b>Fechei a janela e o app continua aberto</b></summary>
 
-Fechar manda o app para a bandeja e pausa o vídeo. Para sair, use **Quit** no menu do ícone.
+Fechar manda o app para a bandeja e pausa o vídeo. Para sair, use **Sair** no menu do ícone.
 </details>
 
 <details>
 <summary><b>Um tema quebrou a tela e não consigo tirá-lo</b></summary>
 
-Clique com o botão direito no ícone da bandeja e escolha **Use the Default Theme**.
+Clique com o botão direito no ícone da bandeja e escolha **Usar o tema padrão**.
 </details>
 
 <details>
@@ -211,7 +224,7 @@ Outra coisa? Abra uma [issue](https://github.com/VOIDpsps/void-abyss-cinema/issu
 
 - O código do card nunca grava a sua sessão do Stremio em disco nem no log. Com "outros aparelhos" ligado, ela fica na memória e só é enviada para `api.strem.io`. A página do Stremio dentro do app guarda o próprio login, como em qualquer navegador.
 - Com o pular ligado, o TheIntroDB ou o AniSkip recebem o ID do título e o número do episódio (em títulos do Kitsu, o Kitsu também recebe o ID).
-- Títulos sem detalhes são consultados pelo ID no Cinemeta, do Stremio.
+- Títulos sem detalhes, e os gêneros do "Seu ano", são consultados pelo ID no Cinemeta, do Stremio. As horas são calculadas neste PC.
 - Com uma chave do TMDB, ele recebe o ID dos títulos que você abre. A chave fica criptografada neste PC e não entra no backup dos ajustes.
 - O que o card mostra vai para o Discord deste PC.
 - **Plugins** da comunidade podem acessar tudo no app, inclusive a sua conta do Stremio: instale só os que você confia.

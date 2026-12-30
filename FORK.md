@@ -68,6 +68,24 @@ Keep the release title as `vX.Y.Z`: the app reads the version from it.
 - `npm run test:e2e:themes` opens each one on the real Stremio interface, from a local build of [stremio-web](https://github.com/Stremio/stremio-web).
 - Stremio has its own themes and a floating menu for its supporters. They are paid features: we do not copy, enable or imitate them.
 
+- A theme from a color of the person is the same recipe with its hue and strength in the name (`void:own-<hue>-<strength>-<mode>`), so a backup needs nothing else. The tests try the whole circle.
+
+## Your year and new episodes (`src/recap`, `src/episodes`)
+
+- Stremio keeps the total time of each title, without dates. `stats.ts` writes the totals down when a year starts, and the year is the difference. Without that (the year in which the app was installed) the number is approximate and the screen says so.
+- New episodes come from Stremio's own list (`notifications` in its core). It is only asked for again from the tray; Stremio itself limits how often. `news.ts` decides what was not told yet.
+- `npm run test:e2e:year` tries both on the real interface.
+
+## Accessibility
+
+`npm run test:e2e:accessibility` checks our screens with axe, in a dark and in a light theme, and looks for anything that only works with the mouse. `createOptionRow` gives each control the name and description of its row: use it for new options.
+
+## Interface tests and the weekly check
+
+`fork-interface.yml` runs the interface tests on every push, with the Stremio Web of `STREMIO_WEB`. Every Monday it also uses the newest one and runs `scripts/watch.js`, which asks TheIntroDB, AniSkip, Kitsu, Cinemeta and Metahub with the app's own code, looks for new commits in the original and for vulnerable dependencies. What it finds goes to an issue called "Weekly check".
+
+`npm run photos` takes again the pictures of our own screens for the README. `npm run measure` says how long the app takes to open and what it uses.
+
 ## Languages (`src/i18n`)
 
 The original writes its interface in English inside each file. Instead of editing them all, `translate.ts` knows each text by its English version and `page.ts` replaces it as it appears, before it is painted. A text the original changes or adds shows in English until it is added to `settings.ts` or `player.ts`.
@@ -90,7 +108,7 @@ Anything new offered to the page has to be checked in the main process: nothing 
 
 ## Menus of Settings (`src/fork/menus.ts`)
 
-One entry for each subject. Our options for the player, the streaming server and Discord are shown on Stremio's page about it (`MERGED`), below its own, and our group comes first in the menu. An option of Stremio that does nothing here, or that ours replaces, is hidden (`replacedRows`), except when the person had already changed it there. Stremio's elements are never moved or removed, only hidden with CSS. `profileMenu.ts` adds two shortcuts to the menu of the account picture. `npm run test:e2e:menus` checks it all: run it after each merge.
+One entry for each subject. Our options for the player, the streaming server and Discord are shown on Stremio's page about it (`MERGED`), below its own, and our group comes first in the menu. An option of Stremio that does nothing here, or that ours replaces, is hidden (`replacedRows`), except when the person had already changed it there. Stremio's elements are never moved or removed, only hidden with CSS. `profileMenu.ts` adds shortcuts to the menu of the account picture. `npm run test:e2e:menus` checks it all: run it after each merge.
 
 ## Subtitles and pause (`src/subtitles`)
 

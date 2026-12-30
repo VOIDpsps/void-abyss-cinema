@@ -12,7 +12,7 @@ The Void's Abyss Cinema has no servers, accounts, analytics, ads or telemetry. *
 |---|---|---|
 | Discord app on the same PC | The card: title, episode, poster address, progress | Only with the card on; others see it according to your Discord settings |
 | Stremio (`web.stremio.com`, `api.strem.io` and its addons) | What the Stremio page itself sends, as in the browser. With **other devices** on, the app also reads your library with your own session | Always; *other devices* only if you turn it on |
-| Cinemeta (`v3-cinemeta.strem.io`) | ID of the title | When Stremio does not give the details of a title |
+| Cinemeta (`v3-cinemeta.strem.io`) | ID of the title | When Stremio does not give the details of a title, and when you open **Your year**, for the genres (up to 20 titles) |
 | Metahub (`images.metahub.space`) | ID of the title, to get its picture | With wide covers on |
 | TheIntroDB, AniSkip and Kitsu | ID of the title, season and episode | While skipping is on (it can be turned off in Settings) |
 | TMDB (`api.themoviedb.org`, `image.tmdb.org`) | ID of the title and your own key | Only if you add a key. Its logo in Settings is loaded from its site |
@@ -27,6 +27,8 @@ As with any request, these services see the IP address it comes from, and their 
 - Your settings, themes and plugins, the list of downloads and the folders you allowed, in `%APPDATA%\voids-abyss-cinema`.
 - The sign-in of the Stremio page, as in any browser. The code of the card never writes that session to disk or to the log.
 - Your TMDB key, encrypted by Windows for your user. It is not part of the settings backup.
+- For **Your year**: the total time of each title in your library when the year began, and the summary of past years. It is part of the settings backup, so that a new PC goes on counting.
+- For the notices of **new episodes**: the IDs of the episodes already told. The list itself is the one Stremio asks for.
 
 ## Your choices
 
@@ -50,7 +52,7 @@ O The Void's Abyss Cinema não tem servidores, contas, estatísticas, anúncios 
 |---|---|---|
 | O app do Discord no mesmo PC | O card: título, episódio, endereço do pôster e progresso | Só com o card ligado; quem vê depende dos seus ajustes no Discord |
 | Stremio (`web.stremio.com`, `api.strem.io` e os addons) | O que a própria página do Stremio envia, como no navegador. Com **outros aparelhos** ligado, o app também lê a sua biblioteca com a sua sessão | Sempre; *outros aparelhos* só se você ligar |
-| Cinemeta (`v3-cinemeta.strem.io`) | ID do título | Quando o Stremio não informa os detalhes do título |
+| Cinemeta (`v3-cinemeta.strem.io`) | ID do título | Quando o Stremio não informa os detalhes do título e quando você abre **Seu ano**, para os gêneros (até 20 títulos) |
 | Metahub (`images.metahub.space`) | ID do título, para buscar a imagem | Com as capas largas ligadas |
 | TheIntroDB, AniSkip e Kitsu | ID do título, temporada e episódio | Enquanto o pulo estiver ligado (dá para desligar nos ajustes) |
 | TMDB (`api.themoviedb.org`, `image.tmdb.org`) | ID do título e a sua própria chave | Só se você colocar uma chave. O logo dele nos ajustes vem do site deles |
@@ -65,6 +67,8 @@ Como em qualquer acesso, esses serviços veem o endereço IP de onde ele vem, e 
 - Os seus ajustes, temas e plugins, a lista de downloads e as pastas que você permitiu, em `%APPDATA%\voids-abyss-cinema`.
 - O login da página do Stremio, como em qualquer navegador. O código do card nunca grava essa sessão no disco nem no log.
 - A sua chave do TMDB, criptografada pelo Windows para o seu usuário. Ela não entra no backup dos ajustes.
+- Para o **Seu ano**: o tempo total de cada título da sua biblioteca no começo do ano e o resumo dos anos anteriores. Isso entra no backup dos ajustes, para um PC novo continuar a conta.
+- Para os avisos de **episódios novos**: os IDs dos episódios já avisados. A lista em si é a que o próprio Stremio pede.
 
 ## As suas escolhas
 
