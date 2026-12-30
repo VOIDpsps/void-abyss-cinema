@@ -23,6 +23,7 @@
 		"test:e2e:subtitles": "node tests/e2e/subtitles-mpv.js",
 		"test:e2e:menus": "node tests/e2e/menus.js",
 		"test:e2e:minimize": "node tests/e2e/minimize.js",
+		"test:e2e:year": "node tests/e2e/year.js",
 		"measure": "node tests/e2e/measure.js",
 		"dev": "node -e \"console.clear()\" && npm run dist && npx electron --log-level=3 . --devtools",
 		"bundle:libmpv": "node ./scripts/bundle-libmpv.js",

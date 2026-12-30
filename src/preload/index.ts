@@ -11,6 +11,8 @@ import { applyLanguage } from "../i18n/page";
 import { loadBundledFonts, pauseByDefault } from "../subtitles/page";
 import { setupIntegrationsRow } from "../discord-card/integrationsRow";
 import { setupDetails } from "../details/page";
+import { setupEpisodes } from "../episodes/page";
+import { setupRecap } from "../recap/page";
 import { loadLanguage } from "../look/texts";
 import { setupWelcome } from "../look/welcome";
 import EmbeddedSubtitles from "./ui/EmbeddedSubtitles";
@@ -266,7 +268,7 @@ window.addEventListener("load", () => {
     void loadBundledFonts();
     void pauseByDefault();
     window.addEventListener("stremio-enhanced-profile-changed", () => void pauseByDefault());
-    void loadLanguage().then(() => { applyLanguage(); setupIntegrationsRow(); setupMenus(); setupProfileMenu(); setupLook(); setupDetails(); setupWelcome(); });
+    void loadLanguage().then(() => { applyLanguage(); setupIntegrationsRow(); setupMenus(); setupProfileMenu(); setupLook(); setupDetails(); setupEpisodes(); setupRecap(); setupWelcome(); });
     ipcRenderer.on(DEFAULT_THEME, () => void applyThemeAPI.applyTheme("Default"));
 
     // Discord RPC

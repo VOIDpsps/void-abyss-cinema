@@ -12,6 +12,9 @@ import { SETTINGS_KEY } from "../../../discord-card/settings";
 import { SKIP_KEY } from "../../../skip/player";
 import { LOOK_KEY } from "../../../look/settings";
 import { DETAILS_KEY } from "../../../details/page";
+import { createEpisodesOption, EPISODES_KEY } from "../../../episodes/page";
+import { createRecapOption, RECAP_KEY } from "../../../recap/page";
+import { localized } from "../../../i18n/live";
 import { isOwnTheme } from "../../../themes/palettes";
 import { OWN_COLOR_KEY } from "../../../themes/panel";
 import { getTransparencyStatus, setTransparencyStatusCache } from "../titleBar";
@@ -37,6 +40,8 @@ const BACKUP_STORAGE_KEYS: readonly string[] = [
     LOOK_KEY,
     DETAILS_KEY,
     OWN_COLOR_KEY,
+    EPISODES_KEY,
+    RECAP_KEY,
     STORAGE_KEYS.CHECK_UPDATES_ON_STARTUP,
     STORAGE_KEYS.AUTO_DOWNLOAD_UPDATES,
     STORAGE_KEYS.INCLUDE_PREVIEW_UPDATES,
@@ -322,6 +327,7 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
         },
     });
     category.appendChild(trayRow);
+    category.append(localized(createEpisodesOption), localized(createRecapOption));
 
     // Window transparency
     const { row: transparencyRow, setChecked: setTransparencyChecked } = createToggleOption({

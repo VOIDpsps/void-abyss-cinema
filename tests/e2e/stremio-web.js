@@ -46,6 +46,8 @@ function answer(request) {
         return new Response(picture(kind, n), { headers: { "Content-Type": "image/svg+xml", ...cors } });
     }
     if (/cinemeta/.test(url.host)) {
+        // Stremio asks here for the last episodes of the library
+        if (url.pathname.includes("/last-videos/")) return json({ metasDetailed: [{ ...metas("series")[2], videos: [1, 2].map((e) => ({ id: `tt20000012:1:${e}`, title: "Spoiler", season: 1, episode: e, released: new Date(Date.now() - (e === 1 ? 30 * 86400_000 : 60_000)).toISOString() })) }] });
         const [, type] = /\/catalog\/(movie|series)\//.exec(url.pathname) ?? [];
         if (type) return json({ metas: metas(type) });
         const [, t, id] = /\/meta\/(\w+)\/(tt\d+)/.exec(url.pathname) ?? [];
