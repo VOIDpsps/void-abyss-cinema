@@ -64,6 +64,7 @@ test("settings menus: one address for each page, and what is hidden", () => {
 });
 
 test("the packages allowed to run install scripts are the ones installed", () => {
+    const root = path.resolve(__dirname, "../..");
     const { allowScripts } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
     const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8")).packages;
     assert.ok(allowScripts[`electron@${lock["node_modules/electron"].version}`], "electron");
