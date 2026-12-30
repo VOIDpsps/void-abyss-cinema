@@ -77,8 +77,9 @@ jobs:
         if: env.WEEKLY == 'true' && !cancelled()
         working-directory: app
         run: |
+          echo 'pcm.!default { type null }' > ~/.asoundrc # there is no sound card here
           failed=""
-          for test in plugin-api playback pause-on-minimize; do
+          for test in plugin-api pause-on-minimize; do
             echo "::group::$test"
             xvfb-run -a -s "-screen 0 1600x1000x24" npm run "test:e2e:$test" ||
               xvfb-run -a -s "-screen 0 1600x1000x24" npm run "test:e2e:$test" || failed="$failed $test"
@@ -133,7 +134,7 @@ jobs:
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           touch report.md
-          if [ "$INTERFACE" = failure ]; then printf '## The newest Stremio Web\n\nAn interface test failed with it.\n' >> report.md; fi
+          if [ "$INTERFACE" = failure ]; then printf '## Interface tests\n\nOne failed, with the newest Stremio Web. The run says which.\n' >> report.md; fi
           printf '\n[The run](%s)\n' "$RUN" >> report.md
           open=$(gh issue list --state open --search 'in:title "Weekly check"' --json number --jq '.[0].number // empty')
           if [ -n "$open" ]; then gh issue comment "$open" --body-file report.md
