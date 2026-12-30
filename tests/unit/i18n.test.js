@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 const dist = path.resolve(__dirname, "../../dist");
 const { UI, setLang, t, tHtml } = require(path.join(dist, "i18n/translate.js"));
@@ -51,4 +52,20 @@ test("a translated text is never taken for another English one", () => {
 test("the language of Stremio, with the codes it uses now and the old ones", () => {
     const { fromStremio } = require(path.join(dist, "i18n/live.js"));
     for (const [code, lang] of [["pt-BR", "pt-BR"], ["pt-PT", "pt-BR"], ["por", "pt-BR"], ["en-US", "en"], ["eng", "en"], ["es-ES", "es"], ["fre", "fr"], ["ja-JP", "ja"], ["pl-PL", "en"], [undefined, "en"], ["", "en"]]) assert.equal(fromStremio(code), lang, String(code));
+});
+
+test("the windows of the first start are translated, with the text the original really uses", () => {
+    const { setLang, t: tr } = require(path.join(dist, "i18n/translate.js"));
+    const main = fs.readFileSync(path.join(dist, "main.js"), "utf8");
+    const at = main.indexOf('"Stremio Streaming Server"');
+    const call = main.slice(at, main.indexOf("]);", at));
+    const parts = [...call.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
+    setLang("pt-BR");
+    try {
+        const [title, ...rest] = parts;
+        const message = rest.slice(0, -2).join("");
+        for (const text of [title, message, ...rest.slice(-2), "Stremio Service not found", "YES"]) assert.notEqual(tr(text), text, text);
+    } finally {
+        setLang("en");
+    }
 });

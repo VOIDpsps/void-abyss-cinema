@@ -54,9 +54,11 @@ jobs:
           git init -q stremio-web && cd stremio-web
           git fetch -q --depth 1 https://github.com/Stremio/stremio-web "$REF" && git checkout -q FETCH_HEAD
           corepack enable && pnpm install --frozen-lockfile && pnpm build
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg libmpv-dev
+      # The browser cannot make its sandbox on this Ubuntu without it
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - working-directory: app
-        run: npm ci --omit=optional && npm run dist
+        run: npm ci --omit=optional && npx --yes @electron/rebuild -f -o electron-libmpv && npm run dist
       - name: Interface tests
         working-directory: app
         env:
