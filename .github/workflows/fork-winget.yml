@@ -1,0 +1,69 @@
+# Writes the winget manifests of a published version and really installs, opens and removes the app
+# with them. The files to send to microsoft/winget-pkgs stay in the run.
+name: winget package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Published version, such as 0.5.0'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Write the manifests
+        run: |
+          node scripts/winget.js $env:VERSION manifests
+          if ($LASTEXITCODE) { throw 'No manifests.' }
+          Get-Content manifests/*.yaml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: winget-manifests
+          path: manifests
+      # The winget that comes with the machine may not know the current format
+      - name: Update winget
+        run: |
+          Install-Module Microsoft.WinGet.Client -Force -Repository PSGallery -Scope CurrentUser
+          Repair-WinGetPackageManager -Latest -Force
+          winget --version
+      - name: Validate, install, open and remove
+        run: |
+          winget validate --manifest manifests
+          if ($LASTEXITCODE) { throw "validate: $LASTEXITCODE" }
+          winget settings --enable LocalManifestFiles
+          winget install --manifest manifests --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE) { throw "install: $LASTEXITCODE" }
+
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like "The Void's Abyss Cinema*"
+          $entry | Format-List PSChildName, DisplayName, DisplayVersion, Publisher, UninstallString, QuietUninstallString
+          if ($entry.DisplayVersion -ne $env:VERSION) { throw "Installed version: $($entry.DisplayVersion)" }
+          if ($entry.DisplayName -ne "The Void's Abyss Cinema $env:VERSION" -or $entry.Publisher -ne 'VOIDpsps') { throw 'The name or the publisher is not the one in the manifest.' }
+
+          $exe = "$env:LOCALAPPDATA\Programs\voids-abyss-cinema\The Voids Abyss Cinema.exe"
+          Get-Process 'The Voids Abyss Cinema' -ErrorAction SilentlyContinue | Stop-Process -Force
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 15
+          if ($app.HasExited) { throw "The app closed by itself with code $($app.ExitCode)." }
+          Get-Process 'The Voids Abyss Cinema' | Stop-Process -Force
+          Start-Sleep 3
+
+          winget uninstall --manifest manifests --silent --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE) { throw "uninstall: $LASTEXITCODE" }
+          Start-Sleep 10
+          if (Test-Path $exe) { throw 'The app is still there.' }
+          Write-Host 'PASS'
