@@ -6,7 +6,9 @@
 export const HUES = ["void", "pink", "coral", "peach", "butter", "mint", "sky", "lavender"] as const;
 export type Hue = (typeof HUES)[number];
 export type Mode = "dark" | "light";
-export type OwnTheme = `void:${Hue}-${Mode}`;
+/** A color of the person: `void:own-<hue 0-359>-<strength 0-100>-<mode>`. */
+export type CustomTheme = `void:own-${number}-${number}-${Mode}`;
+export type OwnTheme = `void:${Hue}-${Mode}` | CustomTheme;
 export type Lch = [number, number, number];
 
 interface Tone {
@@ -51,12 +53,29 @@ export interface Palette {
 
 export const themeId = (hue: Hue, mode: Mode): OwnTheme => `void:${hue}-${mode}`;
 export const OWN_THEMES: OwnTheme[] = HUES.flatMap((h) => [themeId(h, "dark"), themeId(h, "light")]);
-export const isOwnTheme = (id: unknown): id is OwnTheme => (OWN_THEMES as unknown[]).includes(id);
+const CUSTOM = /^void:own-(\d{1,3})-(\d{1,3})-(?:dark|light)$/;
+function customOf(id: unknown): { hue: number; strength: number } | null {
+    const m = typeof id === "string" ? CUSTOM.exec(id) : null;
+    if (!m || Number(m[1]) > 359 || Number(m[2]) > 100) return null;
+    return { hue: Number(m[1]), strength: Number(m[2]) / 100 };
+}
+export const isCustomTheme = (id: unknown): id is CustomTheme => customOf(id) !== null;
+export const isOwnTheme = (id: unknown): id is OwnTheme => (OWN_THEMES as unknown[]).includes(id) || isCustomTheme(id);
 export const modeOf = (id: OwnTheme): Mode => (id.endsWith("-light") ? "light" : "dark");
 
 export function paletteOf(id: OwnTheme): Palette {
-    const [name, mode] = id.slice("void:".length).split("-") as [Hue, Mode];
-    const { hue, tint, vivid, action = hue } = TONES[name];
+    const custom = customOf(id);
+    if (!custom) return recipe(TONES[id.slice("void:".length).split("-")[0] as Hue], modeOf(id));
+    const { hue, strength } = custom;
+    const p = recipe({ hue, tint: strength, vivid: 0.14 * strength }, modeOf(id));
+    // A grey stays grey, and no hue asks for more than the screen can show
+    for (const key of ["text", "textSoft", "onAccent", "onAction"] as const) p[key][1] *= strength;
+    if (modeOf(id) === "dark") for (const key of ["accent", "action"] as const) p[key][1] *= strength;
+    for (const value of Object.values(p) as (Lch | number)[]) if (typeof value !== "number") value[1] = fit(value);
+    return p;
+}
+
+function recipe({ hue, tint, vivid, action = hue }: Tone, mode: Mode): Palette {
     return mode === "dark"
         ? {
             from: [0.165, 0.014 * tint, hue],
@@ -92,6 +111,33 @@ export function paletteOf(id: OwnTheme): Palette {
             warning: [0.82, 0.1, 70],
             danger: [0.52, 0.16, 25],
         };
+}
+
+/** OKLCH to linear sRGB, with Björn Ottosson's matrices. */
+function linear([L, C, H]: Lch): number[] {
+    const a = C * Math.cos((H * Math.PI) / 180), b = C * Math.sin((H * Math.PI) / 180);
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+}
+
+/** The most chroma this color can have, up to its own, and still be a color of the screen. */
+function fit([l, c, h]: Lch): number {
+    while (c > 0 && linear([l, c, h]).some((x) => x < 0 || x > 1)) c -= 0.002;
+    return Math.max(0, c);
+}
+
+/** "#rrggbb" to the hue and strength of a theme of the person. Its lightness is left to the recipe. */
+export function customTheme(hex: string, mode: Mode): CustomTheme | null {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return null;
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+    const hue = (Math.round((Math.atan2(B, A) * 180) / Math.PI) + 360) % 360;
+    return `void:own-${hue}-${Math.round(Math.min(1, Math.hypot(A, B) / 0.12) * 100)}-${mode}`;
 }
 
 export const css = ([l, c, h]: Lch, alpha = 1): string =>

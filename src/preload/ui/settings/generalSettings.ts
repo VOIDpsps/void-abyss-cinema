@@ -13,6 +13,7 @@ import { SKIP_KEY } from "../../../skip/player";
 import { LOOK_KEY } from "../../../look/settings";
 import { DETAILS_KEY } from "../../../details/page";
 import { isOwnTheme } from "../../../themes/palettes";
+import { OWN_COLOR_KEY } from "../../../themes/panel";
 import { getTransparencyStatus, setTransparencyStatusCache } from "../titleBar";
 import { gpuRendererAPI } from "../../api/gpuRenderer";
 import { externalPlayerAPI } from "../../api/externalPlayer";
@@ -35,6 +36,7 @@ const BACKUP_STORAGE_KEYS: readonly string[] = [
     SKIP_KEY,
     LOOK_KEY,
     DETAILS_KEY,
+    OWN_COLOR_KEY,
     STORAGE_KEYS.CHECK_UPDATES_ON_STARTUP,
     STORAGE_KEYS.AUTO_DOWNLOAD_UPDATES,
     STORAGE_KEYS.INCLUDE_PREVIEW_UPDATES,

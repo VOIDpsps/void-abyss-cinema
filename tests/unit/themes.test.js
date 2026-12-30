@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { OWN_THEMES, isOwnTheme, modeOf, paletteOf, themeCss } = require("../../dist/themes/palettes.js");
+const { OWN_THEMES, customTheme, isOwnTheme, modeOf, paletteOf, themeCss } = require("../../dist/themes/palettes.js");
 
 // OKLCH -> linear sRGB (Björn Ottosson's matrices)
 function linear([L, C, h]) {
@@ -25,22 +25,43 @@ test("eight hues, each dark and light, with valid ids", () => {
     for (const bad of ["Default", "void:", "void:pink", "void:red-dark", "pink-light", "x.theme.css", null, undefined]) assert.equal(isOwnTheme(bad), false);
 });
 
+/** Throws when something of the theme cannot be read or shown. */
+function check(id) {
+    const p = paletteOf(id);
+    for (const [name, c] of Object.entries(p)) {
+        if (!Array.isArray(c)) continue;
+        assert.ok(linear(c).every((x) => x > -0.004 && x < 1.004), `${name} ${c} is outside sRGB`);
+    }
+    const grounds = [p.from, p.to, p.modal].flatMap((g) => [rgb(g), over(rgb(p.surface), p.surfaceAlpha, rgb(g))]);
+    for (const g of grounds) {
+        assert.ok(contrast(rgb(p.text), g) >= 7, `text ${contrast(rgb(p.text), g)}`);
+        assert.ok(contrast(rgb(p.textSoft), g) >= 4.5, `soft text ${contrast(rgb(p.textSoft), g)}`);
+        for (const k of ["accent", "action", "danger"]) assert.ok(contrast(rgb(p[k]), g) >= 3, `${k} ${contrast(rgb(p[k]), g)}`);
+    }
+    assert.ok(contrast(rgb(p.onAccent), rgb(p.accent)) >= 4.5, "text on accent");
+    assert.ok(contrast(rgb(p.onAction), rgb(p.action)) >= 4.5, "text on the main button");
+    assert.ok(contrast(rgb(p.text), rgb(p.warning)) >= 4.5, "text on a warning");
+}
+
 for (const id of OWN_THEMES) {
     test(`${id}: readable everywhere and inside sRGB`, () => {
-        const p = paletteOf(id);
-        for (const [name, c] of Object.entries(p)) {
-            if (!Array.isArray(c)) continue;
-            assert.ok(linear(c).every((x) => x > -0.004 && x < 1.004), `${name} ${c} is outside sRGB`);
-        }
-        const grounds = [p.from, p.to, p.modal].flatMap((g) => [rgb(g), over(rgb(p.surface), p.surfaceAlpha, rgb(g))]);
-        for (const g of grounds) {
-            assert.ok(contrast(rgb(p.text), g) >= 7, `text ${contrast(rgb(p.text), g)}`);
-            assert.ok(contrast(rgb(p.textSoft), g) >= 4.5, `soft text ${contrast(rgb(p.textSoft), g)}`);
-            for (const k of ["accent", "action", "danger"]) assert.ok(contrast(rgb(p[k]), g) >= 3, `${k} ${contrast(rgb(p[k]), g)}`);
-        }
-        assert.ok(contrast(rgb(p.onAccent), rgb(p.accent)) >= 4.5, "text on accent");
-        assert.ok(contrast(rgb(p.onAction), rgb(p.action)) >= 4.5, "text on the main button");
-        assert.ok(contrast(rgb(p.text), rgb(p.warning)) >= 4.5, "text on a warning");
+        check(id);
         assert.match(themeCss(id), new RegExp(`color-scheme:${modeOf(id)}`));
     });
 }
+
+test("a color of the person: every hue and strength is as readable as our own themes", () => {
+    for (const mode of ["dark", "light"]) for (let hue = 0; hue < 360; hue += 3) for (const strength of [0, 15, 40, 70, 100]) {
+        const id = `void:own-${hue}-${strength}-${mode}`;
+        assert.ok(isOwnTheme(id));
+        assert.equal(modeOf(id), mode);
+        try { check(id); } catch (err) { err.message = `${id}: ${err.message}`; throw err; }
+    }
+});
+
+test("a color of the person: from the picker to the theme", () => {
+    assert.match(customTheme("#ff0000", "dark"), /^void:own-29-100-dark$/);
+    assert.match(customTheme("#808080", "light"), /^void:own-\d+-0-light$/);
+    for (const bad of ["", "red", "#fff", "#12345g", "#ff0000;}"]) assert.equal(customTheme(bad, "dark"), null);
+    for (const bad of ["void:own-360-50-dark", "void:own-10-101-light", "void:own-10-dark", "void:own-1-1-dark;x", "void:own--1-5-dark"]) assert.equal(isOwnTheme(bad), false);
+});

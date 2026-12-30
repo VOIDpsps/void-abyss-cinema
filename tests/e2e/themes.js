@@ -18,13 +18,13 @@ onStremioWeb(__filename, "theme", async ({ win, js, go, shot, step, reload, unti
     await shot("default-board");
 
     await go("#/settings/enhanced/themes");
-    await until(() => js(`document.querySelectorAll("#voidThemes .void-grid button").length === 16`), "16 themes");
+    await until(() => js(`document.querySelectorAll("#voidThemes .void-grid button").length === 18`), "16 themes and the two of the person");
     const ids = await js(`[...document.querySelectorAll("#voidThemes .void-grid button")].map((b) => b.dataset.void)`);
     for (const id of ids) {
         const name = id.slice(5);
         await step(id, async () => {
             await go("#/settings/enhanced/themes");
-            await until(() => js(`document.querySelectorAll("#voidThemes .void-grid button").length === 16`), "themes page");
+            await until(() => js(`document.querySelectorAll("#voidThemes .void-grid button").length === 18`), "themes page");
             await js(`document.querySelector('[data-void="${id}"]').click(); 0`);
             await until(async () => (await js(`localStorage.getItem("currentTheme")`)) === id, "theme saved");
             assert.equal(await js(`document.querySelectorAll('#voidThemes .void-grid [aria-pressed="true"]').length`), 1);
@@ -50,6 +50,22 @@ onStremioWeb(__filename, "theme", async ({ win, js, go, shot, step, reload, unti
             }
         });
     }
+    await step("a color of the person, picked while a light theme is on, and kept in the dark one", async () => {
+        await go("#/settings/enhanced/themes");
+        await until(() => js(`!!document.querySelector("#voidOwnColor")`), "picker");
+        await js(`document.querySelector('[data-void="void:sky-light"]').click(); 0`);
+        await js(`(() => { const i = document.querySelector("#voidOwnColor"); i.value = "#c81e5a"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+        await until(async () => /^void:own-\d+-100-light$/.test(await js(`localStorage.getItem("currentTheme")`)), "light version");
+        assert.equal(await js(`document.querySelector("#voidOwnColor").isConnected && document.querySelectorAll('#voidThemes .void-grid [aria-pressed="true"]').length`), 1);
+        await js(`document.querySelector("#voidOwnColor").scrollIntoView({ block: "center" })`);
+        await shot("own-light-settings");
+        await js(`document.querySelector('[data-void^="void:own-"][data-void$="-dark"]').click(); 0`);
+        await until(async () => (await scheme()) === "dark", "dark version");
+        await shot("own-dark-settings");
+        await go("#/");
+        await shot("own-dark-board");
+        ids.push(await js(`localStorage.getItem("currentTheme")`));
+    });
     await step("the theme is still there after a restart", async () => {
         await reload();
         await until(async () => /oklch/.test(await accent()), "theme after reload");
