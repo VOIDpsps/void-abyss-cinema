@@ -2,6 +2,10 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
+## 0.4.3
+
+- **Title details in plain sight:** with a TMDB key, the information of the movie, series or episode moves up to right under its title, so the cast is seen as soon as the page opens. It used to start at the very bottom of the window. Without a key, or with the option off, the page stays as Stremio made it.
+
 ## 0.4.2
 
 - **Safer window and downloads:** the window always stays on Stremio, and links to other sites open in the browser. Plugins can only download videos and subtitles, in your downloads folder or in one you chose; for any other folder the app asks first.

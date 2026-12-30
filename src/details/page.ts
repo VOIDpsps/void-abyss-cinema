@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Page side: the cast and similar titles under a title's page, and its synopsis in the language of
 // the person. The synopsis is only drawn over Stremio's by the stylesheet; the rest is one block at
-// the end of the column, outside of what React manages.
+// the end of the column, outside of what React manages. Stremio keeps that column at the bottom of the
+// window, which would leave the block out of sight: while there is one, the column starts at the top.
 import { ipcRenderer } from "electron";
 import { onLanguage } from "../i18n/live";
 import { forkLang } from "../look/texts";
@@ -14,7 +15,9 @@ export const detailsOn = (): boolean => localStorage.getItem(DETAILS_KEY) !== "o
 const STYLE = `
 [data-void-overview] { font-size: 0 !important; }
 [data-void-overview]::before { content: attr(data-void-overview); font-size: .9375rem; }
-#voidDetails { flex: none; padding: 1.25rem 0 2.5rem; max-width: 46rem; color: var(--foreground-color-primary, #fff); }
+html[data-void-details] [class*="details-"] [class*="hero-"] > :is([class*="hero-"], [class*="episode-"]) { min-height: 0; }
+html[data-void-details] [class*="details-"] [class*="hero-"] > :is([class*="hero-"], [class*="episode-"]) > :is([class*="logo-"], [class*="art-"]) { margin-bottom: 0; }
+#voidDetails { flex: none; padding: 2.25rem 0 2.5rem; max-width: 46rem; color: var(--foreground-color-primary, #fff); }
 #voidDetails h2 { margin: 0 0 1rem; font-size: 1.05rem; font-weight: 600; }
 #voidDetails h2:not(:first-child) { margin-top: 2rem; }
 #voidDetails .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 1.25rem 1rem; }
@@ -97,7 +100,11 @@ let current: TitleDetails | null = null;
 let built: HTMLElement | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
+/** The column at the top of the page, with room for the block under it. */
+const raise = (on: boolean) => document.documentElement.toggleAttribute("data-void-details", on);
+
 function clear(): void {
+    raise(false);
     current = null;
     built?.remove();
     built = null;
@@ -112,10 +119,15 @@ async function follow(): Promise<void> {
     shown = next;
     clear();
     if (!title) return;
+    // Already while TMDB is asked, so that the page does not jump when the answer comes
+    const hasKey = await ipcRenderer.invoke("details:has-key") as boolean;
+    if (shown !== next || !hasKey) return;
+    raise(true);
     const found = await ipcRenderer.invoke("details:find", { ...title, lang }) as TitleDetails | null;
-    if (shown !== next || !found) return;
+    if (shown !== next) return;
+    built = found && block(found);
+    raise(built !== null);
     current = found;
-    built = block(found);
     draw();
 }
 

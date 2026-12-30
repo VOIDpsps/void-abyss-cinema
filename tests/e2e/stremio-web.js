@@ -49,7 +49,9 @@ function answer(request) {
         const [, type] = /\/catalog\/(movie|series)\//.exec(url.pathname) ?? [];
         if (type) return json({ metas: metas(type) });
         const [, t, id] = /\/meta\/(\w+)\/(tt\d+)/.exec(url.pathname) ?? [];
-        if (id) return json({ meta: metas(t).find((m) => m.id === id) });
+        // One series has an episode, with a page of its own
+        const videos = id === "tt20000012" ? [{ id: `${id}:1:1`, title: "The First Map", season: 1, episode: 1, released: "2025-07-31T00:00:00.000Z", overview: "An invented episode, only for this test.", thumbnail: "https://images.metahub.space/background/medium/tt13/img" }] : undefined;
+        if (id) return json({ meta: { ...metas(t).find((m) => m.id === id), videos } });
     }
     if (url.host === "api.themoviedb.org") return tmdb(url, request, json);
     if (url.host === "image.tmdb.org") return new Response(picture("poster", Number(/(\d+)\./.exec(url.pathname)?.[1]) || 0), { headers: { "Content-Type": "image/svg+xml", ...cors } });
