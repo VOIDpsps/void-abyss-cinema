@@ -52,7 +52,7 @@ jobs:
         with:
           name: subtitles
           path: tests/e2e/screenshots/subs-*.png
-      - run: npm run build:win:x64 -- --publish never
+      - run: npm run build:win:x64
       - name: Install it, run it with the real Stremio Service, quit
         shell: pwsh
         env:
