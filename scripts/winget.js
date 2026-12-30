@@ -6,6 +6,9 @@ const { join } = require("path");
 
 const ID = "VOIDpsps.VoidsAbyssCinema";
 const REPO = "https://github.com/VOIDpsps/void-abyss-cinema";
+// How the app is registered in Windows. It comes from "appId" in package.json, the same in every version;
+// without it winget doesn't find the installed app to update or remove.
+const PRODUCT_CODE = "2a5be52b-e70e-58bc-a386-2ecdf83ddee7";
 const SCHEMA = "1.28.0";
 
 function manifests(version, release) {
@@ -31,12 +34,14 @@ function manifests(version, release) {
             "  - interactive",
             "  - silent",
             "UpgradeBehavior: install",
+            `ProductCode: ${PRODUCT_CODE}`,
             "Protocols:",
             "  - stremio",
             `ReleaseDate: ${release.published_at.slice(0, 10)}`,
             "AppsAndFeaturesEntries:",
             `  - DisplayName: The Void's Abyss Cinema ${version}`,
             "    Publisher: VOIDpsps",
+            `    ProductCode: ${PRODUCT_CODE}`,
             "Installers:",
             "  - Architecture: x64",
             `    InstallerUrl: ${setup.browser_download_url}`,

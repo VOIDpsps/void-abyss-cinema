@@ -8,10 +8,6 @@ on:
       version:
         description: 'Published version, such as 0.5.0'
         required: true
-      keep_question:
-        description: "Keep Windows' question about unsigned files"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -26,7 +22,6 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
       GH_TOKEN: ${{ github.token }}
-      KEEP_QUESTION: ${{ inputs.keep_question && '1' || '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,11 +48,9 @@ jobs:
           winget settings --enable LocalManifestFiles
           # With files that do not come from winget's own source, Windows asks before opening an unsigned
           # installer. winget-pkgs turns the question off in its own test too (Tools/SandboxTest.ps1).
-          if (-not $env:KEEP_QUESTION) {
-              $associations = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Associations'
-              New-Item $associations -Force | Out-Null
-              Set-ItemProperty $associations ModRiskFileTypes '.exe'
-          }
+          $associations = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Associations'
+          New-Item $associations -Force | Out-Null
+          Set-ItemProperty $associations ModRiskFileTypes '.exe'
           $install = Start-Process winget -ArgumentList 'install --manifest manifests --silent --accept-package-agreements --accept-source-agreements --disable-interactivity' -NoNewWindow -PassThru
           $null = $install.Handle
           if (-not $install.WaitForExit(300000)) {
@@ -69,6 +62,7 @@ jobs:
           $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like "The Void's Abyss Cinema*"
           $entry | Format-List PSChildName, DisplayName, DisplayVersion, Publisher, UninstallString, QuietUninstallString
           if ($entry.DisplayVersion -ne $env:VERSION) { throw "Installed version: $($entry.DisplayVersion)" }
+          if (-not (Select-String -Path manifests/*.installer.yaml -Pattern "ProductCode: $($entry.PSChildName)")) { throw 'The product code is not the one in the manifest.' }
           if ($entry.DisplayName -ne "The Void's Abyss Cinema $env:VERSION" -or $entry.Publisher -ne 'VOIDpsps') { throw 'The name or the publisher is not the one in the manifest.' }
 
           $exe = "$env:LOCALAPPDATA\Programs\voids-abyss-cinema\The Voids Abyss Cinema.exe"
