@@ -9,7 +9,7 @@ const path = require("path");
 const BUILD = ".github/workflows/fork-windows.yml", INTERFACE = ".github/workflows/fork-interface.yml";
 /** Not part of the app: they can change after the build. */
 const OUTSIDE = [":!*.md", ":!.github", ":!docs", ":!tests", ":!scripts/dev"];
-const fileNames = (version) => [`The Voids Abyss Cinema ${version}.exe`, `The Voids Abyss Cinema Setup ${version}.exe`];
+const fileNames = (version) => [`The Voids Abyss Cinema Setup ${version}.exe`];
 
 /** Why a run is not proof that its commit is good, or null. */
 function runProblem(what, run, file, sha) {
@@ -58,7 +58,7 @@ function scannedFiles(text) {
 function filesProblem(version, found, scanned) {
 	const expected = fileNames(version).sort();
 	const list = (files) => files.map((f) => f.name).sort().join(", ") || "none";
-	if (list(found) !== expected.join(", ")) return `The build has ${list(found)}; a version needs ${expected.join(", ")}. Run "Windows build" by hand with the portable file.`;
+	if (list(found) !== expected.join(", ")) return `The build has ${list(found)}; a version needs ${expected.join(", ")}.`;
 	if (scanned && JSON.stringify([...found].sort((a, b) => a.name.localeCompare(b.name))) !== JSON.stringify([...scanned].sort((a, b) => a.name.localeCompare(b.name)))) return "These are not the files that were scanned.";
 	return null;
 }

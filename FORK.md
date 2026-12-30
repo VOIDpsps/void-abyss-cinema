@@ -47,26 +47,26 @@ Afterwards: `npm run setup && npm run dist && npm test && npm run test:e2e:card`
 - `npm run runs`, after a push: follows GitHub and gives the reason of a failure as soon as it is there. It cancels nothing; `--to-the-end` waits for the rest, which may show more to fix in the same go.
 - [`PENDING.md`](PENDING.md): what is waiting for someone or for a date. Take a line out when it is done. Decisions that last go here in `FORK.md`; what changed, in `CHANGES.md`.
 
-`scripts/dev/` has these three. For workflows it uses actionlint and ShellCheck, and for PowerShell its own parser, at the exact versions of `tools.json`, kept outside the project. That says that they are written correctly, not that they work: PowerShell also runs on Linux, so a piece that does not need Windows can be tried with `~/.cache/voids-abyss-cinema-tools/pwsh-*/pwsh`. The installer, the portable file, Defender and three unit tests need the real Windows of *Windows build*.
+`scripts/dev/` has these three. For workflows it uses actionlint and ShellCheck, and for PowerShell its own parser, at the exact versions of `tools.json`, kept outside the project. That says that they are written correctly, not that they work: PowerShell also runs on Linux, so a piece that does not need Windows can be tried with `~/.cache/voids-abyss-cinema-tools/pwsh-*/pwsh`. The installer, Defender and three unit tests need the real Windows of *Windows build*.
 
 ## Releases
 
 0. `npm run state`. If Stremio Enhanced has something new, decide first whether it comes in now: not everything has to, but a security fix found at the end means preparing the version twice.
-1. Update `version`, `package.json` and `package-lock.json` (same number) and add a section to `CHANGES.md`. Push to `main` and wait for **Windows build** and **Interface tests** to pass.
+1. Update `version`, `package.json` and `package-lock.json` (same number), and give that number to the section *Next version* of `CHANGES.md`. Push to `main` and wait for **Windows build** and **Interface tests** to pass.
 2. In *Actions → Release → Run workflow*, leave everything empty. It takes the newest build and creates a **draft** release with exactly those files and `SHA256SUMS.txt`, but only if:
     - the build and the interface tests of the same commit are finished and passed (missing, cancelled or skipped is a no), and the app did not change since;
     - no test saw the app do something wrong and passed when repeated. Find out why first; if it is not a defect, say so in *explained*, and it stays written in the run. Slowness (something did not come in time) is only mentioned;
     - Microsoft Defender and ClamAV both find a harmless test file, and nothing in ours;
-    - both files are there and are the ones that were scanned.
+    - the installer is there and is the one that was scanned.
 3. Test the draft on a real PC.
 4. Review the draft in *Releases* and press *Publish*. Installed copies are offered the update from then on.
 5. winget: in *Actions → winget package*, give the version. It installs, opens and removes the app with winget and leaves the three files of [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) in the run (`node scripts/winget.js X.Y.Z out` writes the same).
 
-The portable file is not made in every build: only while the number in `version` is not out yet, when what goes into the package changed, or by hand (*Actions → Windows build → Run workflow*, on by default). When it is made, it is also opened and closed. Release asks for both files.
-
 *Rehearsal* does all of it with a version that may be out already, and deletes its draft at the end. The rules are in `scripts/release-check.js`, with tests.
 
 A push that only changes texts or pictures of the project's page does not run the workflows (`paths-ignore`; a test checks that nothing in the app reads them), and a newer push cancels the older one that is still running. Neither touches Release, the scan, winget, the weekly check or what is started by hand, and Release only takes builds that have finished.
+
+There is only the installer. Up to 0.5.2 there was also a portable file, which hardly anyone used. The code of Stremio Enhanced for it (`updateInstall.ts`, `UpdateManager.ts` and their tests) stays, so that its updates keep merging.
 
 Keep the release title as `vX.Y.Z`: the app reads the version from it.
 

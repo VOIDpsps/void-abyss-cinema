@@ -2,6 +2,10 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
+## Next version
+
+- **No more portable file:** from this version on there is only the installer, which asks for no administrator and updates itself. If you use the portable file, close the app (also in the tray), install this version and delete the old `.exe`. On the same PC and Windows account your settings, themes and sign-in stay, because both kept them in the same folder. A portable copy does not offer newer versions by itself any more. The files of older versions stay where they are.
+
 ## 0.5.2
 
 - **Details under the covers:** in Discover, the year and rating only showed for titles that were also on the home screen, and after a visit there the lines of the home screen could stop updating. Now every title gets its own.

@@ -7,8 +7,8 @@
 //   npm run check -- --since=v0.5.2  what changed since then
 //   npm run check -- --interface     also the interface tests that go with the change
 //
-// It ends with 1 only if something failed. It does not replace Windows: the installer, the portable
-// file, Defender and the tests that only run there are still to be seen in "Windows build".
+// It ends with 1 only if something failed. It does not replace Windows: the installer,
+// Defender and the tests that only run there are still to be seen in "Windows build".
 const { execFileSync, spawn } = require("child_process");
 const fs = require("fs");
 const os = require("os");
@@ -174,7 +174,7 @@ const end = (text, lines = 15) => text.trimEnd().split("\n").slice(-lines).map((
 			}
 			const left = suggested.filter((n) => !wanted.includes(n));
 			if (left.length) unseen.push(`interface tests that go with this change: ${left.join(", ")} (npm run check -- --interface). GitHub runs them`);
-			if (app.some((f) => /^(package(-lock)?\.json|build\/|vendor\/|scripts\/(?!dev\/)|images\/|\.github\/workflows\/fork-windows)/.test(f))) unseen.push("the package: the installer and the portable file are only made and opened on Windows");
+			if (app.some((f) => /^(package(-lock)?\.json|build\/|vendor\/|scripts\/(?!dev\/)|images\/|\.github\/workflows\/fork-windows)/.test(f))) unseen.push("the package: the installer is only made and opened on Windows");
 		}
 	}
 

@@ -132,14 +132,14 @@ Most of these need the embedded mpv, which is the default. The other shortcuts a
 
 You need Windows 10 or 11, 64-bit. For the card, the Discord desktop app must be open.
 
-1. Download one of the files from the [latest release](https://github.com/VOIDpsps/void-abyss-cinema/releases/latest):
-   - `The.Voids.Abyss.Cinema.Setup.X.Y.Z.exe`: **installer, recommended.** You choose the folder, it needs no administrator, and it can update itself.
-   - `The.Voids.Abyss.Cinema.X.Y.Z.exe`: portable, runs without installing.
+1. Download `The.Voids.Abyss.Cinema.Setup.X.Y.Z.exe` from the [latest release](https://github.com/VOIDpsps/void-abyss-cinema/releases/latest). You choose the folder, it needs no administrator, and it can update itself.
 2. Open it. The app is not signed, so SmartScreen may warn you: **More info → Run anyway**. To check the file first, compare the result of `Get-FileHash <file>` in PowerShell with the `SHA256SUMS.txt` of the release.
 3. On the first start, choose **Stremio Service**: it is what plays the streams, and the app installs it if needed.
 4. Sign in to your Stremio account. For the card, turn on **Settings → Integrations → Show on Discord**.
 
 **Updating:** the app checks for new versions when it opens and offers them in **Settings → Client Updates**.
+
+**Coming from the portable file:** 0.5.2 is the last version that has one, and it does not offer newer versions by itself. Close it (also in the tray), run the installer and delete the old `.exe`. On the same PC and Windows account your settings and sign-in stay.
 
 **Uninstalling:** Windows Settings → Apps. Your settings stay in `%APPDATA%\voids-abyss-cinema`; delete that folder to remove them too.
 
@@ -239,7 +239,7 @@ npm ci
 npm run dev             # run
 npm test                # unit tests
 npm run test:e2e:card   # card and skipping in the real app, offline (needs ffmpeg; close Discord first)
-npm run build:win:x64   # installer and portable, on Windows
+npm run build:win:x64   # installer, on Windows
 ```
 
 How the fork is organized, how to bring in updates and how to release: [FORK.md](../FORK.md). Changes: [CHANGES.md](../CHANGES.md).

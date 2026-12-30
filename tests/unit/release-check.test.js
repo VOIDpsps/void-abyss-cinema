@@ -2,7 +2,7 @@
 // A version must not be prepared from anything but good, finished results of its own commit.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { BUILD, INTERFACE, runProblem, newest, repeats, scannedFiles, filesProblem } = require("../../scripts/release-check.js");
+const { BUILD, INTERFACE, fileNames, runProblem, newest, repeats, scannedFiles, filesProblem } = require("../../scripts/release-check.js");
 const { judge } = require("../../scripts/retry.js");
 
 const sha = "a".repeat(40);
@@ -47,14 +47,22 @@ test("a failed try is told apart: the app was wrong, or something did not come i
     assert.equal(judge("AssertionError", "it depends on the machine").kind, "known");
 });
 
-test("the files are both, and the ones scanned", () => {
-    const setup = { name: "The Voids Abyss Cinema Setup 1.2.3.exe", sha256: "1" }, portable = { name: "The Voids Abyss Cinema 1.2.3.exe", sha256: "2" };
-    assert.equal(filesProblem("1.2.3", [setup, portable], [portable, setup]), null);
-    assert.match(filesProblem("1.2.3", [setup], [setup]), /by hand/);
-    assert.match(filesProblem("1.2.4", [setup, portable], [setup, portable]), /1\.2\.4/);
-    assert.match(filesProblem("1.2.3", [setup, portable], [setup, { ...portable, sha256: "3" }]), /not the files/);
-    assert.match(filesProblem("1.2.3", [setup, portable], [setup]), /not the files/);
+test("the file is the installer, and the one scanned", () => {
+    const setup = { name: "The Voids Abyss Cinema Setup 1.2.3.exe", sha256: "1" };
+    assert.equal(filesProblem("1.2.3", [setup], [setup]), null);
+    assert.match(filesProblem("1.2.4", [setup], [setup]), /1\.2\.4/);
+    assert.match(filesProblem("1.2.3", [setup, { name: "other.exe", sha256: "2" }], [setup]), /other\.exe/);
+    assert.match(filesProblem("1.2.3", [setup], [{ ...setup, sha256: "3" }]), /not the files/);
+    assert.match(filesProblem("1.2.3", [setup], []), /not the files/);
     assert.match(filesProblem("1.2.3", [], []), /none/);
+});
+
+test("a release with only the installer: installed copies take it, and an old portable one takes nothing", () => {
+    const { selectUpdateAsset } = require("../../dist/utils/updateInstall.js");
+    // GitHub turns the spaces into dots
+    const assets = [...fileNames("1.2.3").map((name) => ({ name: name.replaceAll(" ", ".") })), { name: "SHA256SUMS.txt" }];
+    assert.equal(selectUpdateAsset(assets, "win-setup", "x64").name, "The.Voids.Abyss.Cinema.Setup.1.2.3.exe");
+    assert.equal(selectUpdateAsset(assets, "win-portable", "x64"), null);
 });
 
 test("what the scan returns has to be a plain list", () => {

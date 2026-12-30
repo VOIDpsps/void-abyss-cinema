@@ -132,14 +132,14 @@ A maioria precisa do mpv embutido, que é o padrão. Os outros atalhos são do p
 
 É preciso ter Windows 10 ou 11, de 64 bits. Para o card, o Discord para computador precisa estar aberto.
 
-1. Baixe um dos arquivos da [versão mais recente](https://github.com/VOIDpsps/void-abyss-cinema/releases/latest):
-   - `The.Voids.Abyss.Cinema.Setup.X.Y.Z.exe`: **instalador, recomendado.** Você escolhe a pasta, não pede administrador e se atualiza sozinho.
-   - `The.Voids.Abyss.Cinema.X.Y.Z.exe`: portátil, roda sem instalar.
+1. Baixe o `The.Voids.Abyss.Cinema.Setup.X.Y.Z.exe` da [versão mais recente](https://github.com/VOIDpsps/void-abyss-cinema/releases/latest). Você escolhe a pasta, ele não pede administrador e se atualiza sozinho.
 2. Abra o arquivo. O app não é assinado, então o SmartScreen pode avisar: **Mais informações → Executar assim mesmo**. Para conferir o arquivo antes, compare o resultado de `Get-FileHash <arquivo>` no PowerShell com o `SHA256SUMS.txt` do release.
 3. Na primeira vez, escolha o **Stremio Service**: é ele que reproduz os streams, e o app o instala se for preciso.
 4. Entre na sua conta do Stremio. Para o card, ative **Settings → Integrações → Mostrar no Discord**.
 
 **Atualizar:** o app procura versões novas ao abrir e as oferece em **Settings → Atualizações**.
+
+**Se você usa o portátil:** a 0.5.2 é a última versão com ele, e ele não oferece mais as versões novas sozinho. Feche o app (também na bandeja), rode o instalador e apague o `.exe` antigo. No mesmo PC e na mesma conta do Windows, seus ajustes e seu login continuam.
 
 **Desinstalar:** Configurações do Windows → Aplicativos. Os seus ajustes ficam em `%APPDATA%\voids-abyss-cinema`; apague essa pasta para removê-los também.
 
@@ -239,7 +239,7 @@ npm ci
 npm run dev             # rodar
 npm test                # testes unitários
 npm run test:e2e:card   # card e pulo no app real, sem internet (precisa do ffmpeg; feche o Discord antes)
-npm run build:win:x64   # instalador e portátil, no Windows
+npm run build:win:x64   # instalador, no Windows
 ```
 
 Como o fork é organizado, como trazer atualizações e como lançar versões: [FORK.md](FORK.md). Mudanças: [CHANGES.md](CHANGES.md). Os dois estão em inglês.

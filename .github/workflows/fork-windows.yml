@@ -4,11 +4,6 @@ name: Windows build
 
 on:
   workflow_dispatch:
-    inputs:
-      portable:
-        description: 'Make and test the portable file too, whatever the version'
-        type: boolean
-        default: true
   push:
     branches: [main]
     # Texts and pictures of the project's page, which nothing in the app, its package or its tests reads.
@@ -72,47 +67,12 @@ jobs:
         with:
           name: subtitles
           path: tests/e2e/screenshots/subs-*.png
-      # The portable file takes longer to pack than everything else. A build with the number of a version
-      # that is already out can never be released (fork-release.yml), so it is only made for a new number,
-      # when what goes into the package changed, or by hand. When in doubt, it is made
-      - name: Does this build need the portable file
-        id: portable
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          ASKED: ${{ inputs.portable }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          need=true
-          if [ "$EVENT" = workflow_dispatch ]; then
-            need="$ASKED"; why="asked by hand"
-          elif [ "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$(tr -d '[:space:]' < version)" --jq .draft 2>/dev/null)" != false ]; then
-            why="this version is not out yet"
-          elif ! git fetch -q --depth=1 origin "$BEFORE" || ! changed="$(git diff --name-only FETCH_HEAD HEAD -- package.json package-lock.json build scripts vendor images .github/workflows/fork-windows.yml ':!scripts/dev')"; then
-            why="could not tell what changed"
-          elif [ -n "$changed" ]; then
-            why="the package changed: $(tr '\n' ' ' <<< "$changed")"
-          else
-            need=false; why="this version is already out and the package did not change"
-          fi
-          echo "need=$need" >> "$GITHUB_OUTPUT"
-          echo "Portable file: $need ($why)" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Package it
-        shell: bash
-        env:
-          PORTABLE: ${{ steps.portable.outputs.need }}
-        run: |
-          if [ "$PORTABLE" = true ]; then npm run build:win:x64; else npm run build:win:x64 -- -c.win.target=nsis; fi
+      - run: npm run build:win:x64
       - name: Install it, run it with the real Stremio Service, quit
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/test-windows-install.ps1
-      - name: Open the portable file and close it
-        if: steps.portable.outputs.need == 'true'
-        shell: pwsh
-        run: ./scripts/test-windows-portable.ps1
       - uses: actions/upload-artifact@v7
         if: always()
         with:

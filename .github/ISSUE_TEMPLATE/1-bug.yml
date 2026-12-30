@@ -53,15 +53,6 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: file
-    attributes:
-      label: Which file do you use? / Qual arquivo você usa?
-      options:
-        - Installer (Setup) / Instalador
-        - Portable / Portátil
-    validations:
-      required: true
-  - type: dropdown
     id: original
     attributes:
       label: Does it also happen in Stremio Enhanced? / Também acontece no Stremio Enhanced?
