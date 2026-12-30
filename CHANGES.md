@@ -2,6 +2,10 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
+## Next version
+
+- **Details under the covers:** in Discover, the year and rating only showed for titles that were also on the home screen, and after a visit there the lines of the home screen could stop updating. Now every title gets its own.
+
 ## 0.5.1
 
 **New**

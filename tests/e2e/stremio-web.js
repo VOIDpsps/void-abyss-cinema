@@ -51,6 +51,8 @@ function answer(request) {
         // Stremio asks here for the last episodes of the library
         if (url.pathname.includes("/last-videos/")) return json({ metasDetailed: [{ ...metas("series")[2], videos: [1, 2].map((e) => ({ id: `tt20000012:1:${e}`, title: "Spoiler", season: 1, episode: e, released: new Date(Date.now() - (e === 1 ? 30 * 86400_000 : 60_000)).toISOString() })) }] });
         const [, type] = /\/catalog\/(movie|series)\//.exec(url.pathname) ?? [];
+        // By year: only in Discover, with titles that no other page has
+        if (/\/year\//.test(url.pathname)) return json({ metas: metas(type, [LONG, ...NAMES.slice(1)]).map((m, i) => ({ ...m, id: `tt100000${50 + i}` })) });
         if (type) return json({ metas: metas(type, /\/imdbRating/.test(url.pathname) || type === "movie" ? [...NAMES.slice(0, 7), LONG, ...NAMES.slice(8)] : NAMES) });
         const [, t, id] = /\/meta\/(\w+)\/(tt\d+)/.exec(url.pathname) ?? [];
         // One series has an episode, with a page of its own

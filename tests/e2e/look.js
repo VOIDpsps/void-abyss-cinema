@@ -109,12 +109,18 @@ onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until
         await startWith({ profile: JSON.stringify(profile), library: JSON.stringify({ uid: "invented", items: {} }), library_recent: JSON.stringify({ uid: "invented", items: more }), ...look({ wideCovers: true, coverInfo: true, topMenu: true }), voidWelcome: "1", currentTheme: "Default" });
         await board();
         const shown = (code) => js(`((cards) => (${code}))([...document.querySelectorAll('[class*="meta-items-container"] [class*="meta-item-container"]')].filter((c) => c.getClientRects().length))`);
-        for (const [page, hash, lines] of [["discover", "#/discover", true], ["library", "#/library", false], ["search", "#/search?search=a", true]]) {
+        for (const [page, hash, lines] of [["discover", "#/discover", true], ["discover-year", "#/discover/https%3A%2F%2Fv3-cinemeta.strem.io%2Fmanifest.json/movie/year?genre=2026", true], ["library", "#/library", false], ["search", "#/search?search=a", true]]) {
             await go(hash);
             await until(() => shown(`cards.length > 5${page === "search" ? "" : ` && cards.some((c) => c.textContent.includes("${long}"))`}`), page);
+            // The app looks again every 2 seconds, a few times: a slow machine may need more than one
+            const from = Date.now();
+            const state = () => shown(`cards.map((c) => ({ width: Math.round(c.getBoundingClientRect().width), line: !!c.querySelector("[data-void-info]") }))`);
+            if (page === "discover-year") await until(() => shown(`cards.length > 5 && cards.every((c) => /tt100000[56]/.test(c.innerHTML))`), "titles of the year");
             await sleep(3000);
+            if (lines) await until(async () => (await state()).every((c) => c.line), `${page}: the line under all of them`, 15_000);
+            console.log(`[look] ${page}: ${Date.now() - from} ms`);
             await shot(`columns-${page}`);
-            const found = await shown(`cards.map((c) => ({ width: Math.round(c.getBoundingClientRect().width), line: !!c.querySelector("[data-void-info]") }))`);
+            const found = await state();
             const widths = found.map((c) => c.width);
             assert.ok(Math.max(...widths) - Math.min(...widths) <= 2, `${page}: ${widths}`);
             assert.ok(found.every((c) => c.line === lines), `${page}: the line under ${found.filter((c) => c.line).length} of ${found.length}`);

@@ -20,6 +20,7 @@ let titles = new Map<string, string>();
 let readAt = 0;
 let retries = 0;
 let retry: ReturnType<typeof setTimeout> | null = null;
+let missing = ""; // the titles nothing was found about yet
 let stale = true; // something may have been watched since the last read
 
 export const currentLook = (): Look => ({ ...look });
@@ -118,7 +119,7 @@ async function readTitles(): Promise<void> {
         const read = (m) => Promise.resolve(core.getState(m)).catch(() => null);
         const [preview, board, discover, search] = await Promise.all(["continue_watching_preview", "board", "discover", "search"].map(read));
         const slim = (i) => ({ id: i.id, releaseInfo: i.releaseInfo, imdbRating: i.imdbRating, links: (i.links ?? []).filter((l) => l.category === "imdb") });
-        const pages = [...(board?.catalogs ?? []).flat(), ...(discover?.catalog ?? []), ...(search?.catalogs ?? []).flat()];
+        const pages = [board?.catalogs, discover?.catalog, search?.catalogs].flat(2); // Discover has one, the others have lists
         return {
             watching: (preview?.items ?? []).map((i) => ({ id: i._id, type: i.type, state: i.state })),
             titles: pages.flatMap((p) => Array.isArray(p?.content?.content) ? p.content.content.map(slim) : []),
@@ -144,8 +145,13 @@ async function info(): Promise<void> {
     // Titles still unknown: ask Stremio's memory again, at most once every 2 seconds. Some never will be
     // known (other catalogs), so without news on the page it gives up after a few tries.
     const unknown = () => cards.some((c) => known(c) === undefined);
-    if (stale || (unknown() && Date.now() - readAt > RETRY)) await readTitles();
-    if (unknown() && retries > 0 && !retry) {
+    if (stale || (unknown() && Date.now() - readAt > RETRY)) {
+        try { await readTitles(); } catch { stale = true; } // Stremio was too busy to answer
+    }
+    // Other titles on the page: they get their own tries, however long the page took to bring them
+    const now = cards.filter((c) => known(c) === undefined).map(idOf).join();
+    if (now !== missing) { missing = now; retries = 5; }
+    if ((unknown() || stale) && retries > 0 && !retry) {
         retries--;
         retry = setTimeout(() => { retry = null; schedule(); }, RETRY + 100);
     }
