@@ -26,6 +26,7 @@
 		"measure": "node tests/e2e/measure.js",
 		"dev": "node -e \"console.clear()\" && npm run dist && npx electron --log-level=3 . --devtools",
 		"bundle:libmpv": "node ./scripts/bundle-libmpv.js",
+		"update:windows-libs": "node ./scripts/bundle-libmpv.js --update-lock",
 		"build": "npm run dist && npm run bundle:libmpv && electron-builder",
 		"build:linux:x64": "npm run dist && node ./scripts/bundle-libmpv.js --platform linux --arch x64 && electron-builder --linux --x64",
 		"build:linux:arm64": "npm run dist && node ./scripts/bundle-libmpv.js --platform linux --arch arm64 && electron-builder --linux --arm64",
@@ -44,7 +45,7 @@
 	"license": "GPL-3.0-only",
 	"devDependencies": {
 		"@types/unzipper": "^0.10.11",
-		"electron": "^45.0.0",
+		"electron": "^45.8.3",
 		"electron-builder": "^26.4.0",
 		"typescript": "^5.7.2"
 	},
@@ -52,8 +53,7 @@
 		"@kmamal/sdl": "^0.11.13",
 		"electron-libmpv": "github:REVENGE977/electron-libmpv",
 		"marked": "^15.0.7",
-		"unzipper": "^0.12.3",
-		"winston": "^3.11.0"
+		"unzipper": "^0.12.3"
 	},
 	"overrides": {
 		"node-gyp": "^13.2.0",
@@ -74,19 +74,13 @@
 		"asar": true,
 		"npmRebuild": false,
 		"files": [
-			"**/*",
+			"dist/**/*",
+			"images/icon.*",
+			"assets/fonts/**",
+			"version",
+			"!**/*.map",
 			"!node_modules/tar",
-			"!node_modules/tar/**",
-			"!vendor",
-			"!assets/{card,fork}",
-			"!assets/{card,fork}/**",
-			"!vendor/**",
-			"!resources",
-			"!resources/**",
-			"!{src,tests,docs,scripts,build}",
-			"!{src,tests,docs,scripts,build}/**",
-			"!*.{md,ts}",
-			"!{copyComponents.js,tsconfig.json}"
+			"!node_modules/tar/**"
 		],
 		"extraFiles": [
 			{

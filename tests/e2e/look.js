@@ -27,7 +27,7 @@ onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until
         await shot("welcome-2");
         assert.equal(await js(`document.querySelector('#voidWelcome [aria-pressed="true"]').dataset.choice`), "wideCovers:true");
         await press('[data-choice="wideCovers:false"]');
-        assert.equal(await js(`document.documentElement.hasAttribute("data-void-wide")`), false);
+        await until(async () => !await js(`document.documentElement.hasAttribute("data-void-wide")`), "covers off");
         await press('[data-choice="wideCovers:true"]');
         await press(".main");
         await shot("welcome-3");

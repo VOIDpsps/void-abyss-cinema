@@ -1,0 +1,80 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+const Module = require("node:module");
+
+const repoRoot = path.resolve(__dirname, "../..");
+const distDir = path.join(repoRoot, "dist");
+
+function requireWithElectronMock(file, electronMock) {
+    const originalLoad = Module._load;
+    Module._load = function (request, ...args) {
+        return request === "electron" ? electronMock : originalLoad.call(this, request, ...args);
+    };
+    try {
+        const resolved = path.join(distDir, file);
+        delete require.cache[resolved];
+        return require(resolved);
+    } finally {
+        Module._load = originalLoad;
+    }
+}
+
+test("Hiding the window lets the page idle, except while the player is open", () => {
+    const { hideWindow, markWindowShown } = requireWithElectronMock("utils/WindowHide.js", { app: {} });
+    const calls = [];
+    let url = "https://web.stremio.com/#/";
+    const win = {
+        isDestroyed: () => false,
+        emit: () => {},
+        hide: () => calls.push("hide"),
+        webContents: { getURL: () => url, setBackgroundThrottling: (allowed) => calls.push(allowed) },
+    };
+
+    hideWindow(win);
+    markWindowShown(win);
+    assert.deepEqual(calls, [true, "hide", false], "it only takes effect when set before hiding");
+
+    calls.length = 0;
+    url = "https://web.stremio.com/#/player/abc";
+    hideWindow(win);
+    assert.deepEqual(calls, [false, "hide"]);
+});
+
+test("Torrent limits: recognises Stremio's slow default and the faster settings", async (t) => {
+    const { default: StreamingServer, buildOptimizedServerPatch } =
+        requireWithElectronMock("utils/StreamingServer.js", { app: { getPath: () => "" }, shell: {} });
+    let values = { btDownloadSpeedHardLimit: 3670016, btMaxConnections: 55 };
+    const server = http.createServer((_req, res) => res.end(JSON.stringify({ values })));
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    t.after(() => server.close());
+    const endpoint = `http://127.0.0.1:${server.address().port}/settings`;
+
+    assert.deepEqual(await StreamingServer.getTorrentLimits(endpoint), {
+        downloadLimit: 3670016, maxConnections: 55, isLimited: true,
+    });
+    values = buildOptimizedServerPatch(values);
+    assert.equal((await StreamingServer.getTorrentLimits(endpoint)).isLimited, false);
+    values = {};
+    assert.equal(await StreamingServer.getTorrentLimits(endpoint), null);
+});
+
+test("Windows libraries are pinned to exact files", () => {
+    const lock = JSON.parse(fs.readFileSync(path.join(repoRoot, "scripts/windows-libs-lock.json"), "utf8"));
+    for (const library of ["libmpv", "angle"]) {
+        assert.ok(lock[library].tag);
+        for (const arch of ["x64", "arm64"]) {
+            assert.match(lock[library].assets[arch].sha256, /^[0-9a-f]{64}$/);
+        }
+    }
+});
+
+test("The packaged app has what it reads at runtime, and not libmpv twice", () => {
+    const { build } = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+    for (const needed of ["dist/**/*", "images/icon.*", "version"]) {
+        assert.ok(build.files.includes(needed), needed);
+    }
+    assert.ok(!build.files.some((pattern) => pattern.startsWith("**") || pattern.startsWith("resources")));
+});

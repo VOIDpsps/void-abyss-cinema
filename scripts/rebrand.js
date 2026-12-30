@@ -18,7 +18,8 @@ function walk(dir, top) {
             const text = fs.readFileSync(file, "utf8");
             // In scripts the apostrophe is written as an escape, valid inside any kind of quotes
             const name = file.endsWith(".js") ? FORK.NAME.replaceAll("'", "\\u0027") : FORK.NAME;
-            const next = text.replaceAll("Stremio Enhanced", name);
+            // Its Server page is part of Stremio's here (src/fork/menus.ts)
+            const next = text.replaceAll("Stremio Enhanced", name).replaceAll("Settings &gt; Enhanced &gt; Server", "Settings &gt; Streaming Server");
             if (next !== text) fs.writeFileSync(file, next);
         }
     }
