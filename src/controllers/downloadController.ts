@@ -186,7 +186,7 @@ function requestFolderAccess(folders: unknown[], sender: Electron.WebContents): 
             const options: Electron.MessageBoxOptions = {
                 type: "question",
                 title: t("Download folder"),
-                message: t("Save and look for videos in this folder?"),
+                message: t("Allow downloads to be saved in this folder?"),
                 detail: `${dir}\n\n${t("Only allow this if you chose this folder yourself.")}`,
                 buttons: [t("Allow"), t("Cancel")],
                 defaultId: 1,
@@ -926,10 +926,7 @@ export const downloadController = {
             return retry(id);
         });
         ipcMain.handle(IPC_CHANNELS.GET_ALL_DOWNLOADED, () => DownloadLibrary.listAll());
-        ipcMain.handle(IPC_CHANNELS.SCAN_IMPORTABLE, async (event, folders: (string | null)[]) => {
-            if (Array.isArray(folders)) await requestFolderAccess(folders, event.sender);
-            return scanImportable(folders);
-        });
+        ipcMain.handle(IPC_CHANNELS.SCAN_IMPORTABLE, (_, folders: (string | null)[]) => scanImportable(folders));
         ipcMain.handle(IPC_CHANNELS.IMPORT_DOWNLOADED, (_, items: { path: string; meta: DownloadMeta }[], folders: (string | null)[]) =>
             importFiles(items, folders));
         ipcMain.handle(IPC_CHANNELS.GET_DISK_SPACE, (_, folder?: string | null) => {
