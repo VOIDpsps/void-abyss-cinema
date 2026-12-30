@@ -1,0 +1,138 @@
+# Opens the app on the real Stremio interface, offline, and tries what this fork adds. On a push,
+# with the version of Stremio Web below; every week also with the newest one, and it asks the
+# services the app depends on. What the weekly run finds goes to an issue.
+name: Interface tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      weekly:
+        description: 'Do the weekly check too'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 11 * * 1'
+
+env:
+  STREMIO_WEB: e5a556f9b4b08bdcc61583029b44ae2835f7e5dd # raise it after a weekly run passes with a newer one
+  WEEKLY: ${{ github.event_name == 'schedule' || inputs.weekly }}
+
+permissions:
+  contents: read
+
+jobs:
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+      - name: Which Stremio Web
+        id: web
+        run: |
+          if [ "$WEEKLY" = true ]; then
+            echo "ref=$(git ls-remote https://github.com/Stremio/stremio-web HEAD | cut -f1)" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=$STREMIO_WEB" >> "$GITHUB_OUTPUT"
+          fi
+      - id: built
+        uses: actions/cache@v5
+        with:
+          path: stremio-web/build
+          key: stremio-web-${{ steps.web.outputs.ref }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        env:
+          REF: ${{ steps.web.outputs.ref }}
+        run: |
+          rm -rf stremio-web
+          git init -q stremio-web && cd stremio-web
+          git fetch -q --depth 1 https://github.com/Stremio/stremio-web "$REF" && git checkout -q FETCH_HEAD
+          corepack enable && pnpm install --frozen-lockfile && pnpm build
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg
+      - working-directory: app
+        run: npm ci --omit=optional && npm run dist
+      - name: Interface tests
+        working-directory: app
+        env:
+          STREMIO_WEB_BUILD: ${{ github.workspace }}/stremio-web/build
+        run: |
+          failed=""
+          for test in look themes menus language details year minimize external accessibility; do
+            echo "::group::$test"
+            # A second try only for a slow machine; a real failure fails twice
+            xvfb-run -a -s "-screen 0 1600x1000x24" npm run "test:e2e:$test" ||
+              xvfb-run -a -s "-screen 0 1600x1000x24" npm run "test:e2e:$test" || failed="$failed $test"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::Failed:$failed"; exit 1; fi
+      - name: Tests of the original, on Stremio's own site
+        if: env.WEEKLY == 'true' && !cancelled()
+        working-directory: app
+        run: |
+          failed=""
+          for test in plugin-api playback pause-on-minimize; do
+            echo "::group::$test"
+            xvfb-run -a -s "-screen 0 1600x1000x24" npm run "test:e2e:$test" ||
+              xvfb-run -a -s "-screen 0 1600x1000x24" npm run "test:e2e:$test" || failed="$failed $test"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::Failed:$failed"; exit 1; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: app/tests/e2e/screenshots/*.png
+          retention-days: 14
+
+  services:
+    if: github.event_name == 'schedule' || inputs.weekly
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+      - run: git remote add upstream https://github.com/REVENGE977/stremio-enhanced && git fetch -q upstream main
+      - run: npm ci --omit=optional --ignore-scripts && npm run dist
+      - id: check
+        run: if node scripts/watch.js > report.md; then echo ok=true; else echo ok=false; fi >> "$GITHUB_OUTPUT"; cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: report
+          path: report.md
+
+  report:
+    needs: [interface, services]
+    if: always() && (github.event_name == 'schedule' || inputs.weekly) && (needs.interface.result == 'failure' || needs.services.result == 'failure' || needs.services.outputs.ok == 'false')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: report
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          INTERFACE: ${{ needs.interface.result }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          touch report.md
+          if [ "$INTERFACE" = failure ]; then printf '## The newest Stremio Web\n\nAn interface test failed with it.\n' >> report.md; fi
+          printf '\n[The run](%s)\n' "$RUN" >> report.md
+          open=$(gh issue list --state open --search 'in:title "Weekly check"' --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then gh issue comment "$open" --body-file report.md
+          else gh issue create --title "Weekly check" --body-file report.md; fi

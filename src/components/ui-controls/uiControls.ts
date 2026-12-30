@@ -100,6 +100,17 @@ export function createSubsectionTitle(title: string): HTMLElement {
     return sub;
 }
 
+let described = 0;
+
+/** Screen readers say the label and the description of the row, which are only next to the control. */
+function nameControls(content: HTMLElement, label: string, description: HTMLElement | null): void {
+    if (description) description.id ||= `enhanced-description-${++described}`;
+    content.querySelectorAll("select, input, [role=switch], [role=checkbox]").forEach((control) => {
+        if (!control.hasAttribute("aria-label")) control.setAttribute("aria-label", label);
+        if (description) control.setAttribute("aria-describedby", description.id);
+    });
+}
+
 export function createOptionRow(config: OptionRowConfig): HTMLElement {
     injectUiControlStyles();
 
@@ -136,6 +147,7 @@ export function createOptionRow(config: OptionRowConfig): HTMLElement {
         contentWrap.className = CLASSES.CONTENT;
         contentWrap.appendChild(config.content);
         row.appendChild(contentWrap);
+        nameControls(contentWrap, config.label, heading.querySelector<HTMLElement>(".enhanced-option-description"));
     }
 
     return row;
@@ -297,6 +309,10 @@ export function createSliderOption(config: SliderOptionConfig): HTMLElement {
     input.step = String(config.step);
     input.value = String(config.value);
     updateSliderProgress(input);
+    // Said as it is shown ("150%"), and not as the bare number
+    const say = (value: number) => input.setAttribute("aria-valuetext", config.formatValue(value));
+    say(config.value);
+    input.addEventListener("input", () => say(parseFloat(input.value)));
 
     const valueEl = document.createElement("span");
     valueEl.id = `${config.id}-value`;
