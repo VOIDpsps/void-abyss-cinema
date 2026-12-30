@@ -4,6 +4,10 @@
 //
 //   npm run dist && npm run test:e2e:menus
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const http = require("node:http");
+const os = require("node:os");
+const path = require("node:path");
 
 const { onStremioWeb } = require("./stremio-web");
 
@@ -42,7 +46,43 @@ onStremioWeb(__filename, "menus", async ({ step, js, until, sleep, go, shot, sta
         await shot("integrations");
         await open("streaming", '#enhanced [data-category="server"]');
         assert.ok(await seen('[data-row="urls"]'));
+        assert.equal(await seen("#voidCacheFolder"), false); // no server where the tests run
         await shot("streaming");
+    });
+    await step("folder of the cache, with a server that does not offer it", async () => {
+        const home = fs.mkdtempSync(path.join(os.tmpdir(), "cache-e2e-"));
+        const picked = fs.mkdtempSync(path.join(os.tmpdir(), "cache-e2e-"));
+        const values = { appPath: home, cacheRoot: home, serverVersion: "4.21.0", cacheSize: 10737418240 };
+        const server = http.createServer((req, res) => {
+            let body = "";
+            req.on("data", (d) => (body += d)).on("end", () => {
+                if (req.method === "POST" && req.url === "/settings") Object.assign(values, JSON.parse(body));
+                res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*" });
+                res.end(JSON.stringify(req.url === "/settings" ? { options: [], values, baseUrl: "http://127.0.0.1:11470" } : {}));
+            });
+        });
+        await new Promise((r) => server.listen(11470, "127.0.0.1", r));
+        const { dialog } = require("electron");
+        const open_ = dialog.showOpenDialog;
+        dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [picked] });
+        try {
+            await open("interface", '[data-row="lang"]');
+            await open("streaming", "#voidCacheFolder");
+            await until(() => seen("#voidCacheFolder"), "row");
+            const text = () => js(`document.querySelector("#voidCacheFolder").textContent`);
+            await until(async () => (await text()).includes(home), "folder in sight");
+            assert.equal(await seen("#voidCacheFolderReset"), false);
+            await js(`document.querySelector("#voidCacheFolderChange").click()`);
+            await until(async () => (await text()).includes(picked), "new folder in sight", 30_000);
+            assert.equal(values.cacheRoot, picked);
+            assert.ok(await seen("#voidCacheFolderReset"));
+            await js(`document.querySelector("#voidCacheFolder").scrollIntoView({ block: "center" })`);
+            await shot("cache-folder");
+        } finally {
+            dialog.showOpenDialog = open_;
+            server.closeAllConnections();
+            await new Promise((r) => server.close(r));
+        }
     });
     await step("old addresses, and pages that are only ours or only Stremio's", async () => {
         await go("#/settings/enhanced/player");

@@ -4,6 +4,7 @@ import Helpers from "../../../utils/Helpers";
 import { getLogger } from "../../../utils/logger";
 import { showRichAlert } from "../../../components/alert-modal/alertModal";
 import { createButton, createToggleOption } from "../../../components/ui-controls/uiControls";
+import { createCacheFolderRow } from "../../../cache-folder/page";
 import { reloadServer } from "../../setup/initialization";
 import type { OptimizeServerSettingsResult, StreamingServerStatus, TorrentLimits } from "../../../utils/StreamingServer";
 
@@ -461,6 +462,7 @@ export function buildServerCategoryContent(category: HTMLElement): void {
 
     category.appendChild(optionRow);
     category.appendChild(serverStatusInfo);
+    category.appendChild(createCacheFolderRow());
     category.appendChild(optimizeOption);
     category.appendChild(autokillOption);
 

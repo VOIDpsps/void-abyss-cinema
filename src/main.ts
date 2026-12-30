@@ -10,6 +10,7 @@ import { setupLanguage } from "./i18n/main";
 import { setupTitleDetails } from "./details/main";
 import { setupEpisodeNotices } from "./episodes/main";
 import { setupRecap } from "./recap/main";
+import { setupCacheFolder } from "./cache-folder/main";
 import { setupWindowTitle } from "./fork/windowTitle";
 
 // Fix GTK 2/3 and GTK 4 conflict on Linux
@@ -455,6 +456,7 @@ async function initControllers(): Promise<void> {
     setupTitleDetails();
     setupEpisodeNotices(() => mainWindow);
     setupRecap(() => mainWindow);
+    setupCacheFolder(() => mainWindow);
     testBridgeController.start(() => mainWindow, () => escExitFullscreenEnabled);
     if (transparencyEnabled) initWindowControlsIPC();
     setupWindowTransparency(transparencyFlagPath);

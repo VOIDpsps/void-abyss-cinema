@@ -8,14 +8,14 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - **Discord card:** it now says "Watching The Void's Abyss Cinema". The title of what you watch stays where it was.
 - **Installer:** you choose the folder. It installs for your user only, so neither installing nor updating asks for an administrator. Updates stay in the folder you already have.
 - **Folder of the prepared episodes:** in Settings > Player, with the free space of that drive in sight. If the drive is not connected, the app says so and does not fill another one.
-- **Folder of the streaming cache:** Stremio's own setting now works here too, in Settings > Streaming Server, also with a whole drive.
+- **Folder of the streaming cache:** in Settings > Streaming Server, with the free space in sight and an offer to delete what stayed in the old folder. It works with the Stremio Service of today; when a newer streaming server brings Stremio's own option, that one takes its place, also with a whole drive.
 - **Credits in Settings:** who makes this app first, and right below, whose work it starts from. In the 7 languages.
 
 **Safer**
 - Whatever folder is asked for, also from the command line or by a package manager, the app is installed in one of its own inside it. The uninstaller deletes the whole folder, so before this, choosing `D:\Games` that way could delete what else was there.
 - Only you can choose the folder of the prepared episodes: plugins and backups cannot.
 
-The folder settings and the pages of the installer come from Stremio Enhanced; the free space, the translations and what is under "Safer" are ours.
+The folder of the prepared episodes, the pages of the installer and the support for Stremio's own cache option come from Stremio Enhanced; the rest is ours.
 
 ## 0.5.0
 

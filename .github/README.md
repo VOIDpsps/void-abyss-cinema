@@ -91,6 +91,7 @@
 
 **Playback**
 - **Next episode prepared in the background**, whole or just its start, to begin without waiting, in the folder you choose (optional).
+- **Streaming cache in the folder you choose**, for when the main drive is short of space.
 - **External player:** VLC, MPV or PotPlayer. When it closes, Stremio remembers where you stopped.
 - **Media keys** of the keyboard and the media controls of Windows.
 

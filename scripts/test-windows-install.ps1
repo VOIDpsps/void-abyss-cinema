@@ -51,6 +51,18 @@ if (-not (Get-Process stremio-runtime -ErrorAction SilentlyContinue)) { throw 's
 if (Get-Process stremio-service -ErrorAction SilentlyContinue) { throw 'Stremio Service was opened, with its tray icon.' }
 Write-Host 'PASS the streaming server answers, without Stremio Service in the tray'
 
+# src/cache-folder relies on this: the server keeps the cache in any folder it is told, offered or not
+$before = Invoke-RestMethod 'http://127.0.0.1:11470/settings'
+$offers = @($before.options | Where-Object { $_.id -eq 'cacheRoot' -and $_.supportsDirectory }).Count -gt 0
+$folder = Join-Path $work 'My Cache'
+New-Item -ItemType Directory -Force $folder | Out-Null
+$send = { param($root) Invoke-RestMethod 'http://127.0.0.1:11470/settings' -Method Post -ContentType 'application/json' -Body (@{ cacheRoot = $root } | ConvertTo-Json) | Out-Null }
+& $send $folder
+foreach ($i in 1..30) { if (Test-Path (Join-Path $folder 'stremio-cache')) { break }; Start-Sleep 1 }
+if (-not (Test-Path (Join-Path $folder 'stremio-cache'))) { throw 'The streaming server does not use the chosen cache folder.' }
+& $send $before.values.cacheRoot
+Write-Host "PASS server $($before.values.serverVersion) uses a chosen cache folder (offers the choice itself: $offers)"
+
 $app.Refresh()
 if ($app.MainWindowTitle -notmatch "The Void's Abyss Cinema") { throw "Window title: $($app.MainWindowTitle)" }
 if (-not $app.CloseMainWindow()) { throw 'The app has no window.' }

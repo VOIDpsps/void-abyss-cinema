@@ -23,7 +23,7 @@ export function createForkNotice(): HTMLElement {
 
     const line = (...parts: (string | Node)[]) => {
         const div = document.createElement("div");
-        div.style.marginTop = "4px";
+        div.style.cssText = "margin-top:4px;font-size:inherit;line-height:inherit;"; // Stremio sets both on what is in its menu
         div.append(...parts);
         return div;
     };

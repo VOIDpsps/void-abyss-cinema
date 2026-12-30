@@ -6,6 +6,7 @@ The goal is to change as little as possible in the files of Stremio Enhanced, so
 |---|---|
 | `src/discord-card/` | The Discord card. New code, runs in the main process |
 | `src/skip/` | Skipping intros and recaps |
+| `src/cache-folder/` | Folder of the streaming cache, for servers that do not offer the choice (up to 4.21). When Stremio Service brings a newer one everywhere, this can go |
 | `src/fork/` | Name, folder, app id, repository, the notice in Settings, the streaming server without a tray icon, the pause when closing to the tray, the window title and the protection against themes that cover the settings |
 | `assets/card/` | Badges of the Discord card, made by `assets/fork/make_badges.py`. Discord loads them from the `main` branch: do not rename or move them |
 | `scripts/rebrand.js` | Swaps the visible name in `dist/` after compiling, so the texts in `src/` stay as in the original |

@@ -91,6 +91,7 @@
 
 **Reprodução**
 - **Próximo episódio preparado em segundo plano**, inteiro ou só o começo, para abrir sem espera, na pasta que você escolher (opcional).
+- **Cache de streaming na pasta que você escolher**, para quando falta espaço no disco principal.
 - **Player externo:** VLC, MPV ou PotPlayer. Ao fechar, o ponto em que você parou fica salvo no Stremio.
 - **Teclas de mídia** do teclado e controles de mídia do Windows.
 
