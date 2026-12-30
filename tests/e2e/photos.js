@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Takes again the pictures of the README that show our own screens, with invented titles, in
-// Portuguese. The home screen and the themes (docs/home.jpg, wide-covers.jpg, theme-*.jpg) are not
-// here: those were taken by hand, with a real library.
+// Portuguese. Not here, because they were taken by hand with a real library: the home screen and the
+// themes (home.jpg, wide-covers.jpg, theme-*.jpg), title details (details.jpg) and the year (year.jpg).
 //
 //   npm run dist && STREMIO_WEB_BUILD=../stremio-web/build npm run photos
 const fs = require("node:fs");
@@ -25,7 +25,7 @@ onStremioWeb(__filename, "photos", async ({ win, js, go, until, sleep, startWith
         fs.writeFileSync(path.join(docs, `${name}.jpg`), image.toJPEG(86));
         console.log(`[photos] ${name} ${JSON.stringify(image.getSize())}`);
     };
-    await startWith({ library: JSON.stringify({ uid: null, items: {} }), library_recent: JSON.stringify({ uid: null, items }), voidWelcome: null, voidLook: null, voidRecap: null, voidOwnColor: "#1f8a8a", currentTheme: "void:void-dark", discordrichpresence: "true" });
+    await startWith({ library: JSON.stringify({ uid: null, items: {} }), library_recent: JSON.stringify({ uid: null, items }), voidWelcome: null, voidLook: null, voidOwnColor: "#1f8a8a", currentTheme: "void:void-dark", discordrichpresence: "true" });
     await board();
     await language("pt-BR");
     await has("#voidWelcome[open]");
@@ -47,19 +47,4 @@ onStremioWeb(__filename, "photos", async ({ win, js, go, until, sleep, startWith
     await go("#/settings/enhanced/controller");
     await has("#enhancedControllerGlyphSelect");
     await photo("controller", `#enhanced [data-category="controller"] .enhanced-subsection-title`, "#enhanced", 620);
-
-    await go("#/settings/integrations");
-    await has("#voidDetails-key");
-    await js(`(() => { document.querySelector("#voidDetails-key").value = "0123456789abcdef0123456789abcdef"; document.querySelector("#voidDetails-save").click(); })()`);
-    await has("#voidDetails-remove");
-    await go("#/detail/movie/tt10000012");
-    await has("#voidDetails .similar a");
-    await sleep(1500);
-    fs.writeFileSync(path.join(docs, "details.jpg"), (await win.webContents.capturePage()).resize({ width: 1600, quality: "best" }).toJPEG(86));
-
-    await go("#/settings/enhanced/general");
-    await has("#voidRecap-open");
-    await js(`document.querySelector("#voidRecap-open").click(); 0`);
-    await until(() => js(`document.querySelector("#voidRecapWindow")?.innerText.includes("Gêneros")`), "year");
-    await photo("year", "#voidRecapWindow", "#voidRecapWindow", 900, 0);
 });

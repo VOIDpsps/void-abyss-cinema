@@ -48,17 +48,17 @@
 <tr><td align="center"><sub>A apresentação, na primeira abertura</sub></td><td align="center"><sub>Settings > Temas</sub></td></tr>
 </table>
 
-<img src="docs/details.jpg" alt="A página de um filme com o elenco e os títulos parecidos">
+<img src="docs/details.jpg" alt="A página de um episódio de Foundation, com o elenco e os títulos parecidos logo abaixo">
 
-<sub>Informações dos títulos, com títulos inventados.</sub>
+<sub>Informações dos títulos: o elenco e os parecidos, logo abaixo do episódio. App em inglês. Pôsteres e imagens pertencem aos seus donos.</sub>
 
 **Sua biblioteca**
 - **Seu ano:** horas assistidas, gêneros favoritos e o que você mais viu, com uma imagem para compartilhar.
 - **Episódios novos:** uma notificação do Windows quando sair um episódio das séries da sua biblioteca (desligado por padrão).
 
-<img src="docs/year.jpg" alt="Seu ano: 74 horas assistidas, gêneros favoritos e os cinco títulos mais vistos" width="420">
+<img src="docs/year.jpg" alt="Seu 2026: 186 horas assistidas, 23 filmes e 7 séries, gêneros favoritos e os cinco títulos mais vistos" width="420">
 
-<sub>Seu ano, com títulos inventados.</sub>
+<sub>Seu ano, com uma biblioteca real. App em inglês.</sub>
 
 **Card do Discord, pular e privacidade**
 - **Card do Discord:** nome do episódio, "3 de 13", links, botões e selos próprios.

@@ -48,17 +48,17 @@
 <tr><td align="center"><sub>The welcome, on the first start</sub></td><td align="center"><sub>Settings > Themes</sub></td></tr>
 </table>
 
-<img src="../docs/details.jpg" alt="The page of a movie with its cast and similar titles">
+<img src="../docs/details.jpg" alt="The page of an episode of Foundation, with the cast and similar titles under it">
 
-<sub>Title details, with invented titles.</sub>
+<sub>Title details: the cast and similar titles, right under the episode. Posters and pictures belong to their owners.</sub>
 
 **Your library**
 - **Your year:** hours watched, favorite genres and what you watched the most, with a picture to share.
 - **New episodes:** a Windows notification when an episode of a series in your library comes out (off by default).
 
-<img src="../docs/year.jpg" alt="Your year: 74 hours watched, favorite genres and the five titles watched the most" width="420">
+<img src="../docs/year.jpg" alt="Your 2026: 186 hours watched, 23 movies and 7 series, favorite genres and the five titles watched the most" width="420">
 
-<sub>Your year, in Portuguese and with invented titles.</sub>
+<sub>Your year, with a real library.</sub>
 
 **Discord card, skipping and privacy**
 - **Discord card:** episode name, "3 of 13", links, buttons and its own badges.
