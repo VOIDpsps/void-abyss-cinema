@@ -15,6 +15,26 @@ onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until
     const row = '[class*="continue-watching-row"]';
     const lib = { library_recent: JSON.stringify({ uid: null, items }) };
 
+    await step("our icon in the corner, with the menu on either side; Stremio's logo in its sign-in", async () => {
+        const drawn = (sel) => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? getComputedStyle(e).content.slice(0, 20) : null; })()`);
+        for (const topMenu of [false, true]) {
+            await startWith({ ...lib, ...look({ wideCovers: true, coverInfo: true, topMenu }), voidWelcome: "1", currentTheme: topMenu ? "void:pink-light" : "void:void-dark" });
+            await board();
+            assert.match(await drawn('[class*="logo-container"] > img'), /^url\("data:image\/png/);
+            await sleep(500);
+            await shot(`symbol-${topMenu ? "top" : "side"}`);
+        }
+        // What only shows for a moment or to supporters, put on the page by hand
+        await js(`document.body.insertAdjacentHTML("beforeend", '<div id="probe"><div class="buffering-a"><img class="logo-a fallback-a"></div><div class="web-update-screen-a"><img class="logo-a"></div><a class="brand-a" href="#/"><img class="symbol-a"></a><div class="prompt-a"><img class="mark-a"></div><div class="buffering-a"><img id="title" class="logo-a"></div></div>'); 0`);
+        for (const sel of [".fallback-a", ".web-update-screen-a img", ".symbol-a"]) assert.match(await drawn(sel), /^url\(/, sel);
+        for (const sel of [".mark-a", "#title"]) assert.equal(await drawn(sel), "normal", sel);
+        await js(`document.querySelector("#probe").remove(); 0`);
+        await go("#/intro");
+        await until(() => js(`!!document.querySelector('[class*="intro-container"] img[class*="logo"]')`), "sign-in");
+        assert.equal(await drawn('[class*="intro-container"] img[class*="logo"]'), "normal");
+        await sleep(500);
+        await shot("symbol-intro");
+    });
     await step("the welcome opens on the first start, and only once", async () => {
         await startWith({ ...lib, voidWelcome: null, voidLook: null });
         await board();

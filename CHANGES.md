@@ -9,6 +9,7 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - **Installer:** you choose the folder. It installs for your user only, so neither installing nor updating asks for an administrator. Updates stay in the folder you already have.
 - **Folder of the prepared episodes:** in Settings > Player, with the free space of that drive in sight. If the drive is not connected, the app says so and does not fill another one.
 - **Folder of the streaming cache:** in Settings > Streaming Server, with the free space in sight and an offer to delete what stayed in the old folder. It works with the Stremio Service of today; when a newer streaming server brings Stremio's own option, that one takes its place, also with a whole drive.
+- **Our icon** in the corner of the app, while a video loads and when the interface updates, instead of Stremio's. The sign-in keeps Stremio's logo, because that is whose account it is.
 - **Credits in Settings:** who makes this app first, and right below, whose work it starts from. In the 7 languages.
 
 **Safer**

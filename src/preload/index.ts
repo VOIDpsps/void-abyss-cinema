@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webFrame } from "electron";
 import DiscordPresence from "../core/DiscordPresence";
 import { discordTracker } from "./ui/discordTracker";
 import { setupMenus } from "../fork/menus";
+import { setupSymbol } from "../fork/symbol";
 import { setupProfileMenu } from "../fork/profileMenu";
 import { setupSkip } from "../skip/player";
 import { setupPauseInTray } from "../fork/pauseInTray";
@@ -64,6 +65,7 @@ import { setupControllerBadges } from "./ui/controller/controllerBadges";
 import { ControllerHostAdapter, HostControllerEvent } from "../interfaces/ControllerTypes";
 
 // Install Stremio Native Shell IPC + Zero-Copy SharedTexture Canvas receiver BEFORE Stremio Web boots.
+setupSymbol(); // before the page is drawn
 installProfileStorageSyncBridge();
 const embeddedMpvActive = setupMpvShellBridge();
 if (embeddedMpvActive) {
