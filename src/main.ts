@@ -24,6 +24,7 @@ import StremioService from "./utils/StremioService";
 import { WindowStateManager } from "./utils/WindowState";
 import { interfaceZoom } from "./utils/InterfaceZoom";
 import { hideWindow } from "./utils/WindowHide";
+import { keepWindowOnStremio } from "./utils/navigationGuard";
 import { configureWindowFullscreen, isWindowFullscreen, setWindowFullscreen } from "./utils/WindowFullscreen";
 import { setupPluginSettingsAPI } from "./controllers/api/SettingsApiController";
 import { setupPluginAlertAPI } from "./controllers/api/AlertApiController";
@@ -32,7 +33,6 @@ import { setupWindowTransparency } from "./controllers/transparencyController";
 import { gpuController } from "./controllers/gpuController";
 import { updateController } from "./controllers/updateController";
 import { externalPlayerController, openExternalUrlOrPlaylist } from "./controllers/externalPlayerController";
-import { keepOnStremio } from "./fork/navigation";
 import { mpvPlayerController } from "./controllers/mpvPlayerController";
 import { pipController } from "./controllers/pipController";
 import { setupServiceController, isAutokillServiceEnabled, terminateStremioServiceIfEnabled } from "./controllers/serviceController";
@@ -258,6 +258,7 @@ async function createWindow(beforeLoad?: () => Promise<void>) {
     mpvPlayerController.attachWindow(mainWindow);
     subtitleProxyController.installWebRequestHook(mainWindow.webContents.session);
     testBridgeController.attachWindow(mainWindow);
+    keepWindowOnStremio(mainWindow, openExternalUrlOrPlaylist);
     mainWindow.webContents.on('did-finish-load', () => {
         if (mainWindow && !mainWindow.isDestroyed()) {
             interfaceZoom.applySavedZoomOnLoad(mainWindow);
@@ -273,8 +274,6 @@ async function createWindow(beforeLoad?: () => Promise<void>) {
             }
         });
     }
-
-    keepOnStremio(mainWindow, openExternalUrlOrPlaylist);
 
     // Opens links in external browser instead of opening them in the Electron app.
     mainWindow.webContents.setWindowOpenHandler((edata: any) => {

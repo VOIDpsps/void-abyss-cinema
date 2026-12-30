@@ -246,17 +246,17 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
         </div>
     `;
     const mpvConfigInput = mpvConfigOption.querySelector<HTMLInputElement>("#mpvConfigLocationInput")!;
-    const commitMpvConfigPath = () => {
-        const value = mpvConfigInput.value.trim();
-        mpvConfigInput.value = value;
-        mpvPlayerAPI.setMpvConfigLocation(value).catch(() => {});
-    };
-    mpvConfigInput.addEventListener("change", commitMpvConfigPath);
+    mpvConfigInput.addEventListener("change", async () => {
+        const { status, location } = await mpvPlayerAPI.setMpvConfigLocation(mpvConfigInput.value);
+        mpvConfigInput.value = location;
+        if (status === "invalid") {
+            void Helpers.createToast("mpv-config-error", "File Not Found", "Enter the full path to an existing mpv.conf file, or use Browse.", "fail", 4000);
+        }
+    });
     mpvConfigInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
             e.preventDefault();
-            commitMpvConfigPath();
-            mpvConfigInput.blur();
+            mpvConfigInput.blur(); // Saves it, through the change event
         }
     });
     const mpvConfigBrowseBtn = createButton({
@@ -330,7 +330,7 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
         preloadAPI.getCacheInfo().then(({ count, totalBytes, folder, available, freeBytes }) => {
             preloadLocationDesc.textContent = available
                 ? `Preloaded episodes are saved in ${folder}${freeBytes === null ? "" : ` (${formatBytes(freeBytes)} free)`}`
-                : `${folder} can't be found, so episodes won't be preloaded. Connect the drive or choose another folder.`;
+                : `${folder} can't be used, so episodes won't be preloaded. Connect its drive, or choose the folder again.`;
             preloadCacheDesc.textContent = count === 0
                 ? "No episodes currently cached (auto-cleaned after watching)."
                 : `${count} ${count === 1 ? "episode" : "episodes"} cached (${formatBytes(totalBytes)}).`;

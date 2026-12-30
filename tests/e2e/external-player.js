@@ -21,6 +21,9 @@ setTimeout(() => process.exit(0), 9000);`, { mode: 0o755 });
     const stream = zlib.deflateSync(JSON.stringify({ url: "https://video.example/film.mp4", name: "Test" })).toString("base64");
     const meta = "https://v3-cinemeta.strem.io/manifest.json";
     const address = `#/player/${enc(stream)}/${enc("https://addon.example/manifest.json")}/${enc(meta)}/movie/tt10000010/tt10000010`;
+    // A player chosen in an older version is confirmed once, outside the page
+    const asked = [];
+    require("electron").dialog.showMessageBox = async (...args) => { asked.push(args.at(-1).detail); return { response: 0 }; };
     const saved = () => js(`JSON.parse(localStorage.getItem("library_recent") ?? "{}")?.items?.tt10000010?.state ?? null`);
 
     await step("closing VLC saves the position in the library", async () => {
@@ -39,5 +42,7 @@ setTimeout(() => process.exit(0), 9000);`, { mode: 0o755 });
         await go(address);
         const args = await until(() => fs.existsSync(path.join(dir, "args")) && JSON.parse(fs.readFileSync(path.join(dir, "args"), "utf8")), "VLC");
         assert.ok(args.includes("--start-time=1500"), args.join(" "));
+        assert.equal(asked.length, 1);
+        assert.ok(asked[0].startsWith(vlc), asked[0]);
     });
 });

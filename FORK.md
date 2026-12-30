@@ -101,8 +101,6 @@ What the app adds follows the language of Stremio's interface (`forkLang`); only
 
 Plugins run in Stremio's page, and the app gives that page a player, downloads and settings. So:
 
-- `navigation.ts`: the window never shows another site; links open in the browser.
-- `downloadRules.ts`: downloads are only videos and subtitles, in the downloads folder or in one the person chose or agreed to.
 - `checkDownload.ts`: the installer of Stremio Service is compared with the checksum GitHub publishes.
 - `pluginNotice.ts`: the notice about plugins in Settings.
 

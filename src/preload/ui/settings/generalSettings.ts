@@ -1,7 +1,6 @@
 import { ipcRenderer } from "electron";
 import { CLASSES, FILE_EXTENSIONS, IPC_CHANNELS, PLAYER_PATH_STORAGE_KEY, STORAGE_KEYS } from "../../../constants";
-import { type ExternalPlayer } from "../../../interfaces/ExternalPlayerTypes";
-import { isVideoPlayer } from "../../../interfaces/PlayerEnhancements";
+import { type ExternalPlayer, type PlayerPaths } from "../../../interfaces/ExternalPlayerTypes";
 import DiscordPresence from "../../../core/DiscordPresence";
 import Updater from "../../../core/Updater";
 import Helpers from "../../../utils/Helpers";
@@ -23,10 +22,9 @@ import { externalPlayerAPI } from "../../api/externalPlayer";
 import { alertAPI } from "../../api/alert";
 import { controllerEngine } from "../controller/controllerEngine";
 import { loadControllerConfig } from "../controller/controllerConfig";
-import { setAudioModeState } from "../player/audioControls";
-import { setSubtitleFontState, setSubtitleFontOverrideAssState } from "../player/subtitleFontControl";
 import { setAutoPreloadPrefsState } from "../player/nextEpisodePreloader";
 import { createButton, createSelectOption, createSliderOption, createToggleOption, updateSliderProgress } from "../../../components/ui-controls/uiControls";
+import { settingsBuilder } from "./settingsBuilder";
 
 const logger = getLogger("GeneralSettings");
 let zoomListenerBound = false;
@@ -47,9 +45,6 @@ const BACKUP_STORAGE_KEYS: readonly string[] = [
     STORAGE_KEYS.INCLUDE_PREVIEW_UPDATES,
     STORAGE_KEYS.AUTOKILL_SERVICE,
     STORAGE_KEYS.EXTERNAL_PLAYER,
-    STORAGE_KEYS.EXTERNAL_PLAYER_VLC_PATH,
-    STORAGE_KEYS.EXTERNAL_PLAYER_MPV_PATH,
-    STORAGE_KEYS.EXTERNAL_PLAYER_POTPLAYER_PATH,
     STORAGE_KEYS.CLOSE_TO_TRAY,
     STORAGE_KEYS.LIST_COLUMNS,
     STORAGE_KEYS.LIST_WIDTH,
@@ -60,7 +55,7 @@ function showToast(id: string, title: string, message: string, status: "success"
     void Helpers.createToast(id, title, message, status, 4000);
 }
 
-function collectBackupPayload(): { localStorage: Record<string, string>; pluginSettings: Record<string, unknown> } {
+async function collectBackupPayload(): Promise<{ localStorage: Record<string, string>; pluginSettings: Record<string, unknown> }> {
     const ls: Record<string, string> = {};
     const pluginSettings: Record<string, unknown> = {};
 
@@ -86,6 +81,13 @@ function collectBackupPayload(): { localStorage: Record<string, string>; pluginS
         logger.warn(`Failed to collect localStorage settings for export: ${err}`);
     }
 
+    const playerPaths = await externalPlayerAPI.getCustomPlayerPaths();
+    for (const [player, savedPath] of Object.entries(playerPaths)) {
+        const storageKey = PLAYER_PATH_STORAGE_KEY[player];
+        const path = savedPath ?? localStorage.getItem(storageKey);
+        if (path) ls[storageKey] = path;
+    }
+
     return { localStorage: ls, pluginSettings };
 }
 
@@ -107,23 +109,20 @@ function syncToggleElement(id: string, checked: boolean): void {
     el.setAttribute("aria-checked", checked ? "true" : "false");
 }
 
-function applyImportedPayload(
+async function applyImportedPayload(
     importedLs: Record<string, unknown> | null | undefined,
     importedPluginSettings: Record<string, unknown> | null | undefined,
     importedAppSettings: Record<string, unknown> | null | undefined
-): void {
+): Promise<void> {
     const allowedKeys = new Set(BACKUP_STORAGE_KEYS);
 
     if (importedLs && typeof importedLs === "object") {
-        // Clear optional path keys omitted from the imported backup so stale paths do not linger
-        for (const pathKey of [
-            STORAGE_KEYS.EXTERNAL_PLAYER_VLC_PATH,
-            STORAGE_KEYS.EXTERNAL_PLAYER_MPV_PATH,
-            STORAGE_KEYS.EXTERNAL_PLAYER_POTPLAYER_PATH,
-        ]) {
-            if (!(pathKey in importedLs)) {
-                try { localStorage.removeItem(pathKey); } catch { /* ignore */ }
-            }
+        // Paths omitted from the backup are cleared so stale ones do not linger; new ones need confirmation
+        for (const [player, pathKey] of Object.entries(PLAYER_PATH_STORAGE_KEY)) {
+            const path = importedLs[pathKey];
+            const result = await externalPlayerAPI.setCustomPlayerPath(player, typeof path === "string" ? path : "");
+            if (result.status === "invalid") logger.warn(`Skipped the imported ${player} path: not a usable player.`);
+            try { localStorage.removeItem(pathKey); } catch { /* ignore */ }
         }
 
         for (const [key, value] of Object.entries(importedLs)) {
@@ -166,20 +165,6 @@ function applyImportedPayload(
         }
         if (typeof importedAppSettings.transparency === "boolean") {
             setTransparencyStatusCache(importedAppSettings.transparency);
-        }
-        const playerSettings = importedAppSettings.playerSettings as Record<string, unknown> | undefined;
-        if (playerSettings && typeof playerSettings === "object" && playerSettings.audioMode !== undefined) {
-            setAudioModeState(playerSettings.audioMode);
-        }
-        if (playerSettings && typeof playerSettings === "object" && playerSettings.subFont !== undefined) {
-            setSubtitleFontState(typeof playerSettings.subFont === "string" ? playerSettings.subFont : null);
-        }
-        if (playerSettings && typeof playerSettings === "object" && typeof playerSettings.subFontOverrideAss === "boolean") {
-            setSubtitleFontOverrideAssState(playerSettings.subFontOverrideAss);
-        }
-        const videoPlayerSelect = document.getElementById("videoPlayerSelect") as HTMLSelectElement | null;
-        if (videoPlayerSelect && isVideoPlayer(playerSettings?.videoPlayer)) {
-            videoPlayerSelect.value = playerSettings.videoPlayer;
         }
         if (importedAppSettings.autoPreload && typeof importedAppSettings.autoPreload === "object") {
             setAutoPreloadPrefsState(importedAppSettings.autoPreload);
@@ -237,25 +222,29 @@ function applyImportedPayload(
     const extPlayer = (localStorage.getItem(STORAGE_KEYS.EXTERNAL_PLAYER) ?? "disabled") as ExternalPlayer;
     const dropdown = document.getElementById("external-player-dropdown") as HTMLSelectElement | null;
     if (dropdown) dropdown.value = extPlayer;
-    const pathBindings: Array<[string, string, string, string]> = [
-        ["vlc-path-option", "external-player-vlc-path", STORAGE_KEYS.EXTERNAL_PLAYER_VLC_PATH, "vlc"],
-        ["mpv-path-option", "external-player-mpv-path", STORAGE_KEYS.EXTERNAL_PLAYER_MPV_PATH, "mpv"],
-        ["potplayer-path-option", "external-player-potplayer-path", STORAGE_KEYS.EXTERNAL_PLAYER_POTPLAYER_PATH, "potplayer"],
+    const customPaths = await externalPlayerAPI.getCustomPlayerPaths();
+    const pathBindings: Array<[string, string, keyof typeof customPaths]> = [
+        ["vlc-path-option", "external-player-vlc-path", "vlc"],
+        ["mpv-path-option", "external-player-mpv-path", "mpv"],
+        ["potplayer-path-option", "external-player-potplayer-path", "potplayer"],
     ];
-    for (const [rowId, inputId, storageKey, name] of pathBindings) {
+    for (const [rowId, inputId, name] of pathBindings) {
         const row = document.getElementById(rowId);
         if (row) row.style.display = extPlayer === name ? "" : "none";
         const input = document.getElementById(inputId) as HTMLInputElement | null;
-        if (input) input.value = localStorage.getItem(storageKey) ?? "";
+        if (input) input.value = customPaths[name] ?? "";
     }
 
+    // The main process has already saved the imported player settings
+    settingsBuilder.rebuildCategory("player");
+    settingsBuilder.reloadListLayout();
     void controllerEngine.updateConfig(loadControllerConfig()).catch(() => {
         // ignore controller reload errors
-    });
+    }).then(() => settingsBuilder.rebuildCategory("controller"));
 }
 
 async function exportEnhancedSetup(): Promise<void> {
-    const payload = collectBackupPayload();
+    const payload = await collectBackupPayload();
     const result = await ipcRenderer.invoke(IPC_CHANNELS.EXPORT_SETTINGS, payload) as {
         ok: boolean;
         cancelled?: boolean;
@@ -291,7 +280,7 @@ async function importEnhancedSetup(): Promise<void> {
     };
 
     if (result?.ok) {
-        applyImportedPayload(result.localStorage, result.pluginSettings, result.appSettings);
+        await applyImportedPayload(result.localStorage, result.pluginSettings, result.appSettings);
         showToast(
             "settings-import",
             "Setup Imported",
@@ -310,9 +299,6 @@ async function importEnhancedSetup(): Promise<void> {
 
 export function buildGeneralCategoryContent(category: HTMLElement): void {
     const currentExternalPlayer = (localStorage.getItem(STORAGE_KEYS.EXTERNAL_PLAYER) ?? "disabled") as ExternalPlayer;
-    const vlcCustomPath = localStorage.getItem(STORAGE_KEYS.EXTERNAL_PLAYER_VLC_PATH) ?? "";
-    const mpvCustomPath = localStorage.getItem(STORAGE_KEYS.EXTERNAL_PLAYER_MPV_PATH) ?? "";
-    const potplayerCustomPath = localStorage.getItem(STORAGE_KEYS.EXTERNAL_PLAYER_POTPLAYER_PATH) ?? "";
 
     // Close to system tray
     const { row: trayRow, setChecked: setTrayChecked } = createToggleOption({
@@ -430,9 +416,7 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
         rowId: string,
         inputId: string,
         label: string,
-        storageKey: string,
-        playerName: string,
-        initialValue: string,
+        player: keyof PlayerPaths,
         visible: boolean
     ): HTMLElement => {
         const opt = document.createElement("div");
@@ -449,16 +433,26 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
             </div>
         `;
         const input = opt.querySelector<HTMLInputElement>(`#${inputId}`)!;
-        input.value = initialValue;
-        input.addEventListener("change", () => {
-            const value = input.value.trim();
-            if (value) {
-                localStorage.setItem(storageKey, value);
-                logger.info(`Custom ${playerName} path set to: ${value}`);
-            } else {
-                localStorage.removeItem(storageKey);
-                logger.info(`Custom ${playerName} path cleared, using auto-detect`);
+        const legacyKey = PLAYER_PATH_STORAGE_KEY[player];
+        const showSavedPath = async () => {
+            const saved = await externalPlayerAPI.getCustomPlayerPaths();
+            // A path from an older version is confirmed the next time the player is used
+            input.value = saved[player] ?? localStorage.getItem(legacyKey) ?? "";
+        };
+        void showSavedPath().catch((err) => logger.error(`Failed to read the ${player} path: ${err}`));
+        input.addEventListener("change", async () => {
+            const result = await externalPlayerAPI.setCustomPlayerPath(player, input.value);
+            if (result.status === "saved") {
+                localStorage.removeItem(legacyKey);
+            } else if (result.status === "invalid") {
+                showToast(
+                    "external-player-path-err",
+                    "Invalid Player Path",
+                    "Choose an existing VLC, mpv or PotPlayer program on this computer. Network paths are not supported.",
+                    "fail"
+                );
             }
+            await showSavedPath();
         });
         return opt;
     };
@@ -467,27 +461,21 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
         "vlc-path-option",
         "external-player-vlc-path",
         "VLC Path (optional)",
-        STORAGE_KEYS.EXTERNAL_PLAYER_VLC_PATH,
-        "VLC",
-        vlcCustomPath,
+        "vlc",
         currentExternalPlayer === "vlc"
     );
     const mpvPathOption = createPathOption(
         "mpv-path-option",
         "external-player-mpv-path",
         "MPV Path (optional)",
-        STORAGE_KEYS.EXTERNAL_PLAYER_MPV_PATH,
-        "MPV",
-        mpvCustomPath,
+        "mpv",
         currentExternalPlayer === "mpv"
     );
     const potplayerPathOption = createPathOption(
         "potplayer-path-option",
         "external-player-potplayer-path",
         "PotPlayer Path (optional)",
-        STORAGE_KEYS.EXTERNAL_PLAYER_POTPLAYER_PATH,
-        "PotPlayer",
-        potplayerCustomPath,
+        "potplayer",
         currentExternalPlayer === "potplayer"
     );
 
@@ -506,7 +494,9 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
             potplayerPathOption.style.display = selectedValue === "potplayer" ? "" : "none";
 
             if (selectedValue !== "disabled") {
-                const customPath = localStorage.getItem(PLAYER_PATH_STORAGE_KEY[selectedValue]);
+                const customPaths = await externalPlayerAPI.getCustomPlayerPaths();
+                const customPath = customPaths[selectedValue as keyof typeof customPaths]
+                    ?? localStorage.getItem(PLAYER_PATH_STORAGE_KEY[selectedValue]);
                 if (!customPath) {
                     const paths = await externalPlayerAPI.getExternalPlayerPaths();
                     const playerPath = paths[selectedValue as keyof typeof paths];

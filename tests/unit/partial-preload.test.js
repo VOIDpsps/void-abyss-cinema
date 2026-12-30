@@ -67,11 +67,12 @@ async function startSource(t, data) {
 }
 
 function loadControllers(t, userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "partial-preload-test-"))) {
+    let pickedFolder = null;
     const electronMock = {
         app: { getPath: () => userDataDir },
         ipcMain: { handle: () => {}, on: () => {} },
         BrowserWindow: { getAllWindows: () => [] },
-        dialog: {},
+        dialog: { showOpenDialog: async () => ({ canceled: false, filePaths: [pickedFolder] }) },
         shell: {},
     };
     const originalLoad = Module._load;
@@ -89,6 +90,10 @@ function loadControllers(t, userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 
         library: library.default,
         downloads: download.downloadController,
         preload: preload.preloadController,
+        chooseLocation: (folder) => {
+            pickedFolder = folder;
+            return preload.preloadController.chooseLocation(null);
+        },
     };
     env.preload.init(userDataDir);
     env.stop = () => {
@@ -141,8 +146,7 @@ async function fetchBytes(url, range) {
     return { status: res.status, contentRange: res.headers.get("content-range"), body: Buffer.from(await res.arrayBuffer()) };
 }
 
-const cacheFiles = (env) => {
-    const dir = path.join(env.userDataDir, "preload-cache");
+const cacheFiles = (env, dir = path.join(env.userDataDir, "preload-cache")) => {
     return fs.existsSync(dir) ? fs.readdirSync(dir).map((file) => file.replace(/^.*\./, "")).sort() : [];
 };
 
@@ -221,6 +225,39 @@ test("Partial preload: downloads only the start and the index, and plays as the 
     env.preload.markVideoWatched("tt1:1:2");
     env.preload.onPlaybackEof();
     await waitFor(() => cacheFiles(env).length === 0, "the cleanup");
+});
+
+test("Partial preload: both parts go to the chosen folder, and are kept and cleared together", async (t) => {
+    const data = createMp4(60 * MB, 3 * MB);
+    const source = await startSource(t, data);
+    const env = loadControllers(t);
+    const chosen = path.join(env.userDataDir, "My Videos");
+    const chosenCache = path.join(chosen, "voids-abyss-cinema-preload");
+    fs.mkdirSync(chosen);
+    fs.writeFileSync(path.join(chosen, "holiday.mp4.tail"), "mine");
+    await env.chooseLocation(chosen);
+
+    await preloadEpisode(env, `${source.url}/episode.mp4`);
+    await waitFor(isReady(env), "the preload");
+    assert.deepEqual(cacheFiles(env), []);
+    assert.deepEqual(cacheFiles(env, chosenCache), ["head", "tail"]);
+
+    // Same folder in another casing on Windows, then a different one
+    if (process.platform === "win32") await env.chooseLocation(chosen.toUpperCase());
+    env.preload.onDownloadsRestored();
+    assert.deepEqual(cacheFiles(env, chosenCache), ["head", "tail"]);
+    env.preload.setPrefs({ location: "" });
+    assert.deepEqual(cacheFiles(env, chosenCache), ["head", "tail"]);
+
+    const match = env.preload.resolveLocalPlaybackForLoadfile(`${source.url}/episode.mp4`);
+    assert.equal(match?.isPartial, true);
+    const played = await fetchBytes(match.localUrl);
+    assert.ok(played.body.equals(data), "plays as the complete file");
+
+    const cleared = env.preload.clearPreloadCache();
+    assert.deepEqual(cleared, { removedCount: 1, freedBytes: 19 * MB });
+    assert.deepEqual(cacheFiles(env, chosenCache), []);
+    assert.equal(fs.readFileSync(path.join(chosen, "holiday.mp4.tail"), "utf8"), "mine");
 });
 
 test("Partial preload: the rest never comes from another video of the same episode", async (t) => {

@@ -5,6 +5,13 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 ## 0.5.2
 
 - **Details under the covers:** in Discover, the year and rating only showed for titles that were also on the home screen, and after a visit there the lines of the home screen could stop updating. Now every title gets its own.
+- **Importing a backup:** Settings show the imported values right away, without opening the page again.
+
+**Safer**
+- An `mpv.conf` or an external player is only used after you pick it or say yes in a window of the app that plugins cannot answer. If you already had one, you are asked once.
+- What you agreed to is kept by the app itself, out of reach of plugins and backups.
+
+The safety changes and the backup fix come from Stremio Enhanced 1.4.1 and what followed it.
 
 ## 0.5.1
 

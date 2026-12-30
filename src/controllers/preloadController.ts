@@ -3,10 +3,10 @@ import { randomBytes } from 'crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, statfsSync, statSync, unlinkSync, writeFileSync } from 'fs';
 import { basename, isAbsolute, join } from 'path';
 import { IPC_CHANNELS } from '../constants';
-import { allowFolder, isFolderAllowed } from '../fork/downloadRules';
 import { t } from '../i18n/translate';
 import { getLogger } from '../utils/logger';
 import DownloadLibrary, { DownloadMeta } from '../utils/DownloadLibrary';
+import TrustedPaths from '../utils/TrustedPaths';
 import { downloadController, DownloadedParts, DownloadProgress, DownloadRequest, DownloadSource } from './downloadController';
 import {
     AutoPreloadMode,
@@ -61,6 +61,10 @@ interface PreloadCacheEntry {
 /** Every file an entry has on disk. */
 function entryFiles(entry: PreloadCacheEntry): string[] {
     return entry.parts?.tailPath ? [entry.path, entry.parts.tailPath] : [entry.path];
+}
+
+function entrySize(entry: PreloadCacheEntry): number {
+    return entryFiles(entry).reduce((sum, path) => sum + (existsSync(path) ? statSync(path).size : 0), 0);
 }
 
 function deleteEntryFiles(entry: PreloadCacheEntry): void {
@@ -229,11 +233,19 @@ class PreloadController {
         }
     }
 
+    /** Whether the user picked this folder in chooseLocation(). Downloads to any other folder are refused. */
+    private isLocationApproved(location: string): boolean {
+        if (!location) return true;
+        return isAbsolute(location) && TrustedPaths.isDownloadFolderTrusted(join(location, CUSTOM_LOCATION_SUBFOLDER));
+    }
+
     private isLocationAvailable(): boolean {
         const { location } = this.prefs;
         if (!location) return true;
+        // Checked before touching the disk: looking up a network path already contacts its server.
+        if (!this.isLocationApproved(location)) return false;
         try {
-            return isAbsolute(location) && statSync(location).isDirectory();
+            return statSync(location).isDirectory();
         } catch {
             return false;
         }
@@ -343,10 +355,7 @@ class PreloadController {
     public setPrefs(partial: Partial<AutoPreloadPrefs>): AutoPreloadPrefs {
         const prevEnabled = this.prefs.enabled;
         const next = parseAutoPreloadPrefs({ ...this.prefs, ...partial });
-        // Plugins and backups can call this too: a folder is only used after the person picked it
-        if (next.location && next.location !== this.prefs.location && !isFolderAllowed(join(next.location, CUSTOM_LOCATION_SUBFOLDER))) {
-            next.location = this.prefs.location;
-        }
+        if (!this.isLocationApproved(next.location)) next.location = this.prefs.location;
         if (next.location !== this.prefs.location) {
             // Finished episodes stay in the old folder and are still cleaned up through the index.
             // Leftover partial files are not in it, and nothing looks in that folder again.
@@ -384,9 +393,9 @@ class PreloadController {
     public applyPrefsFromBackup(raw: unknown): void {
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
         const restored = parseAutoPreloadPrefs(raw);
-        // The backup may be from before this setting, or from another computer.
+        // The backup may be from before this setting, or from another computer. Only a folder picked on this one is used.
         const hasLocation = typeof (raw as Record<string, unknown>).location === 'string';
-        if (!hasLocation || (restored.location && !(isFolderAllowed(join(restored.location, CUSTOM_LOCATION_SUBFOLDER)) && existsSync(restored.location)))) {
+        if (!hasLocation || !this.isLocationApproved(restored.location) || (restored.location && !existsSync(restored.location))) {
             restored.location = this.prefs.location;
         }
         this.setPrefs(restored);
@@ -410,11 +419,11 @@ class PreloadController {
             const folder = join(chosen, CUSTOM_LOCATION_SUBFOLDER);
             mkdirSync(folder, { recursive: true });
             rmdirSync(mkdtempSync(join(folder, 'write-check-')));
+            TrustedPaths.trustDownloadFolder(folder);
         } catch (err) {
             logger.warn(`Can't use ${chosen} for preloads: ${err}`);
             throw new Error('The app can\'t save files in that folder.');
         }
-        allowFolder(join(chosen, CUSTOM_LOCATION_SUBFOLDER));
         return this.setPrefs({ location: chosen });
     }
 
@@ -428,7 +437,7 @@ class PreloadController {
         for (const entry of this.cacheEntries) {
             if (!existsSync(entry.path)) continue;
             try {
-                totalBytes += entryFiles(entry).reduce((sum, path) => sum + statSync(path).size, 0);
+                totalBytes += entrySize(entry);
                 count += 1;
             } catch {
                 // Ignore missing file
@@ -452,7 +461,7 @@ class PreloadController {
             DownloadLibrary.unregisterTempFile(entry.token);
             if (existsSync(entry.path)) {
                 try {
-                    const size = statSync(entry.path).size;
+                    const size = entrySize(entry);
                     unlinkSync(entry.path);
                     deleteEntryFiles(entry);
                     freedBytes += size;
@@ -1039,7 +1048,7 @@ class PreloadController {
     }
 
     private cleanupOrphanedCacheFiles(): void {
-        if (!existsSync(this.preloadCacheDir)) return;
+        if (!this.isLocationAvailable() || !existsSync(this.preloadCacheDir)) return;
         // The same folder can be chosen again with different casing on Windows
         const key = (path: string) => (process.platform === 'win32' ? path.toLowerCase() : path);
         const inUse = new Set(
