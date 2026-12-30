@@ -149,7 +149,7 @@ jobs:
           cat result.txt
           found="$(grep ' FOUND$' result.txt || true)"
           grep -q '^control/eicar.txt: .* FOUND$\|/control/eicar.txt: .* FOUND$' result.txt || { echo "::error::ClamAV did not work: it did not detect the test file (exit $code)"; exit 1; }
-          if grep -v 'control/eicar.txt: ' <<< "$found" | grep -q .; then echo "::error::ClamAV found something in the app"; exit 1; fi
+          if [ -n "$(grep -v 'control/eicar.txt: ' <<< "$found")" ]; then echo "::error::ClamAV found something in the app"; exit 1; fi
           [ "$code" = 1 ] || { echo "::error::ClamAV did not work: exit $code"; exit 1; }
           scanned="$(sed -n 's/^Scanned files: //p' result.txt)"
           [ "$scanned" = "$((FILES + 1))" ] || { echo "::error::ClamAV did not work: it scanned $scanned files, not $((FILES + 1))"; exit 1; }
