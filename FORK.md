@@ -52,6 +52,8 @@ Afterwards: `npm run setup && npm run dist && npm test && npm run test:e2e:card`
 4. Review the draft in *Releases* and press *Publish*. Installed copies are offered the update from then on.
 5. winget: in *Actions → winget package*, give the version. It installs, opens and removes the app with winget and leaves the three files of [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) in the run (`node scripts/winget.js X.Y.Z out` writes the same).
 
+The portable file is not made in every build: only while the number in `version` is not out yet, when what goes into the package changed, or by hand (*Actions → Windows build → Run workflow*, on by default). When it is made, it is also opened and closed. Release asks for both files.
+
 *Rehearsal* does all of it with a version that may be out already, and deletes its draft at the end. The rules are in `scripts/release-check.js`, with tests.
 
 Keep the release title as `vX.Y.Z`: the app reads the version from it.
