@@ -37,11 +37,15 @@ jobs:
           # timing and fails now and then on a busy machine: it gets three tries. The others get one.
           flaky=tests/unit/features-risks.test.js
           node --test $(ls tests/unit/*.test.js | grep -v "$flaky")
-          for try in 1 2 3; do
-            if node --test "$flaky"; then exit 0; fi
-            echo "::warning::$flaky failed (try $try of 3)"
-          done
-          exit 1
+          node scripts/retry.js --tries 3 --known "it interrupts a download at a moment that depends on the machine" features-risks -- node --test "$flaky"
+      # How the tests that may be repeated went. Release asks for it: no record is not a good record
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-record
+          path: test-record.jsonl
+          if-no-files-found: warn
+          overwrite: true
       - run: node ./scripts/pinned-binaries.js
       - name: Card and skipping in the real app, embedded mpv
         run: npm run test:e2e:card -- --mpv

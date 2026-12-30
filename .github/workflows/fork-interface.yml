@@ -67,9 +67,8 @@ jobs:
           failed=""
           for test in look themes menus language details year minimize external accessibility; do
             echo "::group::$test"
-            # A second try only for a slow machine; a real failure fails twice
-            xvfb-run -a -s "-screen 0 1600x1000x24" npm run "test:e2e:$test" ||
-              xvfb-run -a -s "-screen 0 1600x1000x24" npm run "test:e2e:$test" || failed="$failed $test"
+            # A second try only for a slow machine. It leaves a warning: a real defect can come and go
+            node scripts/retry.js "$test" -- xvfb-run -a -s "'-screen 0 1600x1000x24'" npm run "test:e2e:$test" || failed="$failed $test"
             echo "::endgroup::"
           done
           if [ -n "$failed" ]; then echo "::error::Failed:$failed"; exit 1; fi
@@ -82,8 +81,15 @@ jobs:
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=none && pactl set-default-sink none
           # The others need an account, or an option that is on another page here
-          xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:e2e:plugin-api ||
-            xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:e2e:plugin-api
+          TEST_RECORD=weekly.jsonl node scripts/retry.js plugin-api -- xvfb-run -a -s "'-screen 0 1600x1000x24'" npm run test:e2e:plugin-api
+      # Release asks for it: no record is not a good record
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-record
+          path: app/test-record.jsonl
+          if-no-files-found: warn
+          overwrite: true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
