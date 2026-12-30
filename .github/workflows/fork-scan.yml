@@ -73,7 +73,7 @@ jobs:
           }
           $hashes = @(Get-ChildItem new -Recurse -Filter *.exe | Sort-Object Name | ForEach-Object { [ordered]@{ name = $_.Name; sha256 = (Get-FileHash $_.FullName).Hash.ToLower() } })
           if (-not $hashes) { throw 'There is nothing to scan.' }
-          "hashes=$(ConvertTo-Json $hashes -Compress -AsArray)" >> $env:GITHUB_OUTPUT
+          "hashes=$(ConvertTo-Json $hashes -Compress)" >> $env:GITHUB_OUTPUT
           "files=$((Get-Content new.txt).Count)" >> $env:GITHUB_OUTPUT
           if (Test-Path old.txt) { Compare-Object (Get-Content old.txt) (Get-Content new.txt) | Sort-Object { $_.InputObject.Substring(66) } | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" } }
           Write-Host 'Not signed or invalid:'
