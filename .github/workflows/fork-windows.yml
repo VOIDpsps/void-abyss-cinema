@@ -11,6 +11,15 @@ on:
         default: true
   push:
     branches: [main]
+    # Texts and pictures of the project's page, which nothing in the app, its package or its tests reads.
+    # By name, so that a text anywhere else (licenses, src, tests...) still counts. A push that also
+    # changes something else runs everything
+    paths-ignore: ['*.md', '.github/*.md', '.github/ISSUE_TEMPLATE/**', 'docs/**']
+
+# Only a push takes the place of an older push. Runs by hand have a group of their own
+concurrency:
+  group: windows-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

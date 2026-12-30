@@ -56,6 +56,8 @@ The portable file is not made in every build: only while the number in `version`
 
 *Rehearsal* does all of it with a version that may be out already, and deletes its draft at the end. The rules are in `scripts/release-check.js`, with tests.
 
+A push that only changes texts or pictures of the project's page does not run the workflows (`paths-ignore`; a test checks that nothing in the app reads them), and a newer push cancels the older one that is still running. Neither touches Release, the scan, winget, the weekly check or what is started by hand, and Release only takes builds that have finished.
+
 Keep the release title as `vX.Y.Z`: the app reads the version from it.
 
 ## Installing the dependencies

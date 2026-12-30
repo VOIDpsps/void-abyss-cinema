@@ -56,3 +56,21 @@ test("the files are both, and the ones scanned", () => {
     assert.match(filesProblem("1.2.3", [setup, portable], [setup]), /not the files/);
     assert.match(filesProblem("1.2.3", [], []), /none/);
 });
+
+test("what the workflows skip is not part of the app, its package or its tests", () => {
+    const fs = require("node:fs"), path = require("node:path"), { execFileSync } = require("node:child_process");
+    const root = path.resolve(__dirname, "../..");
+    const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+    const skipped = ["fork-windows", "fork-interface"].map((f) => /paths-ignore: \[(.*)\]/.exec(read(`.github/workflows/${f}.yml`))[1]);
+    assert.equal(skipped[0], skipped[1]);
+    assert.equal(skipped[0], "'*.md', '.github/*.md', '.github/ISSUE_TEMPLATE/**', 'docs/**'");
+    // Nothing that is packed, copied or run mentions them, except in addresses, comments and messages
+    const files = execFileSync("git", ["ls-files", "src", "scripts", "build", "assets", "copyComponents.js", "package.json"], { cwd: root, encoding: "utf8" }).trim().split("\n");
+    for (const file of files.filter((f) => /\.(js|ts|json|nsh|ps1|html)$/.test(f))) {
+        for (const line of read(file).split("\n")) {
+            if (!/["'`/](docs\/|[\w.-]+\.md\b)/.test(line) || /https?:\/\//.test(line)) continue;
+            // Release reads the notes from the commit it releases, not from a build
+            assert.ok(file === "scripts/release-check.js", `${file}: ${line.trim()}`);
+        }
+    }
+});

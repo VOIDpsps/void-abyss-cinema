@@ -12,12 +12,21 @@ on:
         default: false
   push:
     branches: [main]
+    # Texts and pictures of the project's page, which nothing in the app, its package or its tests reads.
+    # By name, so that a text anywhere else (licenses, src, tests...) still counts. A push that also
+    # changes something else runs everything
+    paths-ignore: ['*.md', '.github/*.md', '.github/ISSUE_TEMPLATE/**', 'docs/**']
   schedule:
     - cron: '17 11 * * 1'
 
 env:
   STREMIO_WEB: e5a556f9b4b08bdcc61583029b44ae2835f7e5dd # raise it after a weekly run passes with a newer one
   WEEKLY: ${{ github.event_name == 'schedule' || inputs.weekly }}
+
+# Only a push takes the place of an older push. Runs by hand and the weekly one have a group of their own
+concurrency:
+  group: interface-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
