@@ -2,7 +2,7 @@
 // A version must not be prepared from anything but good, finished results of its own commit.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { BUILD, INTERFACE, runProblem, newest, repeats, filesProblem } = require("../../scripts/release-check.js");
+const { BUILD, INTERFACE, runProblem, newest, repeats, scannedFiles, filesProblem } = require("../../scripts/release-check.js");
 const { judge } = require("../../scripts/retry.js");
 
 const sha = "a".repeat(40);
@@ -55,6 +55,14 @@ test("the files are both, and the ones scanned", () => {
     assert.match(filesProblem("1.2.3", [setup, portable], [setup, { ...portable, sha256: "3" }]), /not the files/);
     assert.match(filesProblem("1.2.3", [setup, portable], [setup]), /not the files/);
     assert.match(filesProblem("1.2.3", [], []), /none/);
+});
+
+test("what the scan returns has to be a plain list", () => {
+    const file = { name: "a.exe", sha256: "0".repeat(64) };
+    assert.deepEqual(scannedFiles(JSON.stringify([file])), [file]);
+    for (const text of [undefined, "", "[]", "{}", "null", JSON.stringify(file), JSON.stringify([[file]]), JSON.stringify([{ name: "a.exe" }]), JSON.stringify([{ ...file, sha256: "1" }])]) {
+        assert.equal(scannedFiles(text), null, String(text));
+    }
 });
 
 test("what the workflows skip is not part of the app, its package or its tests", () => {

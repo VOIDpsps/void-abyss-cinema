@@ -46,6 +46,14 @@ function repeats(what, text, sha) {
 	return { block, notes, missing };
 }
 
+/** What the scan returned, or null when it is not a plain list of names and hashes. */
+function scannedFiles(text) {
+	try {
+		const files = JSON.parse(text).map(({ name, sha256: hash }) => ({ name, sha256: hash }));
+		return files.length && files.every((f) => typeof f.name === "string" && /^[0-9a-f]{64}$/.test(f.sha256)) ? files : null;
+	} catch { return null; }
+}
+
 /** The files have to be exactly the ones expected and the ones scanned. */
 function filesProblem(version, found, scanned) {
 	const expected = fileNames(version).sort();
@@ -55,7 +63,7 @@ function filesProblem(version, found, scanned) {
 	return null;
 }
 
-module.exports = { BUILD, INTERFACE, fileNames, runProblem, newest, repeats, filesProblem };
+module.exports = { BUILD, INTERFACE, fileNames, runProblem, newest, repeats, scannedFiles, filesProblem };
 if (require.main !== module) return;
 
 const repo = process.env.GITHUB_REPOSITORY;
@@ -126,10 +134,10 @@ function files() {
 	const problems = [];
 	if (DEFENDER !== "success") problems.push(`Microsoft Defender: "${DEFENDER || "no result"}".`);
 	if (CLAMAV !== "success") problems.push(`ClamAV: "${CLAMAV || "no result"}".`);
-	if (!HASHES) problems.push("The scan did not say which files it saw.");
 	if (problems.length) fail(problems);
 	const found = fs.readdirSync("files").map((name) => ({ name, sha256: sha256(path.join("files", name)) }));
-	const problem = filesProblem(VERSION, found, JSON.parse(HASHES).map(({ name, sha256: hash }) => ({ name, sha256: hash })));
+	const scanned = scannedFiles(HASHES);
+	const problem = scanned ? filesProblem(VERSION, found, scanned) : "The scan did not say clearly which files it saw.";
 	if (problem) problems.push(problem);
 	run("git", "fetch", "--quiet", "origin", "main");
 	const changed = appChanged(SHA, "FETCH_HEAD");
