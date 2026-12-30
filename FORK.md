@@ -46,6 +46,7 @@ Afterwards: `npm ci && npm run dist && npm test && npm run test:e2e:card`.
 2. Test the files of that run on a real PC. *Scan Windows build* checks them for viruses.
 3. In *Actions → Release → Run workflow*, give the number of that run (in its address). It creates a **draft** release with exactly those files and `SHA256SUMS.txt`.
 4. Review the draft in *Releases* and press *Publish*. Installed copies are offered the update from then on.
+5. winget: in *Actions → winget package*, give the version. It installs, opens and removes the app with winget and leaves the three files of [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) in the run (`node scripts/winget.js X.Y.Z out` writes the same).
 
 Keep the release title as `vX.Y.Z`: the app reads the version from it.
 
