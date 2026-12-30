@@ -18,7 +18,9 @@ async function until(fn, label, ms = 25_000) {
 
 const NAMES = ["Abyssal", "Station Nine", "The Cartographers", "Salt and Rust", "Night Line", "Upstairs Neighbors", "Glass Lighthouse", "Two Winters", "Route 88", "Almost Sunday", "Last Harvest", "Hotel Mirage"];
 const ART = ["#d8643a", "#8fb3a5", "#1f5a63", "#e3b341", "#b24a5c", "#5a628c", "#c4552d", "#7f9db3", "#3e4a2b", "#e58f8a", "#29352f", "#8a5a3a"];
-const metas = (type) => NAMES.map((name, i) => ({ id: `tt${type === "movie" ? 1 : 2}00000${10 + i}`, type, name, poster: `https://images.metahub.space/poster/medium/tt${10 + i}/img`, background: `https://images.metahub.space/background/medium/tt${10 + i}/img`, description: "An invented title, only for this test.", releaseInfo: "2026", imdbRating: "7.7", runtime: "118 min", genres: ["Drama", "Mystery"], links: [{ name: "7.7", category: "imdb", url: "https://imdb.com/title/tt1" }] }));
+/** Long enough to be wider than its column. */
+const LONG = "The Further Adventures of the Last Cartographer";
+const metas = (type, names = NAMES) => names.map((name, i) => ({ id: `tt${type === "movie" ? 1 : 2}00000${10 + i}`, type, name, poster: `https://images.metahub.space/poster/medium/tt${10 + i}/img`, background: `https://images.metahub.space/background/medium/tt${10 + i}/img`, description: "An invented title, only for this test.", releaseInfo: "2026", imdbRating: "7.7", runtime: "118 min", genres: ["Drama", "Mystery"], links: [{ name: "7.7", category: "imdb", url: "https://imdb.com/title/tt1" }] }));
 function picture(kind, n) {
     const c = ART[n % 12], d = ART[(n + 5) % 12];
     if (kind === "logo") return `<svg xmlns="http://www.w3.org/2000/svg" width="${NAMES[n % 12].length * 46}" height="90"><text x="0" y="72" font-family="Arial" font-weight="900" font-size="76" fill="#fff">${NAMES[n % 12]}</text></svg>`;
@@ -49,7 +51,7 @@ function answer(request) {
         // Stremio asks here for the last episodes of the library
         if (url.pathname.includes("/last-videos/")) return json({ metasDetailed: [{ ...metas("series")[2], videos: [1, 2].map((e) => ({ id: `tt20000012:1:${e}`, title: "Spoiler", season: 1, episode: e, released: new Date(Date.now() - (e === 1 ? 30 * 86400_000 : 60_000)).toISOString() })) }] });
         const [, type] = /\/catalog\/(movie|series)\//.exec(url.pathname) ?? [];
-        if (type) return json({ metas: metas(type) });
+        if (type) return json({ metas: metas(type, /\/imdbRating/.test(url.pathname) || type === "movie" ? [...NAMES.slice(0, 7), LONG, ...NAMES.slice(8)] : NAMES) });
         const [, t, id] = /\/meta\/(\w+)\/(tt\d+)/.exec(url.pathname) ?? [];
         // One series has an episode, with a page of its own
         const videos = id === "tt20000012" ? [{ id: `${id}:1:1`, title: "The First Map", season: 1, episode: 1, released: "2025-07-31T00:00:00.000Z", overview: "An invented episode, only for this test.", thumbnail: "https://images.metahub.space/background/medium/tt13/img" }] : undefined;

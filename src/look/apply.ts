@@ -116,9 +116,9 @@ async function readTitles(): Promise<void> {
     stale = false;
     const state = await Helpers._eval(`(async () => {
         const read = (m) => Promise.resolve(core.getState(m)).catch(() => null);
-        const [preview, board, discover] = await Promise.all(["continue_watching_preview", "board", "discover"].map(read));
+        const [preview, board, discover, search] = await Promise.all(["continue_watching_preview", "board", "discover", "search"].map(read));
         const slim = (i) => ({ id: i.id, releaseInfo: i.releaseInfo, imdbRating: i.imdbRating, links: (i.links ?? []).filter((l) => l.category === "imdb") });
-        const pages = [...(board?.catalogs ?? []).flat(), ...(discover?.catalog ?? [])];
+        const pages = [...(board?.catalogs ?? []).flat(), ...(discover?.catalog ?? []), ...(search?.catalogs ?? []).flat()];
         return {
             watching: (preview?.items ?? []).map((i) => ({ id: i._id, type: i.type, state: i.state })),
             titles: pages.flatMap((p) => Array.isArray(p?.content?.content) ? p.content.content.map(slim) : []),
@@ -136,6 +136,8 @@ async function info(): Promise<void> {
     const cards = items("");
     if (!cards.length) return;
     const known = (item: HTMLElement) => {
+        // The library of Stremio has no year or rating: a few titles would have them, by chance
+        if (item.closest('[class*="library-container"]')) return "";
         const id = idOf(item);
         return item.closest('[class*="continue-watching"]') ? watching.get(id) : titles.get(id);
     };

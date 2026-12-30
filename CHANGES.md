@@ -25,6 +25,7 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - Electron 45.8.3.
 
 **Fixed**
+- **Details under the covers:** a long title made its whole column wider in Discover and in the Library. The year and rating now also show in Search, and no longer under only a few titles of the Library, where Stremio does not keep them.
 - The windows of the first start (streaming server and Stremio Service) are in the 7 languages, and stay in front of the app.
 
 ## 0.4.2

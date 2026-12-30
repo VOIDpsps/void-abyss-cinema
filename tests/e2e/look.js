@@ -34,7 +34,7 @@ onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until
         await press('[data-choice="topMenu:true"]');
         await shot("welcome-3-on");
         await press(".main");
-        assert.equal(await js(`!!document.querySelector("#voidWelcome")`), false);
+        await until(async () => !await js(`!!document.querySelector("#voidWelcome")`), "the welcome to close");
         assert.deepEqual(JSON.parse(await js(`localStorage.getItem("voidLook")`)), { wideCovers: true, coverInfo: true, topMenu: true });
         await reload();
         await board();
@@ -79,6 +79,29 @@ onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until
             await shot(name);
         });
     }
+    await step("the columns of Discover, Library and Search stay equal, and a page has the line on all or none", async () => {
+        const long = "The Further Adventures of the Last Cartographer";
+        const more = structuredClone(items);
+        more.tt10000010.name = more.tt20000012.name = long;
+        // Stremio only shows the library to who is signed in: an invented account, which nothing answers for
+        const profile = JSON.parse(await js(`localStorage.getItem("profile")`));
+        profile.auth = { key: "invented", user: { _id: "invented", email: "test@example.com", avatar: null, fbId: null, dateRegistered: "2026-01-01T00:00:00Z", lastModified: "2026-01-01T00:00:00Z", trakt: null, premium_expire: null, gdpr_consent: { tos: true, privacy: true, marketing: false, from: "test" } } };
+        await startWith({ profile: JSON.stringify(profile), library: JSON.stringify({ uid: "invented", items: {} }), library_recent: JSON.stringify({ uid: "invented", items: more }), ...look({ wideCovers: true, coverInfo: true, topMenu: true }), voidWelcome: "1", currentTheme: "Default" });
+        await board();
+        const shown = (code) => js(`((cards) => (${code}))([...document.querySelectorAll('[class*="meta-items-container"] [class*="meta-item-container"]')].filter((c) => c.getClientRects().length))`);
+        for (const [page, hash, lines] of [["discover", "#/discover", true], ["library", "#/library", false], ["search", "#/search?search=a", true]]) {
+            await go(hash);
+            await until(() => shown(`cards.length > 5${page === "search" ? "" : ` && cards.some((c) => c.textContent.includes("${long}"))`}`), page);
+            await sleep(3000);
+            await shot(`columns-${page}`);
+            const found = await shown(`cards.map((c) => ({ width: Math.round(c.getBoundingClientRect().width), line: !!c.querySelector("[data-void-info]") }))`);
+            const widths = found.map((c) => c.width);
+            assert.ok(Math.max(...widths) - Math.min(...widths) <= 2, `${page}: ${widths}`);
+            assert.ok(found.every((c) => c.line === lines), `${page}: the line under ${found.filter((c) => c.line).length} of ${found.length}`);
+        }
+    });
+    await startWith({ ...lib, ...look({ wideCovers: true, coverInfo: true, topMenu: true }), profile: null, voidWelcome: "1", currentTheme: "Default" });
+    await board();
     await step("progress bar and play button are readable over a picture in a light and a dark theme", async () => {
         for (const theme of ["void:pink-light", "void:void-dark"]) {
             await js(`StremioEnhancedAPI.applyTheme("${theme}"); 0`);

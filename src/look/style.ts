@@ -4,6 +4,8 @@ const ROW = `html[data-void-wide] [class*="continue-watching-row"]`;
 // Stremio's own floating menu (for its supporters) has the page for itself
 const TOP = `html[data-void-top]:not([data-nav-style="minimalistic"]) [class*="main-nav-bars-container"]`;
 const NAV = `${TOP} > [class*="vertical-nav-bar"]`;
+// Titles stay on one line, and without "contain" a long one would widen its whole column in the grids
+// of Discover and Library.
 // (The holiday lights of Stremio sit where the menu goes, so they are hidden with it)
 const TAB = `${NAV} > [class*="nav-tab-button"]`;
 
@@ -19,7 +21,7 @@ ${ROW} [class*="poster-image-layer"][data-void-cover]::after{content:"";position
 @media (min-width: 641px) and (max-width: 1700px) { ${ROW} [class*="meta-items-container"]{--items-per-row:4.3!important} }
 @media (min-width: 641px) and (max-width: 1200px) { ${ROW} [class*="meta-items-container"]{--items-per-row:3.3!important} }
 
-html[data-void-info] [class*="title-bar-container"][data-void-info]{flex-direction:column;align-items:stretch;justify-content:center;gap:.15rem}
+html[data-void-info] [class*="title-bar-container"][data-void-info]{flex-direction:column;align-items:stretch;justify-content:center;gap:.15rem;contain:inline-size}
 html[data-void-info] [class*="title-bar-container"][data-void-info] > [class*="title-label"]{flex:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-void-info] [class*="title-bar-container"][data-void-info]::after{content:attr(data-void-info);padding:0 .5rem;font-size:.85rem;line-height:1.2rem;font-weight:500;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;color:var(--foreground-color-secondary)}
 
