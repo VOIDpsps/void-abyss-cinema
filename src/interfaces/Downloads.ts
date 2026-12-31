@@ -103,9 +103,10 @@ export interface DownloadJob extends DownloadRequest {
     userPaused?: boolean;        // paused in the download manager, so only the user can resume it
     url?: string | null;         // resolved http URL
     target?: string | null;      // resolved file path, with extension
+    etag?: string | null;        // which file the server had, so a changed one is not continued
     sessionResolved?: boolean;   // non-persisted: ensures torrent /create runs once per session after restart
     rangeRestartCount?: number;  // non-persisted: guards against infinite non-Range 200 OK restart loops
-    fullSize?: number | null;    // non-persisted: size of the whole file, once the server told it
+    fullSize?: number | null;    // size of the whole file, once the server told it
     canSeek?: boolean;           // non-persisted: whether the server can send any part of the file
     parts?: DownloadedParts;     // non-persisted: set when a partial download is finished
 }
@@ -131,7 +132,7 @@ export interface DownloadProgress {
 }
 
 /** What the queue file keeps about a job on top of its request. */
-export type SavedJob = DownloadRequest & Pick<DownloadJob, "url" | "target" | "userPaused" | "error"> & { failed?: boolean };
+export type SavedJob = DownloadRequest & Pick<DownloadJob, "url" | "target" | "userPaused" | "error" | "etag" | "fullSize"> & { failed?: boolean };
 
 export interface ImportCandidate {
     path: string;

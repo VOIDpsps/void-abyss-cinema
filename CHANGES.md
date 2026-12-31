@@ -5,7 +5,7 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 ## 0.6.0
 
 **New**
-- **Downloads:** choose "Download to folder" in the menu of the player (the three dots) or with a right click on a source. In the player you see how far it is, and you can pause or cancel it without leaving the video. Settings > Downloads has all of them, with the folder of your choice, and the list of sources shows what is already on your PC. A downloaded video plays from the disk. A download stopped halfway goes on from where it was, also after the app is closed.
+- **Downloads:** choose "Download to folder" in the menu of the player (the three dots) or with a right click on a source. In the player you see how far it is, and you can pause or cancel it without leaving the video. Settings > Downloads has all of them, with the folder of your choice, and the list of sources shows what is already on your PC. With the MPV player, a downloaded video plays from the disk. A download stopped halfway goes on from where it was, also after the app is closed.
 - **More in the menus of the player:** the style, font and bold of the subtitles, the audio mode (night, clearer dialogue), the aspect ratio and smooth motion. They change while the video plays, and all of Stremio's subtitle options are now in sight without scrolling.
 - Downloads are in the menu of your account picture too, and in the 7 languages of the app.
 
@@ -13,6 +13,8 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - Stremio's "Download this video" opened a page of its site that led to `127.0.0.1`. Ours takes its place.
 - The next episode is no longer prepared after you leave the one before it, so nothing is downloaded for nothing.
 - A download stops with a clear reason when the disk has no room for it.
+- **Downloads that fail say so:** a video that is not whole is never called finished, a file that changed at the source starts again, and the reasons are in your language. Closing the app no longer turns a download into a failure, and the lists survive the PC turning off during a save.
+- **Safety:** what a plugin can ask of the downloads is checked more strictly, and the address of the video no longer goes to the log when it opens in another player.
 - The "Sync" button of the subtitles is in your language.
 - **Transparent window:** dragging it to a side or corner of the screen, or to the top, snaps or maximizes it as with any other window, showing where it will go. A maximized window can be dragged loose by the title bar. The Win + arrow keys still do not work in this mode, because of Electron.
 - **Size of the window:** it can no longer be squeezed into a strip. The transparent one, when it opened maximized, could be pulled by its sides, even over a second screen; and a size that does not fit the screen is put right.

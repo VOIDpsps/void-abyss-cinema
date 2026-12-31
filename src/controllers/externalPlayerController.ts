@@ -627,7 +627,7 @@ export const externalPlayerController = {
                     }
                 }
 
-                logger.info(`Launching ${launchPlayer} at ${playerPath} with URL: ${streamUrl}`);
+                logger.info(`Launching ${launchPlayer} at ${playerPath}`);
 
                 const session: ActiveSession = {
                     player: launchPlayer,

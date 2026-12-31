@@ -1,10 +1,13 @@
 import { extname } from "path";
 import type { DownloadJob, StreamSource } from "../../interfaces/Downloads";
 import { extractTorrentFromServerUrl } from "../../utils/NextEpisodeMatcher";
+import { NO_PEERS } from "./downloadErrors";
 import { MEDIA_EXT } from "./downloadPaths";
 
 const SERVER_WAIT_MS = 120_000;
 const SERVER_RETRY_MS = 3_000;
+// The server only answers once someone who has the torrent does
+const PEERS_WAIT_MS = 120_000;
 
 export const VIDEO_EXT = /\.(mkv|mp4|avi|webm|mov|m4v|ts|wmv|flv)$/i;
 
@@ -62,10 +65,11 @@ export async function resolveSource(job: DownloadJob, signal: AbortSignal): Prom
     let res: Response | null = null;
     // Right after the app starts the streaming server may not be up yet: keep trying for a while.
     while (!res) {
+        const peers = AbortSignal.timeout(PEERS_WAIT_MS);
         try {
             res = await fetch(`${server}${hash}/create`, {
                 method: "POST",
-                signal,
+                signal: AbortSignal.any([signal, peers]),
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     torrent: { infoHash: hash },
@@ -75,6 +79,7 @@ export async function resolveSource(job: DownloadJob, signal: AbortSignal): Prom
             });
         } catch (err) {
             if (signal.aborted) throw err;
+            if (peers.aborted) throw new Error(NO_PEERS);
             if (Date.now() - started > SERVER_WAIT_MS) throw new Error("Stremio streaming server is not running");
             await sleep(SERVER_RETRY_MS, signal);
         }

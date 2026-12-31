@@ -3,6 +3,20 @@
 // settings.ts. The longer patterns come first, because the first one that fits is used.
 import type { Row } from "./settings";
 
+/** Why a download failed: the same words in Settings, after "Failed", and in a notice, after the name of the video. */
+const REASONS: Record<string, Row> = {
+    "The connection was lost. Retry goes on from where it stopped.": ["a conexão caiu. Tente de novo para continuar de onde parou.", "se perdió la conexión. Reintenta para seguir donde se quedó.", "la connexion a été perdue. Réessayez pour reprendre là où il s'est arrêté.", "Verbindung verloren. Ein neuer Versuch macht dort weiter, wo er aufgehört hat.", "connessione persa. Riprova per continuare da dove si era fermato.", "接続が切れました。再試行すると続きから再開します。"],
+    "The source refused the file (HTTP {0})": ["a fonte recusou o arquivo (HTTP {0}). Tente outra fonte.", "la fuente rechazó el archivo (HTTP {0}). Prueba otra fuente.", "la source a refusé le fichier (HTTP {0}). Essayez une autre source.", "die Quelle hat die Datei verweigert (HTTP {0}). Versuche eine andere Quelle.", "la fonte ha rifiutato il file (HTTP {0}). Prova un'altra fonte.", "ソースがファイルを拒否しました（HTTP {0}）。別のソースをお試しください。"],
+    "The source sent an empty file": ["a fonte enviou um arquivo vazio. Tente outra fonte.", "la fuente envió un archivo vacío. Prueba otra fuente.", "la source a envoyé un fichier vide. Essayez une autre source.", "die Quelle hat eine leere Datei geschickt. Versuche eine andere Quelle.", "la fonte ha inviato un file vuoto. Prova un'altra fonte.", "ソースから空のファイルが送られました。別のソースをお試しください。"],
+    "No one is sharing this torrent right now": ["ninguém está compartilhando este torrent agora. Tente outra fonte.", "nadie comparte este torrent ahora. Prueba otra fuente.", "personne ne partage ce torrent pour l'instant. Essayez une autre source.", "diesen Torrent teilt gerade niemand. Versuche eine andere Quelle.", "nessuno condivide questo torrent adesso. Prova un'altra fonte.", "現在このトレントを共有している人がいません。別のソースをお試しください。"],
+    "The disk is full": ["o disco está cheio.", "el disco está lleno.", "le disque est plein.", "der Datenträger ist voll.", "il disco è pieno.", "ディスクがいっぱいです。"],
+    "Stremio streaming server is not running": ["o servidor de streaming não está ligado", "el servidor de streaming no está en marcha", "le serveur de streaming n'est pas lancé", "der Streaming-Server läuft nicht", "il server di streaming non è attivo", "ストリーミングサーバーが動作していません"],
+};
+const FAILED: Row = ["Falhou: ", "Falló: ", "Échec : ", "Fehlgeschlagen: ", "Non riuscito: ", "失敗："];
+const NAMED: Row = ["{0}: ", "{0}: ", "{0} : ", "{0}: ", "{0}: ", "{0}："];
+const reasons = (en: string, before: Row, shift: string): Record<string, Row> =>
+    Object.fromEntries(Object.entries(REASONS).map(([key, row]) => [en + key.replace("{0}", shift), row.map((text, i) => before[i] + text.replace("{0}", shift)) as unknown as Row]));
+
 export const DOWNLOADS: Record<string, Row> = {
     "Downloads": ["Downloads", "Descargas", "Téléchargements", "Downloads", "I tuoi download", "ダウンロード"],
     "Download progress, saved videos, and folder": ["Andamento, vídeos salvos e pasta", "Progreso, vídeos guardados y carpeta", "Progression, vidéos enregistrées et dossier", "Fortschritt, gespeicherte Videos und Ordner", "Avanzamento, video salvati e cartella", "進行状況、保存した動画、フォルダー"],
@@ -39,7 +53,7 @@ export const DOWNLOADS: Record<string, Row> = {
     "{0} of {1} ({2}%) · {3}/s": ["{0} de {1} ({2}%) · {3}/s", "{0} de {1} ({2}%) · {3}/s", "{0} sur {1} ({2} %) · {3}/s", "{0} von {1} ({2} %) · {3}/s", "{0} di {1} ({2}%) · {3}/s", "{0} / {1}（{2}%） · {3}/秒"],
     "{0} of {1} ({2}%)": ["{0} de {1} ({2}%)", "{0} de {1} ({2}%)", "{0} sur {1} ({2} %)", "{0} von {1} ({2} %)", "{0} di {1} ({2}%)", "{0} / {1}（{2}%）"],
     "Failed: Insufficient disk space ({0} MiB needed)": ["Falhou: falta espaço no disco (precisa de {0} MB)", "Falló: falta espacio en el disco (se necesitan {0} MB)", "Échec : espace insuffisant sur le disque ({0} Mo nécessaires)", "Fehlgeschlagen: zu wenig Speicherplatz ({0} MB nötig)", "Non riuscito: spazio insufficiente sul disco (servono {0} MB)", "失敗：ディスクの空き容量が足りません（{0} MB必要）"],
-    "Failed: Stremio streaming server is not running": ["Falhou: o servidor de streaming não está ligado", "Falló: el servidor de streaming no está en marcha", "Échec : le serveur de streaming n'est pas lancé", "Fehlgeschlagen: der Streaming-Server läuft nicht", "Non riuscito: il server di streaming non è attivo", "失敗：ストリーミングサーバーが動作していません"],
+    ...reasons("Failed: ", FAILED, "{0}"),
     "Failed: Download folder not found: {0}": ["Falhou: a pasta não foi encontrada: {0}", "Falló: no se encontró la carpeta: {0}", "Échec : dossier introuvable : {0}", "Fehlgeschlagen: Ordner nicht gefunden: {0}", "Non riuscito: cartella non trovata: {0}", "失敗：フォルダーが見つかりません：{0}"],
     "Failed: This is a live or segmented stream, which can't be downloaded as a file": ["Falhou: esta fonte é uma transmissão e não pode ser baixada", "Falló: esta fuente es una transmisión y no se puede descargar", "Échec : cette source est un flux et ne peut pas être téléchargée", "Fehlgeschlagen: diese Quelle ist ein Stream und lässt sich nicht herunterladen", "Non riuscito: questa fonte è una trasmissione e non può essere scaricata", "失敗：このソースは配信のため、ダウンロードできません"],
     "Failed: {0}": ["Falhou: {0}", "Falló: {0}", "Échec : {0}", "Fehlgeschlagen: {0}", "Non riuscito: {0}", "失敗：{0}"],
@@ -51,6 +65,7 @@ export const DOWNLOADS: Record<string, Row> = {
     "{0} Follow it under Settings > Downloads.": ["{0}. Acompanhe em Ajustes, Downloads.", "{0}. Síguela en Ajustes, Descargas.", "{0}. Suivez-le dans Paramètres, Téléchargements.", "{0}. Zu sehen unter Einstellungen, Downloads.", "{0}. Seguilo in Impostazioni, I tuoi download.", "{0}。設定のダウンロードで確認できます。"],
     "Download finished": ["Download concluído", "Descarga terminada", "Téléchargement terminé", "Download abgeschlossen", "Download completato", "ダウンロードが完了しました"],
     "Download failed": ["O download falhou", "La descarga falló", "Le téléchargement a échoué", "Download fehlgeschlagen", "Il download non è riuscito", "ダウンロードに失敗しました"],
+    ...reasons("{0}: ", NAMED, "{1}"),
     "{0}: Insufficient disk space ({1} MiB needed)": ["{0}: falta espaço no disco (precisa de {1} MB)", "{0}: falta espacio en el disco (se necesitan {1} MB)", "{0} : espace insuffisant sur le disque ({1} Mo nécessaires)", "{0}: zu wenig Speicherplatz ({1} MB nötig)", "{0}: spazio insufficiente sul disco (servono {1} MB)", "{0}：ディスクの空き容量が足りません（{1} MB必要）"],
     "{0}: This is a live or segmented stream, which can't be downloaded as a file": ["{0}: esta fonte é uma transmissão e não pode ser baixada", "{0}: esta fuente es una transmisión y no se puede descargar", "{0} : cette source est un flux et ne peut pas être téléchargée", "{0}: diese Quelle ist ein Stream und lässt sich nicht herunterladen", "{0}: questa fonte è una trasmissione e non può essere scaricata", "{0}：このソースは配信のため、ダウンロードできません"],
     "Playing From Your Downloads": ["Assistindo do seu PC", "Viendo desde tu equipo", "Lecture depuis votre PC", "Wiedergabe von deinem PC", "Riproduzione dal tuo PC", "PCから再生中"],

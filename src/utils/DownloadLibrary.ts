@@ -1,9 +1,10 @@
 import { app } from "electron";
-import { createReadStream, existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from "fs";
+import { createReadStream, existsSync, statSync, unlinkSync } from "fs";
 import { basename, extname, join } from "path";
 import { randomBytes } from "crypto";
 import http from "http";
 import { AddressInfo } from "net";
+import { readJson, writeJson } from "./JsonFile";
 import { getLogger } from "./logger";
 import { PartialMedia, sendPartialMedia } from "./PartialMedia";
 import { streamKey } from "./StreamKey";
@@ -42,7 +43,7 @@ class DownloadLibrary {
     private load(): LibraryEntry[] {
         if (this.entries) return this.entries;
         try {
-            const parsed = existsSync(this.filePath) ? JSON.parse(readFileSync(this.filePath, "utf-8")) : [];
+            const parsed = readJson(this.filePath);
             this.entries = Array.isArray(parsed) ? parsed : [];
         } catch (err) {
             logger.error(`Could not read the downloads library: ${err}`);
@@ -53,7 +54,7 @@ class DownloadLibrary {
 
     private save(): void {
         try {
-            writeFileSync(this.filePath, JSON.stringify(this.entries ?? [], null, 2));
+            writeJson(this.filePath, this.entries ?? []);
         } catch (err) {
             logger.error(`Could not save the downloads library: ${err}`);
         }

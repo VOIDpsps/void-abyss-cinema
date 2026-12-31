@@ -200,7 +200,7 @@ async function launchExternal(player: ExternalPlayer): Promise<void> {
             });
         }
 
-        logger.info(`Launching ${player} with stream URL: ${streamUrl}`);
+        logger.info(`Launching ${player}`);
 
         discordTracker.lastPlayerState = playerState;
         discordTracker._externalPlayerActive = true;

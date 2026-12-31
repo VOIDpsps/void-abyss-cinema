@@ -12,7 +12,9 @@ import { computePartialPreloadBytes } from "../utils/NextEpisodeMatcher";
 import { parseTotalSize } from "../utils/PartialMedia";
 import { isSameStream } from "../utils/StreamKey";
 import TrustedPaths from "../utils/TrustedPaths";
+import { trayController } from "./trayController";
 import { importFiles, scanImportable } from "./downloads/downloadImport";
+import { EMPTY, forUser, LOST } from "./downloads/downloadErrors";
 import { baseFolder, downloadsRoot, findFreePath, isFolderAllowed, MEDIA_EXT, requestFolderAccess, resolveTarget, withMediaExtension } from "./downloads/downloadPaths";
 import { ACTIVE_OR_PAUSED, readQueue, writeQueue } from "./downloads/downloadQueueFile";
 import { extensionFromResponse, librarySource, resolveSource } from "./downloads/downloadSource";
@@ -38,6 +40,11 @@ let shouldRestorePreloadOnlyJobs = true;
 let running = 0;
 // Files written in this session; showDownload only reveals these (or library entries).
 const savedFiles = new Set<string>();
+
+/** The fields of a request that come from the page. */
+function fromPage({ id, name, source, relativePath, folder, serverUrl, meta, keepExisting }: DownloadRequest): DownloadRequest {
+    return { id, name, source, relativePath, folder, serverUrl, meta, keepExisting };
+}
 
 /** The path to save a new download to. With `keepExisting`, one that no file or other download uses. */
 function newTarget(job: DownloadJob, path: string, ext: string): string {
@@ -148,6 +155,7 @@ function setState(job: DownloadJob, state: DownloadState, error?: string) {
 // ---------- queue ----------
 
 function pump() {
+    if (trayController.isAppQuitting()) return;
     for (const job of jobs.values()) {
         if (running >= CONCURRENCY) return;
         if (job.state !== "queued") continue;
@@ -203,7 +211,8 @@ async function run(job: DownloadJob): Promise<void> {
         const asksForRange = resumeFrom > 0 || isPreloadOnlyJob(job);
         let res = await fetch(job.url, {
             signal: controller.signal,
-            headers: asksForRange ? { Range: `bytes=${resumeFrom}-` } : {},
+            // Another file by now: the server then sends all of it, instead of an end that does not fit the start
+            headers: asksForRange ? { Range: `bytes=${resumeFrom}-`, ...(resumeFrom > 0 && job.etag ? { "If-Range": job.etag } : {}) } : {},
         });
         if (res.status === 416 && resumeFrom > 0) {
             const contentRange = res.headers.get("content-range") || "";
@@ -219,6 +228,14 @@ async function run(job: DownloadJob): Promise<void> {
                 setState(job, "completed");
                 return;
             }
+            resumeFrom = 0;
+            res = await fetch(job.url, { signal: controller.signal });
+        }
+        // The same for a server that has no ETag: another size is another file
+        const [, startsAt, size] = /^bytes (\d+)-\d+\/(\d+)$/.exec(res.headers.get("content-range") ?? "") ?? [];
+        if (res.status === 206 && resumeFrom > 0 && startsAt && (Number(startsAt) !== resumeFrom || (job.fullSize && Number(size) !== job.fullSize))) {
+            try { await res.body?.cancel(); } catch { /* ignore */ }
+            logger.warn(`The file of ${job.id} is another one now; restarting from byte 0`);
             resumeFrom = 0;
             res = await fetch(job.url, { signal: controller.signal });
         }
@@ -241,6 +258,8 @@ async function run(job: DownloadJob): Promise<void> {
             persist();
         }
 
+        const etag = res.headers.get("etag");
+        job.etag = etag && !etag.startsWith("W/") ? etag : null;
         const resumed = res.status === 206 && resumeFrom > 0;
         if (!resumed && resumeFrom > 0 && res.status === 200) {
             job.rangeRestartCount = (job.rangeRestartCount || 0) + 1;
@@ -320,6 +339,13 @@ async function run(job: DownloadJob): Promise<void> {
         }
 
         controller.signal.throwIfAborted();
+        // Compressed on the way, the size that was announced is not the one of the file
+        const written = statSync(partPath).size, expected = res.headers.get("content-encoding") ? null : job.fullSize;
+        if (!written) throw new Error(EMPTY);
+        if (expected && written !== expected) {
+            if (written > expected) deletePart(job);
+            throw new Error(LOST);
+        }
         renameSync(partPath, target);
         savedFiles.add(target);
         if (!job.skipLibraryAdd && job.meta?.videoId && job.meta.metaId) DownloadLibrary.add(job.meta, target, librarySource(job));
@@ -341,9 +367,13 @@ async function run(job: DownloadJob): Promise<void> {
                 deletePart(job);
                 setState(job, "cancelled");
             }
+        } else if (trayController.isAppQuitting()) {
+            // The streaming server stops with the app: not a failure, it goes on the next time
+            setState(job, "queued");
         } else {
-            logger.error(`Download ${job.id} failed: ${(err as Error).message}`);
-            setState(job, "failed", (err as Error).message);
+            const { message, cause } = err as Error;
+            logger.error(`Download ${job.id} failed: ${message}${cause ? ` (${(cause as Error).message})` : ""}`);
+            setState(job, "failed", forUser(err));
         }
     } finally {
         if (timer) clearInterval(timer);
@@ -571,7 +601,7 @@ export const downloadController = {
 
         ipcMain.handle(IPC_CHANNELS.ENQUEUE_DOWNLOADS, async (event, requests: DownloadRequest[]) => {
             await requestFolderAccess(requests.map(r => r.folder), event.sender);
-            return enqueue(requests);
+            return enqueue(requests.map(fromPage));
         });
         // Running, queued, paused and failed downloads (excluding silent preload-only jobs).
         // Finished ones are reported by the library, which also knows when a file was deleted afterwards.

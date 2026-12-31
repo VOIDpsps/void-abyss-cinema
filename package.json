@@ -27,6 +27,7 @@
 		"test:e2e:year": "node tests/e2e/year.js",
 		"test:e2e:player": "node tests/e2e/player.js",
 		"test:e2e:window": "node tests/e2e/window-drag.js",
+		"test:e2e:downloads": "node tests/e2e/downloads.js",
 		"test:e2e:accessibility": "node tests/e2e/accessibility.js",
 		"check": "node scripts/dev/check.js",
 		"runs": "node scripts/dev/runs.js",

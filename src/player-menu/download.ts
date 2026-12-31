@@ -20,6 +20,9 @@ const STYLE = `
 .void-dl-actions .is-confirming{color:#fff;background:#b3261e}
 `;
 
+/** Of the menu that is open: each time it opens, the one before stops listening. */
+let stopLast: (() => void) | null = null;
+
 /** `option` is "Download to folder", which gives its place to this while there is a download. */
 export function followInPlayer(option: HTMLElement, context: StreamContext): void {
     const request = createDownloadRequest(context, null);
@@ -68,7 +71,8 @@ export function followInPlayer(option: HTMLElement, context: StreamContext): voi
                 createConfirmButton("Cancel", "Cancel download?", async () => { await downloadsAPI.cancelDownload(d.id); }),
             ]);
     };
-    const stop = downloadsAPI.onDownloadProgress((d) => {
+    stopLast?.();
+    const stop = stopLast = downloadsAPI.onDownloadProgress((d) => {
         if (!box.isConnected) stop();
         else if (d.id === request.id) update(d);
     });

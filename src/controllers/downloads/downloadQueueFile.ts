@@ -1,7 +1,7 @@
 import { app } from "electron";
-import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import type { DownloadJob, DownloadState, SavedJob } from "../../interfaces/Downloads";
+import { readJson, writeJson } from "../../utils/JsonFile";
 import { getLogger } from "../../utils/logger";
 
 const logger = getLogger("DownloadController");
@@ -16,13 +16,13 @@ function queueFile(): string {
 export function writeQueue(jobs: Iterable<DownloadJob>): void {
     const unfinished = [...jobs]
         .filter(j => ACTIVE_OR_PAUSED.includes(j.state) || (j.state === "failed" && !j.isPreload))
-        .map(({ id, name, source, relativePath, folder, serverUrl, meta, isPreload, preloadMode, skipLibraryAdd, partial, keepExisting, url, target, userPaused, state, error }): SavedJob =>
+        .map(({ id, name, source, relativePath, folder, serverUrl, meta, isPreload, preloadMode, skipLibraryAdd, partial, keepExisting, url, target, userPaused, etag, fullSize, state, error }): SavedJob =>
             ({
-                id, name, source, relativePath, folder, serverUrl, meta, isPreload, preloadMode, skipLibraryAdd, partial, keepExisting, url, target, userPaused,
+                id, name, source, relativePath, folder, serverUrl, meta, isPreload, preloadMode, skipLibraryAdd, partial, keepExisting, url, target, userPaused, etag, fullSize,
                 ...(state === "failed" ? { failed: true, error } : {}),
             }));
     try {
-        writeFileSync(queueFile(), JSON.stringify(unfinished, null, 2));
+        writeJson(queueFile(), unfinished);
     } catch (err) {
         logger.error(`Could not save the download queue: ${err}`);
     }
@@ -30,10 +30,8 @@ export function writeQueue(jobs: Iterable<DownloadJob>): void {
 
 export function readQueue(): SavedJob[] {
     try {
-        if (existsSync(queueFile())) {
-            const parsed = JSON.parse(readFileSync(queueFile(), "utf-8"));
-            if (Array.isArray(parsed)) return parsed;
-        }
+        const parsed = readJson(queueFile());
+        if (Array.isArray(parsed)) return parsed;
     } catch (err) {
         logger.error(`Could not read the download queue: ${err}`);
     }
