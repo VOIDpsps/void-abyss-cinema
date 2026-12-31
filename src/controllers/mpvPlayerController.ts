@@ -7,6 +7,7 @@ import { ENHANCED_API, IPC_CHANNELS } from '../constants';
 import { mainWindow } from '../main';
 import { isStremioWebUrl } from '../utils/stremioOrigin';
 import { GreenEdge } from '../fork/greenEdge';
+import { LastFrame } from '../fork/lastFrame';
 import { t } from '../i18n/translate';
 import { getLogger } from '../utils/logger';
 import { resolveBundledLibmpvPath } from '../utils/LibmpvResolver';
@@ -331,6 +332,7 @@ class MpvPlayerController {
     private windowMinimized = false;
     private subtitleBox: SubtitleBox | null = null;
     private greenEdge: GreenEdge | null = null;
+    private readonly lastFrame = new LastFrame(() => (this.playbackActive ? this.mpv : null), () => !this.windowMinimized && this.windowVisible && !this.softwareFrameInFlight && this.inFlightSharedTransfers < 2);
 
     private cachedVideoParams: Record<string, unknown> | null = null;
     private cachedAudioParams: Record<string, unknown> | null = null;
@@ -1874,6 +1876,7 @@ class MpvPlayerController {
             clearTimeout(this.softwareFrameAckTimer);
             this.softwareFrameAckTimer = null;
         }
+        this.lastFrame.look();
     }
 
     private clearPendingSubCommands(): void {
@@ -2277,6 +2280,7 @@ class MpvPlayerController {
             this.subtleFrameWatchdog = null;
         }
         this.inFlightSharedTransfers = Math.max(0, this.inFlightSharedTransfers - 1);
+        this.lastFrame.look();
         if (syncToken) {
             try {
                 entry.imported.subtle.setReleaseSyncToken(syncToken);
@@ -2321,6 +2325,7 @@ class MpvPlayerController {
     }
 
     private sendWindowStateChanged(win: BrowserWindow): void {
+        this.lastFrame.look();
         if (!win || win.isDestroyed()) return;
         // Sent for both players: the HTML5 player has no shell bridge to receive win-state-changed.
         win.webContents.send(
@@ -2815,6 +2820,7 @@ class MpvPlayerController {
         switch (event.type) {
             case 'start-file':
                 this.greenEdge?.reset();
+                this.lastFrame.clear();
                 this.videoReadyState.startFile();
                 this.playbackActive = true;
                 this.hasPlaybackStarted = false;
@@ -3109,6 +3115,7 @@ class MpvPlayerController {
                 this.windowVisible &&
                 !this.softwareFrameInFlight
             ) {
+                this.lastFrame.clear();
                 this.softwareFrameInFlight = true;
                 this.softwareFrameAckTimer = setTimeout(() => {
                     this.clearSoftwareFrameInFlight();
@@ -3119,7 +3126,7 @@ class MpvPlayerController {
                     stride: frame.stride ?? frame.width * 4,
                     buffer: frame.buffer,
                 });
-            }
+            } else if (frame.buffer) this.lastFrame.leftOut();
             this.mpv.releaseFrame(frame.slotId, frame.generation);
             return;
         }
@@ -3132,6 +3139,7 @@ class MpvPlayerController {
 
         // Prevent IPC transfer queue buildup if the renderer is paused/minimized/hidden.
         if (this.inFlightSharedTransfers >= 2 || this.windowMinimized || !this.windowVisible) {
+            this.lastFrame.leftOut();
             this.mpv.releaseFrame(frame.slotId, frame.generation);
             return;
         }
@@ -3186,6 +3194,7 @@ class MpvPlayerController {
             return;
         }
 
+        this.lastFrame.clear();
         const frameId = ++this.nextSubtleFrameId;
         this.inFlightSharedTransfers += 1;
         this.inFlightSubtleFrames.set(frameId, { imported, sentAt: Date.now() });

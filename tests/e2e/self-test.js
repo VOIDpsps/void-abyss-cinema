@@ -10,7 +10,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "../..");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const CASES = ["normal", "stop", "closed", "killed", "wrong-colors", "wrong-frame", "frozen", "lost-frames", "late-start", "gave-up", "no-frames", "other-video", "changed-video", "link"];
+const CASES = ["normal", "stop", "closed", "killed", "wrong-colors", "wrong-frame", "frozen", "lost-frames", "late-start", "gave-up", "no-frames", "other-video", "changed-video", "busy", "link"];
 
 if (!process.versions.electron) {
     const asked = process.argv.slice(2).filter((a) => !a.startsWith("-")), list = asked.length ? asked : CASES;
@@ -68,6 +68,11 @@ const DEFECTS = {
     "late-start": { put: (player) => { withCard(player); let first = 0; const real = player.handleMpvFrame.bind(player); player.handleMpvFrame = (frame) => { first ||= Date.now(); const t = Date.now() - first; return t > 1000 && t < 4000 ? player.mpv.releaseFrame(frame.slotId, frame.generation) : real(frame); }; }, failed: ["smooth"], approved: ["plays", "picture", "window"] },
     // The card stops working in the middle, and the player goes on with the processor
     "gave-up": { put: (player) => { withCard(player); setTimeout(() => player.triggerSoftwareFallback("test"), 3000); }, failed: ["smooth"], approved: ["plays", "picture", "window"] },
+    // Not a defect: the window is still busy with a frame when the last one comes, as on a slow PC. It has to get there
+    busy: { put: (player) => { const real = player.mpv.command.bind(player.mpv); player.mpv.command = (...args) => {
+        if (args[0] === "seek") { player.softwareFrameInFlight = true; player.inFlightSharedTransfers += 2; setTimeout(() => { player.inFlightSharedTransfers -= 2; player.clearSoftwareFrameInFlight(); }, 1000); }
+        return real(...args);
+    }; }, failed: [], approved: ["plays", "picture", "window"] },
     "no-frames": { put: (player) => everyFrame(player, () => false), failed: ["plays"], approved: [] },
     "other-video": { put: (player) => atCommand(player, (args) => (args[0] === "loadfile" ? ["loadfile", args[1].replace(/h264.*/, "vp9-1080p60.webm")] : args)), failed: ["plays"], approved: [] },
 };
@@ -134,7 +139,8 @@ app.whenReady().then(async () => {
         await until(() => fs.readdirSync(reports).length === 4, "the second report");
     } else if (name === "closed" || name === "killed") {
         await press("quick");
-        await sleep(4000);
+        // Open and going on, however slow the PC is, but before the first video ends
+        await until(() => Number(player.mpv.getRawProperty("time-pos")) > 2, "the first video");
         if (name === "closed") win.close(); else process.kill(process.pid, "SIGKILL");
         await sleep(8000);
         throw new Error("the app did not end");
@@ -145,11 +151,15 @@ app.whenReady().then(async () => {
         await done();
         const report = latest();
         console.log(`[self-test] ${name}: ${report.results.map((r) => `${r.check} ${r.state} (${r.reason})`).join("; ")}`);
-        assert.equal(report.verdict, "failed", "the defect was not noticed");
+        assert.equal(report.verdict === "failed", failed.length > 0, "the defect was not noticed, or there is one");
         for (const check of failed) assert.equal(state(report, check), "failed", check);
         for (const check of approved) assert.equal(state(report, check), "approved", check);
     }
     for (const [file, text] of Object.entries(theirs)) assert.equal(fs.readFileSync(path.join(dir, file), "utf8"), text, `${file} was changed`);
     console.log(`[self-test] PASS ${name}`);
-}).then(() => fs.writeFileSync(path.join(dir, "ok"), ""), (e) => console.error("[self-test]", e)).finally(() => app.exit(0));
+}).then(() => fs.writeFileSync(path.join(dir, "ok"), ""), (e) => console.error("[self-test]", e)).finally(() => {
+    // app.exit() skips what the app does when it closes, and mpv would still be sending events
+    try { require(path.join(root, "dist/controllers/mpvPlayerController.js")).mpvPlayerController.destroy(); } catch { /* already */ }
+    app.exit(0);
+});
 require(path.join(root, "dist/main.js"));
