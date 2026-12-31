@@ -76,6 +76,8 @@ app.whenReady().then(async () => {
     const step = async (what, fn) => { await fn(); console.log(`[window] PASS ${what}`); };
     const mouse = pointer(win);
     win.show(); win.focus();
+    if (windows) win.setAlwaysOnTop(true); // the machine of the tests has other windows open
+    await win.webContents.executeJavaScript(`window.__seen = []; for (const t of ["mousedown", "mousemove", "mouseup", "blur"]) window.addEventListener(t, (e) => { if (t !== "mousemove" || __seen.at(-1)?.[0] !== t) __seen.push([t, e.screenX, e.screenY, e.target.className ?? ""]); }, true); 0`);
     await sleep(1000);
     const { bounds, workArea } = screen.getPrimaryDisplay();
     console.log(`[window] screen ${JSON.stringify(bounds)}, without the taskbar ${JSON.stringify(workArea)}`);
@@ -132,5 +134,9 @@ app.whenReady().then(async () => {
         near({ x: workArea.x, y: workArea.y, width: half, height: workArea.height }, "left half after it");
     });
     mouse.close();
+}).catch(async (e) => {
+    const win = BrowserWindow.getAllWindows().at(-1);
+    console.error("[window] what the page saw:", JSON.stringify(await win.webContents.executeJavaScript("window.__seen").catch(String)), "pointer:", JSON.stringify(screen.getCursorScreenPoint()), "window:", JSON.stringify(win.getBounds()), "scale:", screen.getPrimaryDisplay().scaleFactor, "focused:", win.isFocused(), "visible:", win.isVisible());
+    throw e;
 }).then(() => fs.writeFileSync(process.env.WINDOW_TEST_RESULT, "passed"), (e) => console.error("[window] FAIL", e)).finally(() => app.exit(0));
 require(path.join(root, "dist/main.js"));
