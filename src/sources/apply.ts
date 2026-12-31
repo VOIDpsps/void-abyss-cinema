@@ -10,7 +10,6 @@ import { languageName, sourceTexts } from "./texts";
 /** The quality that was opened last: the next title opens with it. */
 const KEY = "voidQuality";
 const WAIT = 80;
-const STEP = 10_000; // room for the rows between one button and the next
 
 const known = new WeakMap<HTMLElement, { text: string; source: Source }>();
 let observer: MutationObserver | null = null;
@@ -107,19 +106,23 @@ function arrange(list: HTMLElement): void {
     const open = chosen !== undefined ? chosen : last?.source.quality ?? (wanted && groups.has(wanted) ? wanted : null);
     list.toggleAttribute("data-void-sources", true);
     list.querySelectorAll<HTMLElement>(":scope > .void-quality").forEach((b) => { if (!groups.has(b.dataset.quality as Quality)) b.remove(); });
-    [...groups].forEach(([quality, members], g) => {
-        const button = list.querySelector<HTMLElement>(`:scope > [data-quality="${quality}"]`) ?? newButton(quality);
+    let line = 1, turn = 1; // line of the grid, and turn with the Tab key
+    for (const [quality, members] of groups) {
+        const button = list.querySelector<HTMLElement>(`:scope > [data-quality="${quality}"]`) ?? newButton(quality), opened = quality === open;
         write(button, quality, members.map((m) => m.source));
-        set(button, "aria-expanded", String(quality === open));
-        place(button, g * STEP);
+        set(button, "aria-expanded", String(opened));
+        // An open button has the lines of its sources, and stays in sight only over them
+        place(button, turn++, line, opened ? members.length : 1);
         if (!button.isConnected) list.append(button); // after what is Stremio's
         members.forEach(({ row }, i) => {
-            place(row, g * STEP + i + 1);
-            row.toggleAttribute("data-void-closed", quality !== open);
+            if (opened) place(row, turn++, line + i);
+            row.toggleAttribute("data-void-closed", !opened);
+            row.toggleAttribute("data-void-first", opened && i === 0);
         });
-    });
+        line += opened ? members.length : 1;
+    }
     // Stremio's button for more addons, which is in the same column
-    for (const other of list.children) if (other.tagName !== "SECTION" && !other.classList.contains("void-quality")) place(other as HTMLElement, QUALITIES.length * STEP);
+    for (const other of list.children) if (other.tagName !== "SECTION" && !other.classList.contains("void-quality")) place(other as HTMLElement, turn++, line++);
     if (last && !shown) {
         shown = true;
         last.row.scrollIntoView({ block: "center" });
@@ -127,7 +130,13 @@ function arrange(list: HTMLElement): void {
 }
 
 const set = (e: HTMLElement, name: string, value: string) => { if (e.getAttribute(name) !== value) e.setAttribute(name, value); };
-const place = (e: HTMLElement, order: number) => { if (e.style.order !== String(order)) e.style.order = String(order); };
+const place = (e: HTMLElement, turn: number, line: number, lines = 1) => {
+    const now = `${turn}/${line}/${lines}`;
+    if (e.dataset.voidLine === now) return;
+    e.dataset.voidLine = now;
+    e.style.order = String(turn);
+    e.style.gridRow = `${line} / span ${lines}`;
+};
 
 function newButton(quality: Quality): HTMLElement {
     const button = document.createElement("button");
@@ -140,7 +149,7 @@ function newButton(quality: Quality): HTMLElement {
         if (opening) localStorage.setItem(KEY, quality);
         update();
         // The button may be held at the top, so what says where the list is now is its first source
-        const first = opening && [...button.parentElement!.querySelectorAll<HTMLElement>(':scope > section > [class*="stream-"]:not([data-void-closed])')].sort((a, b) => Number(a.style.order) - Number(b.style.order))[0];
+        const first = opening && button.parentElement!.querySelector<HTMLElement>("[data-void-first]");
         if (first) first.scrollIntoView({ block: "start" });
         else button.scrollIntoView({ block: "nearest" });
     });
@@ -162,8 +171,8 @@ function undo(list: HTMLElement): void {
     list.removeAttribute("data-void-sources");
     list.querySelectorAll(":scope > .void-quality").forEach((b) => b.remove());
     for (const e of list.querySelectorAll<HTMLElement>(':scope > *, :scope > section > [class*="stream-"]')) {
-        e.style.removeProperty("order");
-        e.removeAttribute("data-void-closed");
+        for (const name of ["grid-row", "order"]) e.style.removeProperty(name);
+        for (const name of ["data-void-line", "data-void-closed", "data-void-first"]) e.removeAttribute(name);
         clean(e);
         known.delete(e);
     }

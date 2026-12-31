@@ -7,6 +7,7 @@ import { readPlayer } from "../discord-card/playerState";
 import { forkLang } from "../look/texts";
 import { readPosition, seekTo } from "../preload/ui/playerPosition";
 import Helpers from "../utils/Helpers";
+import { drawMarks, episodeMarks, setMarks } from "./marks";
 import type { Episode, Segment } from "./segments";
 import { Skipper, type SkipButton, type SkipMode, type SkipRules } from "./skipper";
 import { SKIP_TEXTS } from "./texts";
@@ -87,6 +88,7 @@ async function prepare(video: number): Promise<void> {
             anime = !state.id.startsWith("tt");
             ownButton = Boolean(raw?.introOutro?.intro || raw?.introOutro?.outro);
             skipper = segments.length ? new Skipper(segments, seekTo) : null;
+            if (state.type !== "movie") setMarks(episodeMarks(segments, position.durationMs)); // a movie: details/credits.ts
             return;
         }
         await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -94,6 +96,7 @@ async function prepare(video: number): Promise<void> {
 }
 
 function tick(): void {
+    if (inPlayer()) drawMarks(readPosition()?.durationMs ?? 0);
     const position = skipper && inPlayer() ? readPosition() : null;
     if (!skipper || !position) return draw(null);
     const { buttons, aniSkip } = plugins();
@@ -113,6 +116,7 @@ export function setupSkip(): void {
         video = next;
         mine++;
         skipper = null;
+        setMarks([]);
         draw(null);
         if (next && skipMode() !== "off") void prepare(mine);
     };

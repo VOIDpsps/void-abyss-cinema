@@ -36,10 +36,26 @@ function finder(calls = []) {
 
 test("credits of a movie: the moment, and nothing for a movie that is not there", async () => {
     const calls = [], f = finder(calls);
-    assert.equal(await f.movieCredits("tt0848228"), 7_991_227);
-    assert.equal(await f.movieCredits("tt5"), null);
-    for (const bad of ["", "kitsu:1", "tt1&x=2"]) assert.equal(await f.movieCredits(bad), null);
+    assert.deepEqual(await f.movie("tt0848228"), [{ type: "credits", start: 7_991_227, end: 0 }]);
+    assert.deepEqual(await f.movie("tt5"), []);
+    for (const bad of ["", "kitsu:1", "tt1&x=2"]) assert.deepEqual(await f.movie(bad), []);
     assert.equal(calls.length, 2);
+});
+
+test("marks of a movie: the credits, and the scene where it can be told", () => {
+    const Module = require("node:module"), load = Module._load;
+    Module._load = function (request, ...rest) { return request === "electron" ? { ipcRenderer: { on() {}, sendSync() {} }, contextBridge: {}, webFrame: {} } : load.call(this, request, ...rest); };
+    const { movieMarks } = require(path.join(dist, "skip/marks.js"));
+    Module._load = load;
+    const credits = (...parts) => parts.map(([start, end]) => ({ type: "credits", start: start * 1000, end: end * 1000 }));
+    const marks = (parts, duration, scenes) => movieMarks(credits(...parts), duration * 1000, scenes).map((m) => [m.type, m.start / 1000, m.end / 1000]);
+    // Iron Man, as it is in the database: the scene is between the credits and the last logo
+    assert.deepEqual(marks([[7039, 7512], [7546, 7561]], 7562, true), [["credits", 7039, 7512], ["scene", 7512, 7546], ["credits", 7546, 7561]]);
+    assert.deepEqual(marks([[7991, 0]], 8580, true), [["credits", 7991, 8580]], "where the scene is, nobody says");
+    assert.deepEqual(marks([[7000, 7400]], 7500, true), [["credits", 7000, 7400], ["scene", 7400, 7500]]);
+    assert.deepEqual(marks([[7000, 7400]], 7500, false), [["credits", 7000, 7400]], "TMDB knows of no scene");
+    assert.deepEqual(marks([[7000, 7490]], 7500, true), [["credits", 7000, 7490]], "only the logo is left");
+    for (const [parts, duration] of [[[[7000, 7400]], 7000], [[[7000, 7400]], 7010], [[[7000, 7400]], 6900], [[[60, 90]], 7500], [[], 7500]]) assert.deepEqual(marks(parts, duration, true), [], "another cut");
 });
 
 test("skip lookup: series, anime, unknown episodes and failures", async () => {
@@ -189,6 +205,6 @@ test("button and off modes, and staying out of the way of plugins", () => {
 test("skip texts: complete in every language", () => {
     for (const lang of LANGS) {
         assert.deepEqual(Object.keys(SKIP_TEXTS[lang]), Object.keys(SKIP_TEXTS.en), lang);
-        for (const v of Object.values(SKIP_TEXTS[lang])) assert.ok(v.trim());
+        for (const v of Object.values(SKIP_TEXTS[lang])) assert.ok(typeof v === "string" ? v.trim() : ["intro", "recap", "credits", "scene"].every((k) => v[k].trim()));
     }
 });

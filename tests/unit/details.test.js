@@ -96,12 +96,15 @@ test("TMDB: scenes with the credits, and silence about a movie that nobody descr
     assert.equal(parseTitle({ keywords: { results: [{ id: 179430 }] } }).scenes, "", "a series");
 });
 
-test("credits: the moment to tell, from the database only when it fits this movie", () => {
+test("credits: when to tell, and the moment of the scene when it is known", () => {
     const Module = require("node:module"), load = Module._load;
-    Module._load = function (request, ...rest) { return request === "electron" ? { ipcRenderer: {}, contextBridge: {}, webFrame: {} } : load.call(this, request, ...rest); };
-    const { noticeAt } = require(path.join(dist, "details/credits.js"));
+    Module._load = function (request, ...rest) { return request === "electron" ? { ipcRenderer: { on() {}, sendSync() {} }, contextBridge: {}, webFrame: {} } : load.call(this, request, ...rest); };
+    const { noticeAt, noticeText } = require(path.join(dist, "details/credits.js"));
     Module._load = load;
-    const hours = 2 * 3600_000, last = hours - 4 * 60_000;
-    assert.equal(noticeAt(6_600_000, hours), 6_600_000);
-    for (const wrong of [null, hours + 1, 60_000, hours - 5000]) assert.equal(noticeAt(wrong, hours), last);
+    const hours = 2 * 3600_000, credits = { type: "credits", start: 6_600_000, end: 7_100_000 }, scene = { type: "scene", start: 7_546_500, end: 7_580_000 };
+    assert.equal(noticeAt([credits], hours), 6_600_000);
+    assert.equal(noticeAt([], hours), hours - 4 * 60_000);
+    assert.equal(noticeText("after", [credits, scene], "Stay"), "Stay (2:05:46)");
+    assert.equal(noticeText("after", [credits], "Stay"), "Stay");
+    assert.equal(noticeText("none", [credits, scene], "No known scene"), "No known scene");
 });

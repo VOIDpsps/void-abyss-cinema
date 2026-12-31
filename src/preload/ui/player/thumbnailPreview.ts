@@ -1,5 +1,6 @@
 import { mpvPlayerAPI } from '../../api/mpvPlayer';
 import { ThumbnailPayload } from '../../../interfaces/PlayerEnhancements';
+import { hasMarks, markAt } from '../../../skip/marks';
 import { getChapterAtTime, getChapters, isChapterMarkersEnabled } from './chapterMarkers';
 import { getMpvPlaybackState } from '../mpvPlaybackState';
 
@@ -298,7 +299,7 @@ function isLiveSeekBar(slider: HTMLElement): boolean {
 }
 
 function canShowTooltip(): boolean {
-    return previewEnabled || (isChapterMarkersEnabled() && getChapters().length > 0);
+    return previewEnabled || (isChapterMarkersEnabled() && (getChapters().length > 0 || hasMarks()));
 }
 
 function updatePreviewAtPointer(slider: HTMLElement, clientX: number): void {
@@ -355,8 +356,9 @@ function updatePreviewAtPointer(slider: HTMLElement, clientX: number): void {
 
     const chapter = isChapterMarkersEnabled() ? getChapterAtTime(targetTime) : null;
     if (chapterEl) {
-        if (chapter && chapter.title) {
-            chapterEl.textContent = chapter.title;
+        const title = [chapter?.title, markAt(targetTime)].filter(Boolean).join(' · ');
+        if (title) {
+            chapterEl.textContent = title;
             chapterEl.style.maxWidth = `${previewEnabled ? previewW : 240}px`;
             chapterEl.style.display = 'block';
             timeEl.style.borderTop = 'none';

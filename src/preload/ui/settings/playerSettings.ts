@@ -1,3 +1,4 @@
+import { createClockOption } from "../../../player-menu/endTime";
 import Helpers from "../../../utils/Helpers";
 import { CLASSES } from "../../../constants";
 import { mpvPlayerAPI } from "../../api/mpvPlayer";
@@ -113,6 +114,7 @@ export function buildPlayerCategoryContent(category: HTMLElement): void {
 
     category.appendChild(createSubsectionTitle("Playback & Overlay"));
     category.appendChild(createPauseOption());
+    category.appendChild(createClockOption());
 
     // Thumbnail Preview (ThumbFast) toggle
     category.appendChild(

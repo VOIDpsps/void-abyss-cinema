@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import type { Lang } from "../discord-card/texts";
+import type { MarkType } from "./marks";
 
 export interface SkipTexts {
     intro: string;
@@ -9,6 +10,8 @@ export interface SkipTexts {
     recapSkipped: string;
     bothSkipped: string;
     back: string;
+    /** On the bar of the player. */
+    marks: Record<MarkType, string>;
     title: string;
     mode: string;
     modeDesc: string;
@@ -26,6 +29,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         recapSkipped: "Recapitulação pulada",
         bothSkipped: "Recapitulação e abertura puladas",
         back: "Voltar",
+        marks: { intro: "Abertura", recap: "Recapitulação", credits: "Créditos", scene: "Cena extra" },
         title: "Pular abertura e recapitulação",
         mode: "Abertura e recapitulação",
         modeDesc: "Usa horários enviados pela comunidade (TheIntroDB para séries, AniSkip para anime), que recebem o ID do título e o número do episódio. Nem todo episódio tem. Os créditos têm só o botão.",
@@ -41,6 +45,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         recapSkipped: "Recap skipped",
         bothSkipped: "Recap and intro skipped",
         back: "Go back",
+        marks: { intro: "Opening", recap: "Recap", credits: "Credits", scene: "Extra scene" },
         title: "Skip intros and recaps",
         mode: "Intros and recaps",
         modeDesc: "Uses times submitted by the community (TheIntroDB for series, AniSkip for anime), which receive the title ID and the episode number. Not every episode has them. Credits only get the button.",
@@ -56,6 +61,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         recapSkipped: "Resumen saltado",
         bothSkipped: "Resumen e intro saltados",
         back: "Volver",
+        marks: { intro: "Apertura", recap: "Resumen", credits: "Créditos", scene: "Escena extra" },
         title: "Saltar intros y resúmenes",
         mode: "Intros y resúmenes",
         modeDesc: "Usa tiempos enviados por la comunidad (TheIntroDB para series, AniSkip para anime), que reciben el ID del título y el número del episodio. No todos los episodios los tienen. Los créditos solo tienen el botón.",
@@ -71,6 +77,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         recapSkipped: "Récap passé",
         bothSkipped: "Récap et intro passés",
         back: "Revenir",
+        marks: { intro: "Générique de début", recap: "Récapitulatif", credits: "Générique de fin", scene: "Scène bonus" },
         title: "Passer les intros et les récaps",
         mode: "Intros et récaps",
         modeDesc: "Utilise des repères envoyés par la communauté (TheIntroDB pour les séries, AniSkip pour les animés), qui reçoivent l'ID du titre et le numéro de l'épisode. Tous les épisodes n'en ont pas. Le générique n'a que le bouton.",
@@ -86,6 +93,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         recapSkipped: "Rückblick übersprungen",
         bothSkipped: "Rückblick und Intro übersprungen",
         back: "Zurück",
+        marks: { intro: "Vorspann", recap: "Rückblick", credits: "Abspann", scene: "Extraszene" },
         title: "Intros und Rückblicke überspringen",
         mode: "Intros und Rückblicke",
         modeDesc: "Nutzt Zeiten aus der Community (TheIntroDB für Serien, AniSkip für Anime); diese Dienste erhalten die Titel-ID und die Folgennummer. Nicht jede Folge hat welche. Für den Abspann gibt es nur die Schaltfläche.",
@@ -101,6 +109,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         recapSkipped: "Riassunto saltato",
         bothSkipped: "Riassunto e intro saltati",
         back: "Torna indietro",
+        marks: { intro: "Sigla", recap: "Riassunto", credits: "Titoli di coda", scene: "Scena extra" },
         title: "Salta intro e riassunti",
         mode: "Intro e riassunti",
         modeDesc: "Usa i tempi inviati dalla comunità (TheIntroDB per le serie, AniSkip per gli anime), che ricevono l'ID del titolo e il numero dell'episodio. Non tutti gli episodi li hanno. I titoli di coda hanno solo il pulsante.",
@@ -116,6 +125,7 @@ export const SKIP_TEXTS: Record<Lang, SkipTexts> = {
         recapSkipped: "あらすじをスキップしました",
         bothSkipped: "あらすじとオープニングをスキップしました",
         back: "戻る",
+        marks: { intro: "オープニング", recap: "あらすじ", credits: "エンドロール", scene: "追加シーン" },
         title: "オープニングとあらすじのスキップ",
         mode: "オープニングとあらすじ",
         modeDesc: "コミュニティが投稿した時間情報を使用します（シリーズはTheIntroDB、アニメはAniSkip）。作品IDとエピソード番号がこれらのサービスに送信されます。すべてのエピソードにあるわけではありません。エンディングはボタンのみです。",

@@ -81,7 +81,8 @@
 - **Upscaling and sharpening shaders**, switched while you watch: Anime4K, FSRCNNX, ArtCNN and AMD CAS.
 - **Smooth motion** (frame interpolation) and **aspect ratio** control, including crop to fill for ultrawide screens.
 - **Picture-in-picture**, with a button in the player: a floating window over the others, which you can move and resize.
-- **Seek bar** with preview thumbnails and chapter marks, and the time the video ends ("Ends at 11:40 PM"). A click there changes it to the length or to what is left.
+- **Seek bar** with preview thumbnails, the chapters of the file, and marks in the color of the theme for the opening, the recap, the credits and the scenes after them, when they are known.
+- **The time the video ends** under its length, in 12 or 24 hours. A click changes the length to what is left.
 - **Stats for Nerds:** codec, HDR, decoding and cache, live.
 - **Your own `mpv.conf`**, if you already have one.
 
@@ -247,7 +248,7 @@ Something else? See [Support](SUPPORT.md) or open an [issue](https://github.com/
 
 - The card's code never writes your Stremio session to disk or to the log. While "other devices" is on, it is kept in memory and sent only to `api.strem.io`. The Stremio page inside the app keeps its own sign-in, as in any browser.
 - While skipping is on, TheIntroDB or AniSkip receive the title's ID and the episode number (for Kitsu titles, Kitsu receives the ID too).
-- With a TMDB key, TheIntroDB also receives the ID of the movie that plays, to know when its credits begin.
+- Of a movie, TheIntroDB receives the ID, to mark where the credits begin. This is also off when skipping is off.
 - Titles missing details, and the genres in "Your year", are looked up on Stremio's Cinemeta by their ID. The hours are worked out on this PC.
 - With a TMDB key, TMDB receives the ID of the titles you open. The key is kept encrypted on this PC and is not part of the settings backup.
 - What the card shows goes to the Discord app on this PC.

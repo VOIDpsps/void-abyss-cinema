@@ -27,6 +27,10 @@ export function readPosition(): Position | null {
         : null;
 }
 
+export function readSpeed(): number {
+    return isEmbeddedMpvEnabled() ? getMpvPlaybackState().speed : document.querySelector("video")?.playbackRate ?? 1;
+}
+
 export function seekTo(ms: number): void {
     if (isEmbeddedMpvEnabled()) {
         mpvPlayerAPI.setProperty("time-pos", ms / 1000);

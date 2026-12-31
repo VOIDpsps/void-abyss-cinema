@@ -1,35 +1,43 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// In a movie, when the credits begin: whether it is worth staying. TMDB says if there is a scene, and TheIntroDB, when
-// it has the movie, the moment the credits begin.
+// In a movie: the credits and the scenes with them on the bar of the player, and, when the credits begin, whether it is
+// worth staying. TMDB says if there is a scene (with a key), and TheIntroDB, when it has the movie, where the credits are.
 import { ipcRenderer } from "electron";
 import { playerRoute } from "../discord-card/playerState";
 import { forkLang } from "../look/texts";
 import { readPosition } from "../preload/ui/playerPosition";
-import { SKIP_CREDITS } from "../skip/channels";
+import { SKIP_MOVIE } from "../skip/channels";
+import { movieMarks, setMarks, type Mark } from "../skip/marks";
+import { skipMode } from "../skip/player";
+import type { Segment } from "../skip/segments";
 import { detailsOn } from "./page";
 import { DETAILS_TEXTS } from "./texts";
-import type { TitleDetails } from "./tmdb";
+import type { Scenes, TitleDetails } from "./tmdb";
 
 const MINUTE = 60_000, EVERY = 1000, ON_SCREEN = 12_000;
 /** Without a known moment. By then the credits have begun in nearly every movie, so the end of the story is left alone. */
 const LAST = 4 * MINUTE;
 
-/** When to say it. Times of another cut of the movie are not used. */
-export function noticeAt(credits: number | null, duration: number): number {
-    const fits = credits !== null && credits > duration * 0.6 && credits < duration - MINUTE / 2;
-    return fits ? credits : duration - LAST;
+export const noticeAt = (marks: Mark[], duration: number): number => marks.find((m) => m.type === "credits")?.start ?? duration - LAST;
+
+/** What to say, with the moment of the scene when it is known: "... (2:05:46)". */
+export function noticeText(scenes: Exclude<Scenes, "">, marks: Mark[], text: string): string {
+    const scene = scenes === "none" ? undefined : marks.find((m) => m.type === "scene");
+    if (!scene) return text;
+    const s = Math.floor(scene.start / 1000), two = (n: number) => String(n).padStart(2, "0");
+    return `${text} (${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)})`;
 }
 
 let movie = ""; // address of the one that plays
-let wait: { text: string; credits: number | null } | null = null;
+let found: { scenes: Scenes; segments: Segment[]; marks: Mark[] | null } | null = null;
+let told = false;
 let shown: HTMLElement | null = null;
 
 async function prepare(hash: string, id: string): Promise<void> {
-    const lang = forkLang();
-    const found = await ipcRenderer.invoke("details:find", { kind: "movie", id, lang }) as TitleDetails | null;
-    if (!found?.scenes || movie !== hash) return;
-    const credits = await ipcRenderer.invoke(SKIP_CREDITS, id).catch(() => null) as number | null;
-    if (movie === hash) wait = { text: DETAILS_TEXTS[lang].credits[found.scenes], credits };
+    const [details, segments] = await Promise.all([
+        detailsOn() ? ipcRenderer.invoke("details:find", { kind: "movie", id, lang: forkLang() }).catch(() => null) as Promise<TitleDetails | null> : null,
+        skipMode() !== "off" ? ipcRenderer.invoke(SKIP_MOVIE, id).catch(() => []) as Promise<Segment[]> : [],
+    ]);
+    if (movie === hash) found = { scenes: details?.scenes ?? "", segments, marks: null };
 }
 
 function show(text: string): void {
@@ -37,7 +45,7 @@ function show(text: string): void {
     el.id = "void-credits-notice";
     el.setAttribute("role", "status");
     el.textContent = text;
-    el.style.cssText = "position:fixed;right:3rem;bottom:9rem;z-index:2147483000;padding:1.05rem 1.75rem;border-radius:1.75rem;font:600 1.1rem/1.3 PlusJakartaSans,'Segoe UI',sans-serif;" +
+    el.style.cssText = "position:fixed;right:3rem;top:6.5rem;z-index:2147483000;padding:1.05rem 1.75rem;border-radius:1.75rem;font:600 1.1rem/1.3 PlusJakartaSans,'Segoe UI',sans-serif;" +
         "color:#fff;background:rgba(15,13,32,.85);box-shadow:0 .5rem 1.5rem rgba(0,0,0,.4);pointer-events:none";
     (document.fullscreenElement ?? document.body).append(el);
     setTimeout(() => el.remove(), ON_SCREEN);
@@ -48,14 +56,17 @@ export function setupCreditsNotice(): void {
         const route = playerRoute(location.hash), hash = route?.type === "movie" && /^tt\d+$/.test(route.id) ? location.hash.split("?")[0] : "";
         if (hash !== movie) {
             movie = hash;
-            wait = null;
+            found = null;
+            told = false;
             shown?.remove();
-            if (hash && detailsOn()) void prepare(hash, route!.id);
+            if (hash) void prepare(hash, route!.id);
         }
-        const at = wait && readPosition();
+        const at = found && readPosition();
         // Something short is not the movie (a trailer, a file that is still opening)
-        if (!wait || !at || at.durationMs < 20 * MINUTE || at.timeMs < noticeAt(wait.credits, at.durationMs)) return;
-        show(wait.text);
-        wait = null; // once
+        if (!found || !at || at.durationMs < 20 * MINUTE) return;
+        if (!found.marks) setMarks(found.marks = movieMarks(found.segments, at.durationMs, found.scenes !== "" && found.scenes !== "none"));
+        if (told || !found.scenes || at.timeMs < noticeAt(found.marks, at.durationMs)) return;
+        told = true;
+        show(noticeText(found.scenes, found.marks, DETAILS_TEXTS[forkLang()].credits[found.scenes]));
     }, EVERY);
 }

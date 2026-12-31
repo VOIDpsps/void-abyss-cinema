@@ -112,6 +112,12 @@ onStremioWeb(__filename, "sources", async ({ win, js, go, shot, step, until, sle
         const scroll = (to) => js(`(() => { let p = ${list}; while (p && !(p.scrollHeight > p.clientHeight + 50 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; p.scrollTop = ${to}; return p.scrollTop; })()`);
         /** What is really seen at the place of this button, and how far it is from the top of the list. */
         const at = (quality) => js(`(() => { const b = ${list}.querySelector('[data-quality="${quality}"]'), r = b.getBoundingClientRect(); let p = b.parentElement; while (!/auto|scroll/.test(getComputedStyle(p).overflowY)) p = p.parentElement; const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { seen: b.contains(e), top: Math.round(r.top - p.getBoundingClientRect().top) }; })()`);
+        // From the start, little by little: the closed ones leave, and nothing is ever over the button of the open list
+        for (let y = 0; y <= 400; y += 20) {
+            await scroll(y); await sleep(40);
+            const now = await js(`(() => { const o = ${list}.querySelector('[aria-expanded="true"]').getBoundingClientRect(); return [...${list}.querySelectorAll('[aria-expanded="false"]')].filter((b) => { const r = b.getBoundingClientRect(); return r.bottom > o.top + 1 && r.top < o.bottom - 1; }).map((b) => b.dataset.quality); })()`);
+            assert.deepEqual(now, [], `over the button at ${y}`);
+        }
         await scroll(6000); await sleep(400);
         const held = await at("720p");
         assert.ok(held.seen && held.top <= 10, `the button of the open list stays at the top: ${JSON.stringify(held)}`);
@@ -119,9 +125,14 @@ onStremioWeb(__filename, "sources", async ({ win, js, go, shot, step, until, sle
         await shot("held");
         await click("1080p"); await sleep(500);
         assert.ok((await at("1080p")).seen, "opening another from there shows its button");
-        assert.ok(await js(`(() => { const r = ${list}.querySelectorAll('[class*="stream-"]:not([data-void-closed])'); return [...r].some((e) => e.style.order % 10000 === 1 && e.getBoundingClientRect().top > 0 && e.getBoundingClientRect().bottom < innerHeight); })()`), "and its first source");
+        assert.ok(await js(`(() => { const r = ${list}.querySelector("[data-void-first]").getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; })()`), "and its first source");
         await scroll(1e6); await sleep(300);
-        assert.ok((await at("720p")).seen, "the next button takes its place at the end of the list");
+        assert.ok((await at("720p")).seen, "the next button comes after the list");
+        // With room after the list, as in a very low window
+        await js(`${list}.style.paddingBottom = "1500px"; 0`);
+        await scroll(1e6); await sleep(300);
+        assert.equal((await at("1080p")).seen, false, "and the open one leaves with its last source");
+        await js(`${list}.style.paddingBottom = ""; 0`);
         await scroll(3000); await sleep(300);
         assert.equal((await at("1080p")).top, held.top);
         await click("1080p"); await sleep(400);

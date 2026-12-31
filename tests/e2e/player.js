@@ -114,23 +114,35 @@ onStremioWeb(__filename, "player", async ({ win, js, go, shot, step, until, slee
         await sleep(600);
         assert.ok([false, 0, "no"].includes(mpv.getRawProperty("pause")));
     });
-    await step("the bar says at what time the video ends, and keeps what the person chooses", async () => {
+    await step("the length and, under it, the time it ends; a click shows what is left, and the bar never moves", async () => {
+        await js(`localStorage.setItem("voidClock", "24"); 0`);
         await play(address(media.mediaUrl));
-        const end = () => js(`document.querySelector('[class*="seek-bar-container-"] > :last-child').textContent`);
-        await until(async () => /^Termina em \d\d:\d\d$/.test(await end()), "the time it ends");
-        const [hour, minute] = (await end()).match(/\d+/g).map(Number), now = new Date();
+        const label = () => js(`document.querySelector('[class*="seek-bar-container-"] > :last-child:not(#void-ends) > [class*="label-"], [class*="seek-bar-container-"] > :nth-last-child(2) > [class*="label-"]').textContent`);
+        const ends = () => text("#void-ends"), width = () => js(`document.querySelector('[class*="seek-bar-container-"] [class*="slider-container-"]').getBoundingClientRect().width`);
+        await until(async () => /^Termina às \d\d:\d\d$/.test(await ends()), "the time it ends");
+        const [hour, minute] = (await ends()).match(/\d+/g).map(Number), now = new Date();
         const left = (hour * 60 + minute - now.getHours() * 60 - now.getMinutes() + 1440) % 1440;
-        assert.ok(left >= 7 && left <= 9, `with its subtitles the video has 9 minutes: ${await end()}, and it is ${now}`);
+        assert.ok(left >= 7 && left <= 9, `with its subtitles the video has 9 minutes: ${await ends()}, and it is ${now}`);
+        assert.equal(await label(), "00:09:00");
+        const before = await width();
+        const click = async (where) => {
+            const at = await js(`(() => { document.querySelector('[class*="player-container-"]').dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 400, clientY: 300 })); const r = document.querySelector('${where}').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+            for (const type of ["mouseMove", "mouseDown", "mouseUp"]) win.webContents.sendInputEvent({ type, ...at, button: "left", clickCount: 1 });
+        };
         await shot("ends");
-        // As a person does it: what is chosen stays for the next video
-        const at = await js(`(() => { document.querySelector('[class*="player-container-"]').dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 400, clientY: 300 })); const r = document.querySelector('[class*="seek-bar-container-"] > :last-child').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
-        for (const type of ["mouseMove", "mouseDown", "mouseUp"]) win.webContents.sendInputEvent({ type, ...at, button: "left", clickCount: 1 });
-        await until(async () => /^00:0[89]:\d\d$/.test(await end()), "the length");
-        await until(() => js(`localStorage.getItem("voidEndTime") === "length"`), "saved");
+        await click("#void-ends"); // both are the same button
+        await until(async () => /^00:08:\d\d-$/.test(await label()), "what is left");
+        assert.equal(await width(), before);
+        assert.match(await ends(), /^Termina às/);
         await play(address(media.mediaUrl));
-        await sleep(1500);
-        assert.match(await end(), /^00:0[89]:\d\d$/);
-        await js(`localStorage.removeItem("voidEndTime"); 0`);
+        await until(async () => /-$/.test(await label()), "kept for the next video");
+        await click('[class*="seek-bar-container-"] > :nth-last-child(2) > [class*="label-"]');
+        await until(async () => (await label()) === "00:09:00", "the length again, without Stremio's turn in between");
+        assert.equal(await width(), before);
+        assert.ok([false, 0, "no"].includes(mpv.getRawProperty("pause")), "the clicks do not pause");
+        await js(`localStorage.setItem("voidClock", "12"); 0`);
+        await until(async () => /(AM|PM)$/.test(await ends()), "12 hours", 5000);
+        await js(`localStorage.removeItem("voidClock"); 0`);
     });
     await step("the delay of the audio, which Stremio only shows when it knows the output", async () => {
         await open("audio");
@@ -280,8 +292,14 @@ onStremioWeb(__filename, "player", async ({ win, js, go, shot, step, until, slee
         await until(() => time() > 1190, "near the end");
         await sleep(1500);
         assert.equal(await notice(), "", "not before");
-        await until(async () => (await notice()) === "Fique: tem uma cena depois dos créditos", "the notice", 15_000);
+        await until(async () => (await notice()) === "Fique: tem uma cena depois dos créditos (0:23:00)", "the notice", 15_000);
         assert.ok(time() >= 1199 && time() < 1206, `at the moment: ${time()}`);
+        // On the bar: 1200 and 1380 of 1500 seconds
+        const marks = await js(`[...document.querySelectorAll("#void-marks > div")].map((e) => Math.round(parseFloat(e.style.left)))`);
+        assert.deepEqual(marks, [80, 92]);
+        await js(`(() => { const p = document.querySelector('[class*="player-container-"]'), r = document.querySelector('[class*="seek-bar-container-"] [class*="slider-container-"]').getBoundingClientRect(); p.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 400, clientY: 300 })); window.__at = { x: Math.round(r.left + r.width * 0.95), y: Math.round(r.top + r.height / 2) }; })()`);
+        win.webContents.sendInputEvent({ type: "mouseMove", ...await js("window.__at") });
+        await until(() => js(`document.body.innerText.includes("Cena extra")`), "the name of the mark, over the bar", 6000);
         await shot("credits");
         await until(async () => (await notice()) === "", "gone by itself", 15_000);
         mpv.property("time-pos", 1190);

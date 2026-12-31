@@ -63,7 +63,7 @@ function answer(request) {
     if (url.host === "addon.example" && globalThis.e2eSource) return json(url.pathname === "/manifest.json" ? ADDON.manifest : { streams: [].concat(globalThis.e2eSource).map((s) => (typeof s === "string" ? { url: s, name: "Fonte", description: "Uma fonte de teste" } : s)) });
     if (url.host === "api.themoviedb.org") return tmdb(url, request, json);
     // Only movies here: when the credits begin
-    if (url.host === "api.theintrodb.org" && !url.searchParams.has("season")) return json({ type: "movie", credits: [{ start_ms: 1_200_000, end_ms: null }] });
+    if (url.host === "api.theintrodb.org" && !url.searchParams.has("season")) return json({ type: "movie", credits: [{ start_ms: 1_200_000, end_ms: 1_380_000 }] });
     if (url.host === "image.tmdb.org") return new Response(picture("poster", Number(/(\d+)\./.exec(url.pathname)?.[1]) || 0), { headers: { "Content-Type": "image/svg+xml", ...cors } });
     return new Response("", { status: 404, headers: cors });
 }

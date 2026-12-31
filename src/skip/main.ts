@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { app, ipcMain, net } from "electron";
 import { FORK } from "../fork/identity";
-import { SKIP_CREDITS } from "./channels";
+import { SYSTEM_LOCALE } from "../player-menu/channels";
+import { SKIP_MOVIE } from "./channels";
 import { SegmentFinder } from "./segments";
 
 export function setupSkipLookup(): void {
@@ -13,5 +14,6 @@ export function setupSkipLookup(): void {
             episode: Number(raw?.episode) || 0,
             durationMs: Number(raw?.durationMs) || 0,
         }));
-    ipcMain.handle(SKIP_CREDITS, (_event, id: unknown) => finder.movieCredits(String(id)));
+    ipcMain.handle(SYSTEM_LOCALE, () => app.getSystemLocale());
+    ipcMain.handle(SKIP_MOVIE, (_event, id: unknown) => finder.movie(String(id)));
 }

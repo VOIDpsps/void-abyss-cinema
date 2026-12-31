@@ -1,3 +1,3 @@
 // SPDX-License-Identifier: GPL-3.0-only
-/** Where the credits of a movie begin, in milliseconds, or null. */
-export const SKIP_CREDITS = "skip:credits";
+/** The credits of a movie, by its IMDb ID. */
+export const SKIP_MOVIE = "skip:movie";

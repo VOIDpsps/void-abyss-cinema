@@ -6,12 +6,13 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 
 **New**
 - **Post-credits scenes:** the page of a movie says whether there is a scene during or after the credits, and the player says it again when they begin, so you know if it is worth staying. It needs the free TMDB key of the title details (Settings > Integrations). TMDB is filled in by people: when it does not have one, the app says "no known scene".
-- **At what time it ends:** the end of the player's bar starts with "Ends at 11:40 PM". A click changes it to the length or to what is left, and the app remembers which one you prefer.
+- **Marks on the bar of the player**, in the color of the theme: the opening and the recap of an episode, and the credits of a movie. The scene after the credits also gets one when the database tells it apart. They are next to the chapters of the file, which stay as they were, and the preview over the bar says what each one is. The times come from the community of TheIntroDB, so not every title has them.
+- **At what time it ends**, under the length of the video. A click changes the length to what is left; the bar always keeps its size. Settings > Player has 12 or 24 hours.
 - **Audio delay** in the audio menu of the player, for a TV or headphones that lag behind the picture. Stremio keeps one for each output.
 
 **Better**
 - **Sources by quality:** in a long list, the button of the open quality stays at the top, so it can be closed without going all the way back. It goes back to its place when you scroll up.
-- The languages you chose in Stremio (audio, subtitles or interface, other than English) stand out in the audio of each source.
+- The languages you chose in Stremio (audio, subtitles or interface, other than English) stand out in the audio of each source, in the color of the theme.
 - The seeds, size, site and audio are also understood as Comet, MediaFusion, StremThru, AIOStreams, Debridio, Orion, Peerflix and others write them.
 - The "Sync" button of the subtitles has the colors and the place of the other options.
 - **Discord card:** with the video paused and the app in the tray or minimized, the card stays as paused. Until now it went away, as if the app was closed.

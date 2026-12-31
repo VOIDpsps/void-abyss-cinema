@@ -81,7 +81,8 @@
 - **Shaders de aumento de resolução e nitidez**, trocados enquanto você assiste: Anime4K, FSRCNNX, ArtCNN e AMD CAS.
 - **Movimento suave** (interpolação de quadros) e **proporção da imagem**, com corte para preencher telas ultrawide.
 - **Picture-in-picture**, com um botão no player: uma janela flutuante por cima das outras, que você move e redimensiona.
-- **Barra de progresso** com miniaturas de prévia, marcas de capítulo e a hora em que o vídeo termina. Um clique nela mostra a duração ou o que falta.
+- **Barra de progresso** com miniaturas de prévia, os capítulos do arquivo e marcas na cor do tema para a abertura, a recapitulação, os créditos e as cenas depois deles, quando são conhecidos.
+- **A hora em que o vídeo termina** embaixo da duração, em 12 ou 24 horas. Um clique troca a duração pelo que falta.
 - **Stats for Nerds:** codec, HDR, decodificação e cache, ao vivo.
 - **O seu próprio `mpv.conf`**, se você já tiver um.
 
@@ -249,7 +250,7 @@ Outra coisa? Abra uma [issue](https://github.com/VOIDpsps/void-abyss-cinema/issu
 - Com o pular ligado, o TheIntroDB ou o AniSkip recebem o ID do título e o número do episódio (em títulos do Kitsu, o Kitsu também recebe o ID).
 - Títulos sem detalhes, e os gêneros do "Seu ano", são consultados pelo ID no Cinemeta, do Stremio. As horas são calculadas neste PC.
 - Com uma chave do TMDB, ele recebe o ID dos títulos que você abre. A chave fica criptografada neste PC e não entra no backup dos ajustes.
-- Com uma chave do TMDB, o TheIntroDB também recebe o ID do filme que está passando, para saber quando os créditos começam.
+- De um filme, o TheIntroDB recebe o ID, para marcar onde os créditos começam. Isso também para quando o pulo está desligado.
 - O que o card mostra vai para o Discord deste PC.
 - **Plugins** da comunidade podem acessar tudo no app, inclusive a sua conta do Stremio: instale só os que você confia.
 
