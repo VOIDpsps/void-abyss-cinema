@@ -131,11 +131,10 @@ function write(button: HTMLElement, quality: Quality, sources: Source[]): void {
     const tx = sourceTexts(), most = Math.max(...sources.map((s) => s.seeds ?? 0));
     const count = sources.length === 1 ? tx.one : tx.many.replace("{n}", String(sources.length));
     const many = most ? `${count}, ${tx.most.replace("{n}", most.toLocaleString())}` : count;
-    const hdr = sources.some((s) => s.hdr.length);
-    const text = [label(quality), hdr, many].join("|");
+    const text = [label(quality), many].join("|");
     if (button.dataset.text === text) return;
     button.dataset.text = text;
-    button.replaceChildren(el("b", "", label(quality)), ...(hdr ? [el("span", "void-hdr", "HDR")] : []), el("span", "void-many", many));
+    button.replaceChildren(el("b", "", label(quality)), el("span", "void-many", many));
 }
 
 function undo(list: HTMLElement): void {

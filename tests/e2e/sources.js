@@ -30,6 +30,7 @@ onStremioWeb(__filename, "sources", async ({ win, js, go, shot, step, until, sle
     await step("one button for each quality, all closed the first time", async () => {
         await go(page);
         await expect("[4K] [1080p] [720p]", "the buttons");
+        assert.equal(await js(`document.querySelectorAll(".void-quality .void-hdr").length`), 0, "HDR is only told in the sources");
         await shot("closed");
     });
     await step("a quality opens with the most people first and nobody at the end; opening another closes it", async () => {
