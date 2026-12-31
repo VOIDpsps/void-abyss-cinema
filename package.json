@@ -128,6 +128,7 @@
 			"oneClick": false,
 			"allowToChangeInstallationDirectory": true,
 			"shortcutName": "The Void's Abyss Cinema",
+			"preCompressedFileExtensions": [],
 			"uninstallDisplayName": "The Void's Abyss Cinema ${version}"
 		},
 		"win": {

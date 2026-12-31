@@ -135,6 +135,11 @@ test("a release with only the installer: installed copies take it, and an old po
     assert.equal(selectUpdateAsset(assets, "win-portable", "x64"), null);
 });
 
+test("everything that is installed goes in the part of the installer that is scanned", () => {
+    // By default videos are left beside it, and the scanners only open that part
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(__dirname, "../../package.json"), "utf8")).build.nsis.preCompressedFileExtensions, []);
+});
+
 test("what the scan returns has to be a plain list", () => {
     const file = { name: "a.exe", sha256: "0".repeat(64) };
     assert.deepEqual(scannedFiles(JSON.stringify([file])), [file]);
