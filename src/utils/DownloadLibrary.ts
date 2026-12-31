@@ -199,9 +199,14 @@ class DownloadLibrary {
         return new Set(this.load().map(e => e.path));
     }
 
+    /** Without a token, the latest version of the video. */
+    public find(videoId: string, token?: string | null): LibraryEntry | undefined {
+        return this.load().filter(e => e.videoId === videoId && (!token || e.token === token)).at(-1);
+    }
+
     /** Deletes the file from disk and forgets it. Without a token, that's the latest version of the video. */
     public remove(videoId: string, token?: string | null): boolean {
-        const entry = this.load().filter(e => e.videoId === videoId && (!token || e.token === token)).at(-1);
+        const entry = this.find(videoId, token);
         if (!entry) return false;
         if (existsSync(entry.path)) {
             try {

@@ -56,6 +56,12 @@ function toFileName(text: string): string {
         .trim();
 }
 
+/** The folders made for a download: the film, or the series and its season. */
+export function downloadFolders({ name, season, episode }: Pick<DownloadMeta, "name" | "season" | "episode">): string[] {
+    const inSeason = formatEpisodeCode(season, episode) && typeof season === "number";
+    return [toFileName(name ?? "") || "Video", ...(inSeason ? [`Season ${season}`] : [])];
+}
+
 /** Whether there's anything in this stream that can be saved as a file. */
 export function isDownloadable(context: StreamContext): boolean {
     return getSource(context) !== null;
@@ -86,11 +92,9 @@ export function createDownloadRequest(context: StreamContext, folder: string | n
         playerLink: context.playerLink ?? null,
     };
 
-    const base = toFileName(name) || "Video";
+    const folders = downloadFolders(meta), base = folders[0];
     const code = formatEpisodeCode(meta.season, meta.episode);
-    const relativePath = code
-        ? [base, ...(typeof meta.season === "number" ? [`Season ${meta.season}`] : []), `${base} - ${code}`].join("/")
-        : `${base}/${base}`;
+    const relativePath = [...folders, code ? `${base} - ${code}` : base].join("/");
 
     return {
         id: `${DOWNLOAD_ID_PREFIX}${videoId}:${sourceId}`,

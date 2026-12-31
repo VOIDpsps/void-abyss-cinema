@@ -11,7 +11,9 @@ import { t } from "../i18n/translate";
 import { computePartialPreloadBytes } from "../utils/NextEpisodeMatcher";
 import { parseTotalSize } from "../utils/PartialMedia";
 import { isSameStream } from "../utils/StreamKey";
-import TrustedPaths from "../utils/TrustedPaths";
+import { downloadFolders } from "../utils/StreamDownload";
+import TrustedPaths, { isInsideOrEqual } from "../utils/TrustedPaths";
+import { removeEmptyFolders, rootOf } from "../fork/emptyFolders";
 import { trayController } from "./trayController";
 import { importFiles, scanImportable } from "./downloads/downloadImport";
 import { EMPTY, forUser, LOST, mayPass, NO_PEERS } from "./downloads/downloadErrors";
@@ -54,12 +56,36 @@ function newTarget(job: DownloadJob, path: string, ext: string): string {
 
 function deletePart(job: DownloadJob): void {
     const partPath = job.target ? `${job.target}.part` : null;
-    if (!partPath || !existsSync(partPath)) return;
-    try {
-        unlinkSync(partPath);
-    } catch (err) {
-        logger.warn(`Could not remove partial file ${partPath}: ${(err as Error).message}`);
+    if (partPath && existsSync(partPath)) {
+        try {
+            unlinkSync(partPath);
+        } catch (err) {
+            logger.warn(`Could not remove partial file ${partPath}: ${(err as Error).message}`);
+            return;
+        }
     }
+    try {
+        removeEmptyFolders(targetOf(job), baseFolder(job.folder), folder => inUse(folder, job));
+    } catch { /* the folder of the downloads is gone, or not allowed any more */ }
+}
+
+/** Without the extension while it is not known. */
+const targetOf = (job: DownloadJob): string => job.target || resolveTarget(job.relativePath, job.folder);
+
+/** Whether another download that is running writes in this folder: it may have made it and not have a file there yet. */
+function inUse(folder: string, except?: DownloadJob): boolean {
+    return [...jobs.values()].some(job => {
+        if (job === except || !controllers.has(job.id)) return false;
+        try { return isInsideOrEqual(targetOf(job), folder); } catch { return false; }
+    });
+}
+
+function deleteDownloaded(videoId: string, token?: string | null): boolean {
+    const entry = DownloadLibrary.find(videoId, token);
+    if (!entry || !DownloadLibrary.remove(videoId, token)) return false;
+    const root = rootOf(entry.path, downloadFolders(entry));
+    if (root) removeEmptyFolders(entry.path, root, folder => inUse(folder));
+    return true;
 }
 
 // ---------- persistence ----------
@@ -708,7 +734,7 @@ export const downloadController = {
         });
 
         ipcMain.handle(IPC_CHANNELS.GET_DOWNLOADED, (_, metaId: string) => DownloadLibrary.list(metaId));
-        ipcMain.handle(IPC_CHANNELS.DELETE_DOWNLOADED, (_, videoId: string, token?: string | null) => DownloadLibrary.remove(videoId, token));
+        ipcMain.handle(IPC_CHANNELS.DELETE_DOWNLOADED, (_, videoId: string, token?: string | null) => deleteDownloaded(videoId, token));
         ipcMain.handle(IPC_CHANNELS.GET_LIBRARY_SERVER_URL, () => DownloadLibrary.serverUrl());
 
         ipcMain.handle(IPC_CHANNELS.GET_DOWNLOADS_PATH, () => downloadsRoot());

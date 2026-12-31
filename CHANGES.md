@@ -16,6 +16,7 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 **Fixed**
 - **Transparent window:** in the player the title bar was only an empty strip, without the buttons to minimize, maximize and close. Now it is one bar for the whole app, and stays on every page.
 - When the graphics card stops receiving the picture in the middle of a video, the player goes on with the processor. Until now only the sound went on, over a black screen, until another video was opened.
+- Cancelling a download, or deleting a finished one, left its folder empty on the disk. Now the folder goes too, unless something else is in it.
 - A download that was going when the app was closed waits for the connection the next time, instead of failing when the PC is still offline or the streaming server is still starting.
 - Asking to download the next episode while the app was already preparing it answered "Already downloading", and leaving the player stopped it. Now it becomes a normal download and keeps what it already had.
 - When a source cannot go on from where a download was, the page of the downloads says that it started again.
