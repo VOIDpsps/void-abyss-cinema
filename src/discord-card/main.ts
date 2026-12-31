@@ -22,7 +22,7 @@ export function setupDiscordCard(getWindow: () => BrowserWindow | null): void {
         remote: new Remote({ fetchImpl, onChange: refresh, log: (message) => logger.warn(message) }),
         enrich: (s) => cinemeta.enrich(s),
         systemLanguage: () => app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
-        windowVisible: () => getWindow()?.isVisible() ?? false,
+        windowVisible: () => { const win = getWindow(); return Boolean(win && (win.isVisible() || win.isMinimized())); },
         onCard: (card) => {
             if (observing) getWindow()?.webContents.send(CARD_IPC.SHOWN, card);
         },

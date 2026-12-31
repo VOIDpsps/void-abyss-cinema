@@ -585,6 +585,14 @@ test("service: in the tray it shows playback but not the menu", (t) => {
     x.visible = false;
     assert.equal(x.show(EMPTY_STATE), null);
     assert.equal(x.show(movie({ external: true })).details, "The Uprising");
+    assert.match(JSON.stringify(x.show(movie({ paused: true }))), /The Uprising.*Pausado/);
+    x.now += 3_600_000;
+    x.s.refresh();
+    assert.match(JSON.stringify(x.cards.at(-1)), /The Uprising.*Pausado/, "it stays");
+    x.other = { state: movie({ id: "tt9", name: "On the phone" }), since: x.now };
+    x.s.refresh();
+    assert.equal(x.cards.at(-1).details, "On the phone", "what plays now counts more");
+    x.other = null;
     x.show(EMPTY_STATE);
     x.s.windowHidden();
     x.now += 3_600_000;

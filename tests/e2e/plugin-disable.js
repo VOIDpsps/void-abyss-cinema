@@ -108,7 +108,7 @@ async function main() {
             document.getElementById('page-d').setAttribute('data-x', Math.random());
             document.getElementById('page-d').removeAttribute('data-x');
             fetch('data:,x'); new XMLHttpRequest().open('GET', 'data:,x'); true`);
-        await sleep(300);
+        await sleep(2000); // without a graphics card a frame may take longer than the 300 ms of the original
         return (await evaluate(`Object.keys(window.testLog).sort()`)) ;
     };
     const warning = () => evaluate(`Boolean(document.getElementById('plugin-reload-warning'))`);

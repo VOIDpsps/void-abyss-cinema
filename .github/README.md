@@ -66,7 +66,7 @@
 - **Discord card:** episode name, "3 of 13", links, buttons and its own badges.
 - **Paused as text:** "Paused at 44:20 of 2:39:00", with a clock that counts the pause.
 - **Skip intros, recaps and credits** with a button. If you prefer, intros and recaps can be skipped automatically, with a button to go back.
-- **Closing to the tray pauses the video**, and the card goes away.
+- **Closing to the tray pauses the video**, and the card stays as paused.
 - **Privacy:** privacy mode, blocklist and hidden types.
 - **7 languages**: Português, English, Español, Français, Deutsch, Italiano, 日本語. What the app adds follows the language chosen in Stremio (Settings → Interface). The Discord card has its own option and, on automatic, follows Windows.
 - **Other devices** (off by default): what you watch on a phone or TV with the same Stremio account.

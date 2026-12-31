@@ -265,7 +265,7 @@ async function run() {
         await js(`localStorage.setItem("enabledPlugins", "[]"); 0`);
         if (useMpv) ipcMain.off("mpv-set-property", onSeek);
     });
-    await step("closing to the tray pauses the video and takes the card away; opening brings it back", async () => {
+    await step("closing to the tray pauses the video, and the card says so", async () => {
         player.stop();
         const isPaused = () => (useMpv ? paused : js(`document.querySelector("video").paused`));
         const onPause = (_e, name, value) => { if (name === "pause" && value === true && !paused) player.pause(); };
@@ -280,13 +280,15 @@ async function run() {
         win.close();
         await until(() => !win.isVisible(), "tray");
         await until(isPaused, "pause", 5000);
-        await until(() => cards.at(-1).cleared, "no card", 30_000);
+        await until(() => /Episode name 2/.test(JSON.stringify(cards.at(-1))) && !cards.at(-1).timestamps?.end, "paused on the card", 30_000);
+        await sleep(6000);
+        assert.ok(!cards.at(-1).cleared, "and it stays");
         await player.play(); // with the keyboard's media keys, for example: not paused again
         await sleep(1500);
         assert.equal(await isPaused(), false);
         await player.pause();
         win.show();
-        await until(() => /Episode name 2/.test(JSON.stringify(cards.at(-1))), "card back", 30_000);
+        await until(() => /Episode name 2/.test(JSON.stringify(cards.at(-1))), "card still there", 30_000);
         // Closed while the video is still loading
         player.stop();
         await go("#/");

@@ -14,6 +14,7 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - The languages you chose in Stremio (audio, subtitles or interface, other than English) stand out in the audio of each source.
 - The seeds, size, site and audio are also understood as Comet, MediaFusion, StremThru, AIOStreams, Debridio, Orion, Peerflix and others write them.
 - The "Sync" button of the subtitles has the colors and the place of the other options.
+- **Discord card:** with the video paused and the app in the tray or minimized, the card stays as paused. Until now it went away, as if the app was closed.
 - **Plugins:** turning one off undoes what it did without a reload, the lists of themes and plugins follow their folders while Settings is open, and plugins can read all their settings and pause or resume downloads. By REVENGE977, in Stremio Enhanced 1.5.0 (preview 3).
 
 **Fixed**

@@ -18,7 +18,7 @@ export interface ServiceDeps {
     remote: Pick<Remote, "start" | "stop" | "setKey" | "setLocal" | "current">;
     enrich: (s: CardState) => CardState;
     systemLanguage: () => string;
-    /** False while the window is in the tray. */
+    /** False while the window is in the tray. Minimized is not that. */
     windowVisible: () => boolean;
     onCard?: (a: Activity | null) => void;
     now?: () => number;
@@ -117,21 +117,21 @@ export class CardService {
     private build(now: number): Activity | null {
         const ctx: CardContext = { cfg: this.cfg, lang: this.language, tracker: this.tracker, now };
         const s = this.state;
-        // Closed to the tray with the video paused: for the user, the app is closed
+        // In the tray and paused: the card stays as paused, unless something plays on another device
         const away = s.paused && !s.external && !this.deps.windowVisible();
-        const local = s.route === "player" && Boolean(s.id || s.name) && !away;
+        const here = s.route === "player" && Boolean(s.id || s.name), local = here && !away;
         if (local) {
             this.localUntil = now + LOCAL_COOLDOWN;
             this.localId = s.id;
         }
         this.deps.remote.setLocal(local || now < this.localUntil, this.localId);
-        if (local) {
+        const other = local ? null : this.deps.remote.current(now);
+        if (here && !other) {
             const running = !s.paused && !s.loading;
             const timeMs = s.timeMs + (running ? now - this.stateAt : 0);
             return playerCard(this.deps.enrich({ ...s, timeMs }), ctx);
         }
 
-        const other = this.deps.remote.current(now);
         if (other) {
             this.tracker.leftPlayer();
             this.remoteTracker.openedAt = other.since;

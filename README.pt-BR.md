@@ -66,7 +66,7 @@
 - **Card do Discord:** nome do episódio, "3 de 13", links, botões e selos próprios.
 - **Pausa em texto:** "Pausado em 44:20 de 2:39:00", com um relógio que conta o tempo de pausa.
 - **Pular abertura, recapitulação e créditos** com um botão. Se preferir, a abertura e a recapitulação podem ser puladas automaticamente, com um botão para voltar.
-- **Fechar para a bandeja pausa o vídeo**, e o card some.
+- **Fechar para a bandeja pausa o vídeo**, e o card continua como pausado.
 - **Privacidade:** modo privacidade, lista de bloqueio e tipos ocultos.
 - **7 idiomas**: Português, English, Español, Français, Deutsch, Italiano, 日本語. O que o app acrescenta segue o idioma escolhido no Stremio (Settings → Interface). O card do Discord tem a opção dele e, no automático, segue o do Windows.
 - **Outros aparelhos** (desligado por padrão): o que você assiste no celular ou na TV com a mesma conta do Stremio.
