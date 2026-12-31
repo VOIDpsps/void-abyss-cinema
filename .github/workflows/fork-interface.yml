@@ -87,7 +87,7 @@ jobs:
           - group: 3
             tests: menus language details minimize external accessibility
           - group: 4
-            tests: self-test html5-download
+            tests: self-test html5-download title-bar
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

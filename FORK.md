@@ -175,9 +175,13 @@ Stremio only sends mpv the color of the background; `box.ts` turns the box on, w
 
 TMDB is only asked with the person's own key, never one of ours: the key would be public here. Its notice and logo in Settings > Integrations are a condition of its API. `npm run test:e2e:details` uses a made-up TMDB.
 
+## Requests of the page (`src/utils/webRequestHook.ts`)
+
+Electron keeps one `onBeforeRequest` per session, so all that looks at a request goes through this file of the original: local files (only the folder of the themes), subtitles, and our `src/fork/playDownloaded.ts` with the HTML5 player. A second `onBeforeRequest` anywhere would turn the first off without a word.
+
 ## The transparent window (`src/fork/windowSnap.ts`, `windowDrag.ts`)
 
-Electron makes a transparent window without the frame that Windows needs to snap it (`thickFrame` is ignored there), so the app does it: the geometry is in the first file, the window and the preview in the second. `npm run test:e2e:window` moves the real pointer on Windows.
+Electron makes a transparent window without the frame that Windows needs to snap it (`thickFrame` is ignored there), so the app does it: the geometry is in the first file, the window and the preview in the second. The title bar (`src/preload/ui/titleBar.ts`) is one for the whole app, next to Stremio's `#app`: the original puts one inside of each page, and the player opened by a click on a source got none. `npm run test:e2e:title-bar` goes through the pages and clicks what a person would. `npm run test:e2e:window` moves the real pointer on Windows.
 
 ## Menus of the player (`src/player-menu`)
 

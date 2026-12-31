@@ -168,3 +168,8 @@ test("the self-test stays apart: no option of the app, no other way in, and no d
     const { files } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).build;
     assert.ok(!files.some((f) => /^(tests|scripts)/.test(f)));
 });
+
+test("the bits of a pixel format: the 12 of nv12, what a graphics card gives for 8 bits, is not of bits", () => {
+    const { bitsOf } = require("../../dist/self-test/run.js");
+    for (const [format, bits] of [["nv12", 8], ["yuv420p", 8], ["p010", 10], ["yuv420p10", 10], ["yuv420p10le", 10], ["p012", 12], ["yuv420p12", 12], ["d3d11", null], ["", null]]) assert.equal(bitsOf(format), bits, format);
+});

@@ -46,6 +46,7 @@ import { setupTransparencyBridge } from "./ui/transparencyBridge";
 import { setupPauseOnMinimize } from "./ui/pauseOnMinimize";
 import { setupMediaSession } from "./ui/mediaSession";
 import { createHtml5MpvAdapter } from "./ui/html5MpvAdapter";
+import { setupHtml5PictureInPicture } from "./ui/html5PictureInPicture";
 import { setupVideoBridge, ensureBridgeVideo, exposePipBridge } from "./ui/videoBridge";
 import { setupChapterMarkers, setChapterMarkersEnabledState } from "./ui/player/chapterMarkers";
 import { setupShaderControls, setShaderControlsState } from "./ui/player/shaderControls";
@@ -80,6 +81,8 @@ if (embeddedMpvActive) {
     } else {
         setupTransparencyBridge();
     }
+} else {
+    setupHtml5PictureInPicture();
 }
 
 export const stremioEnhancedAPI = {
@@ -233,13 +236,10 @@ window.addEventListener("load", () => {
 
     loadEnabledPlugins();
 
-    let isTransparencyEnabled = false;
-
     if (location.href.includes("#/settings"))
         checkSettings();
 
     window.addEventListener("hashchange", () => {
-        if (isTransparencyEnabled) addTitleBar();
         checkSettings();
         checkExternalPlayer();
         if (isEmbeddedMpvEnabled()) {
@@ -286,24 +286,8 @@ window.addEventListener("load", () => {
         discordTracker.init();
     }
 
-    // UI Hooks (Transparency)
-    getTransparencyStatus().then((status) => {
-        isTransparencyEnabled = status;
-        if (isTransparencyEnabled) {
-            let titleBarRaf: number | null = null;
-            const observer = new MutationObserver(() => {
-                if (location.hash.startsWith('#/player') && document.querySelector('.title-bar')) {
-                    return;
-                }
-                if (titleBarRaf !== null) return;
-                titleBarRaf = requestAnimationFrame(() => {
-                    titleBarRaf = null;
-                    addTitleBar();
-                });
-            });
-            const root = document.getElementById('app') || document.body;
-            observer.observe(root, { childList: true, subtree: true });
-            addTitleBar();
-        }
+    // The window has no frame of Windows then, so it needs a title bar
+    getTransparencyStatus().then((enabled) => {
+        if (enabled) addTitleBar();
     }).catch(console.error);
 });

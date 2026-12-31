@@ -99,7 +99,7 @@ const libraryItem = (n, type, video, at, of) => {
 };
 
 /** Runs `test({ win, js, go, shot, step, reload })` inside the app and exits with its result. */
-function onStremioWeb(testFile, name, test, { mpv = false } = {}) {
+function onStremioWeb(testFile, name, test, { mpv = false, transparent = false } = {}) {
     if (!process.versions.electron) {
         if (!fs.existsSync(path.join(build, "index.html"))) { console.error(`No Stremio Web build in ${build}`); process.exit(1); }
         const env = { ...process.env, WEB_TEST_RESULT: path.join(fs.mkdtempSync(path.join(os.tmpdir(), "web-result-")), "result") };
@@ -116,6 +116,7 @@ function onStremioWeb(testFile, name, test, { mpv = false } = {}) {
     app.commandLine.appendSwitch("user-data-dir", userData);
     app.setPath("userData", userData);
     fs.writeFileSync(path.join(userData, "player-settings.json"), JSON.stringify({ videoPlayer: mpv ? "mpv" : "html5" }));
+    if (transparent) fs.writeFileSync(path.join(userData, "transparency"), "1");
     const shots = path.join(__dirname, "screenshots");
     fs.mkdirSync(shots, { recursive: true });
 

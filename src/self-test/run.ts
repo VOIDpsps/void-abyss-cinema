@@ -33,6 +33,7 @@ const number = (value: unknown): number | null => (value === null || value === u
 /** From the name of a pixel format: "yuv420p10", "p010", "nv12"... */
 export function bitsOf(format: string | null | undefined): number | null {
     if (!format) return null;
+    if (/^(nv12|nv21)$/.test(format)) return 8; // the 12 is not of bits
     if (/p010|p10|10(le|be)?$|x2rgb10/.test(format)) return 10;
     if (/p012|p12|12(le|be)?$/.test(format)) return 12;
     return /^(nv12|nv21|yuv\w*p|yuvj\w*p|uyvy422|bgr0|rgb0)$/.test(format) ? 8 : null;

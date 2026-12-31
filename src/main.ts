@@ -10,6 +10,7 @@ import { setupLanguage } from "./i18n/main";
 import { setupTitleDetails } from "./details/main";
 import { setupEpisodeNotices } from "./episodes/main";
 import { setupDownloadNotices } from "./fork/downloadNotice";
+import { downloadedVideos } from "./fork/playDownloaded";
 import { setupRecap } from "./recap/main";
 import { MIN } from "./fork/windowDrag";
 import { setupCacheFolder } from "./cache-folder/main";
@@ -29,6 +30,7 @@ import { WindowStateManager } from "./utils/WindowState";
 import { interfaceZoom } from "./utils/InterfaceZoom";
 import { hideWindow } from "./utils/WindowHide";
 import { keepWindowOnStremio } from "./utils/navigationGuard";
+import { installWebRequestHook } from "./utils/webRequestHook";
 import { configureWindowFullscreen, isWindowFullscreen, setWindowFullscreen } from "./utils/WindowFullscreen";
 import { setupPluginSettingsAPI } from "./controllers/api/SettingsApiController";
 import { setupPluginAlertAPI } from "./controllers/api/AlertApiController";
@@ -267,6 +269,7 @@ async function createWindow(beforeLoad?: () => Promise<void>) {
     windowState.manage(mainWindow);
     pipController.attachWindow(mainWindow);
     mpvPlayerController.attachWindow(mainWindow);
+    installWebRequestHook(mainWindow.webContents.session);
     testBridgeController.attachWindow(mainWindow);
     keepWindowOnStremio(mainWindow, openExternalUrlOrPlaylist);
     mainWindow.webContents.on('did-finish-load', () => {
@@ -453,8 +456,8 @@ async function initControllers(): Promise<void> {
         mpvPlayerController.init(userDataPath),
     ]);
     if (mainWindow && !mainWindow.isDestroyed()) mpvPlayerController.syncWindowBounds(mainWindow);
-    // Here, and not with the window: only now it is known which player is in use. The page is loaded after this
-    subtitleProxyController.installWebRequestHook(session.defaultSession, !mpvPlayerController.isAvailable());
+    // Only now it is known which player is in use. The page is loaded after this
+    if (!mpvPlayerController.isAvailable()) downloadedVideos.start(() => installWebRequestHook(session.defaultSession));
     mpvPlayerController.initIPC();
     preloadController.init(userDataPath);
     preloadController.initIPC();

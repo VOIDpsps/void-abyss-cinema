@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // With the HTML5 player, Stremio's page asks for the video itself (or asks the streaming server to convert it), so a
 // downloaded one came from the network anyway. This changes the address of those requests to the file on this PC.
-import type { Session } from "electron";
 import DownloadLibrary from "../utils/DownloadLibrary";
 
 /** The address of the file, when `url` is a video that was downloaded, or a request to convert one. Null: leave it. */
@@ -20,26 +19,29 @@ export function fromThisPc(url: string, find: (url: string) => string | null): s
 const ABOUT_A_TORRENT = /^https?:\/\/[^/]+\/[a-f0-9]{40,64}\/-?\d+\/[^?#]/i;
 export const find = (url: string): string | null => (ABOUT_A_TORRENT.test(url) ? null : DownloadLibrary.getByStreamUrlSync(url)?.playUrl ?? null);
 
-/** The addresses to look at: the streaming server, and the sites of what was downloaded. Everything else is not touched. */
-function addresses(): string[] {
-    const sites = DownloadLibrary.sources().flatMap(({ url }) => {
-        try { return /^https?:/.test(url ?? "") ? [`${new URL(url!).protocol}//${new URL(url!).hostname}/*`] : []; } catch { return []; }
-    });
-    return [...new Set(["http://127.0.0.1/*", "http://localhost/*", ...sites])];
-}
+let started = false;
 
-/** `answer` says null for what is not a subtitle. */
-type Subtitles = { urls: string[]; answer: (url: string) => string | null };
+/** Used by src/utils/webRequestHook.ts, where everything that changes a request goes through. */
+export const downloadedVideos = {
+    /** Only with the HTML5 player: the other one finds the file by itself. `install` sets the addresses again. */
+    start(install: () => void): void {
+        if (started) return;
+        started = true;
+        install();
+        DownloadLibrary.onChange(install);
+    },
 
-/** Electron only takes one listener for this, so the one of the subtitles goes through here too. */
-export function redirectRequests(ses: Session, subtitles: Subtitles, html5: boolean): void {
-    const install = () => {
-        const videos = html5 ? addresses() : [];
-        ses.webRequest.onBeforeRequest({ urls: [...subtitles.urls, ...videos] }, ({ url, method }, callback) => {
-            const other = method === "GET" || method === "HEAD" ? subtitles.answer(url) ?? (videos.length ? fromThisPc(url, find) : null) : null;
-            callback(other && other !== url ? { redirectURL: other } : {});
+    /** The addresses to look at: the streaming server, and the sites of what was downloaded. Everything else is not touched. */
+    addresses(): string[] {
+        if (!started) return [];
+        const sites = DownloadLibrary.sources().flatMap(({ url }) => {
+            try { return /^https?:/.test(url ?? "") ? [`${new URL(url!).protocol}//${new URL(url!).hostname}/*`] : []; } catch { return []; }
         });
-    };
-    install();
-    if (html5) DownloadLibrary.onChange(install);
-}
+        return [...new Set(["http://127.0.0.1/*", "http://localhost/*", ...sites])];
+    },
+
+    getRedirectUrl(method: string, url: string): string | null {
+        const file = started && (method === "GET" || method === "HEAD") ? fromThisPc(url, find) : null;
+        return file === url ? null : file;
+    },
+};

@@ -25,7 +25,6 @@ export const SELECTORS = {
     SETTINGS_RESULTS_EMPTY: '[class*="empty-"]',
     THEMES_CATEGORY: '#enhanced > [data-category="themes"]',
     PLUGINS_CATEGORY: '#enhanced > [data-category="plugins"]',
-    ROUTE_CONTAINER: '.route-container:last-child .route-content',
     SEARCH_INPUT: '[class*="search-input-"]',
 } as const;
 

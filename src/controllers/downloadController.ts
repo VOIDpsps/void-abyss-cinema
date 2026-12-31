@@ -44,11 +44,6 @@ let running = 0;
 // Files written in this session; showDownload only reveals these (or library entries).
 const savedFiles = new Set<string>();
 
-/** The fields of a request that come from the page. */
-function fromPage({ id, name, source, relativePath, folder, serverUrl, meta, keepExisting }: DownloadRequest): DownloadRequest {
-    return { id, name, source, relativePath, folder, serverUrl, meta, keepExisting };
-}
-
 /** The path to save a new download to. With `keepExisting`, one that no file or other download uses. */
 function newTarget(job: DownloadJob, path: string, ext: string): string {
     const wanted = withMediaExtension(path, ext);
@@ -425,6 +420,11 @@ function makeOwn(job: DownloadJob, { id, meta, name }: DownloadRequest): void {
     else send(job);
 }
 
+/** Keeps only what the page may set. Its requests can have any field, including ones a job uses for files on disk. */
+function requestFromPage({ id, name, source, relativePath, folder, serverUrl, meta, keepExisting }: DownloadRequest): DownloadRequest {
+    return { id, name, source, relativePath, folder, serverUrl, meta, keepExisting };
+}
+
 function enqueue(requests: DownloadRequest[]): { id: string; success: boolean; error?: string }[] {
     const results = requests.map(request => {
         const existing = jobs.get(request.id);
@@ -658,7 +658,7 @@ export const downloadController = {
 
         ipcMain.handle(IPC_CHANNELS.ENQUEUE_DOWNLOADS, async (event, requests: DownloadRequest[]) => {
             await requestFolderAccess(requests.map(r => r.folder), event.sender);
-            return enqueue(requests.map(fromPage));
+            return enqueue(requests.map(requestFromPage));
         });
         // Running, queued, paused and failed downloads (excluding silent preload-only jobs).
         // Finished ones are reported by the library, which also knows when a file was deleted afterwards.

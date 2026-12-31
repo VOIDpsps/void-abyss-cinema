@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /** Raise it when a check, a limit or a video changes: old and new reports stop being comparable. */
-export const DIAGNOSIS = 1;
+export const DIAGNOSIS = 2;
 
 export const STATES = ["approved", "failed", "inconclusive", "interrupted", "ignored", "not_supported"] as const;
 export type State = (typeof STATES)[number];

@@ -91,6 +91,7 @@
 - O **volume** fica salvo.
 
 **Reprodução**
+- **Picture-in-picture:** o vídeo fica numa janela pequena por cima das outras, com o botão do player.
 - **Downloads:** salve um vídeo no PC pelo player ou pela lista de fontes, com pausa, andamento e a pasta que você escolher. Depois ele abre direto dali. É um recurso deste app, separado dos downloads do Stremio; baixe só o que você tem o direito de baixar.
 - **Próximo episódio preparado em segundo plano**, inteiro ou só o começo, para abrir sem espera, na pasta que você escolher (opcional).
 - **Cache de streaming na pasta que você escolher**, para quando falta espaço no disco principal.

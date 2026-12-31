@@ -1,5 +1,5 @@
 import { ipcRenderer } from "electron";
-import { ICONS, IPC_CHANNELS, SELECTORS } from "../../constants";
+import { ICONS, IPC_CHANNELS } from "../../constants";
 import { getTitleBarTemplate } from "../../components/title-bar/titleBar";
 import logger from "../../utils/logger";
 
@@ -71,15 +71,15 @@ export function setTransparencyStatusCache(enabled: boolean): void {
     transparencyStatusCache = Boolean(enabled);
 }
 
+/** One bar for the whole app, outside of Stremio's pages: inside of one it goes away with that page, and the window has no other buttons. */
 export function addTitleBar(): void {
-    const activeRoute = document.querySelector(SELECTORS.ROUTE_CONTAINER);
-    if (!activeRoute || activeRoute.querySelector(".title-bar")) return;
+    if (document.querySelector("body > .title-bar")) return;
 
     ensureGlobalTitleBarListeners();
     logger.info("Adding title bar...");
-    activeRoute.insertAdjacentHTML("afterbegin", getTitleBarTemplate());
+    document.body.insertAdjacentHTML("afterbegin", getTitleBarTemplate());
 
-    const titleBar = activeRoute.querySelector(".title-bar") as HTMLElement;
+    const titleBar = document.querySelector("body > .title-bar") as HTMLElement;
     if (!titleBar) return;
 
     updateAllMaximizeIcons(isWindowMaximized);

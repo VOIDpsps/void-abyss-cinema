@@ -91,6 +91,7 @@
 - The **volume** is remembered.
 
 **Playback**
+- **Picture-in-picture:** the video stays in a small window over the others, with the button of the player.
 - **Downloads:** save a video to your PC from the player or from the list of sources, with pause, progress and the folder you choose. Then it plays from there. This is a feature of this app, separate from Stremio's own downloads; download only what you have the right to.
 - **Next episode prepared in the background**, whole or just its start, to begin without waiting, in the folder you choose (optional).
 - **Streaming cache in the folder you choose**, for when the main drive is short of space.
