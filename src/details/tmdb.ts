@@ -7,11 +7,17 @@ import { fetchJson, type Fetch } from "../discord-card/web";
 export type Kind = "movie" | "series";
 export interface Person { name: string; role: string; photo: string }
 export interface Similar { tmdb: number; kind: Kind; name: string; year: string; poster: string }
-export interface TitleDetails { overview: string; cast: Person[]; similar: Similar[] }
+/** Scenes with the credits of a movie. Empty: not known (series, or a movie that nobody has described yet). */
+export type Scenes = "after" | "during" | "both" | "none" | "";
+export interface TitleDetails { overview: string; cast: Person[]; similar: Similar[]; scenes: Scenes }
 
 const API = "https://api.themoviedb.org/3";
 const IMAGES = "https://image.tmdb.org/t/p";
 const LANGUAGES: Record<string, string> = { "pt-BR": "pt-BR", en: "en-US", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT", ja: "ja-JP" };
+// The words people put in TMDB: "aftercreditsstinger" and "duringcreditsstinger"
+const AFTER = 179430, DURING = 179431;
+/** With fewer words than this, the movie is so little described that a missing one says nothing. */
+const DESCRIBED = 3;
 const HOUR = 3600_000;
 const MAX = 8 << 20;
 
@@ -23,6 +29,12 @@ export function validKey(key: unknown): key is string {
 const image = (path: unknown, size: string): string => (typeof path === "string" && /^\/[\w-]{5,80}\.(jpg|png|webp)$/.test(path) ? `${IMAGES}/${size}${path}` : "");
 const list = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const year = (date: unknown): string => /^\d{4}/.exec(String(date ?? ""))?.[0] ?? "";
+
+function scenesOf(raw: any): Scenes {
+    const words = list(raw?.keywords?.keywords).map((k) => k?.id); // series have them in another place
+    const after = words.includes(AFTER), during = words.includes(DURING);
+    return after && during ? "both" : after ? "after" : during ? "during" : words.length >= DESCRIBED ? "none" : "";
+}
 
 export function parseTitle(raw: any): TitleDetails {
     const cast = list(raw?.aggregate_credits?.cast ?? raw?.credits?.cast)
@@ -41,7 +53,7 @@ export function parseTitle(raw: any): TitleDetails {
         .filter((r) => r.name && r.poster)
         .slice(0, 10);
     const overview = typeof raw?.overview === "string" ? raw.overview.replace(/\s+/g, " ").trim().slice(0, 2000) : "";
-    return { overview, cast, similar };
+    return { overview, cast, similar, scenes: scenesOf(raw) };
 }
 
 export class Tmdb {
@@ -75,7 +87,7 @@ export class Tmdb {
         const found = await this.get(`/find/${id}`, { external_source: "imdb_id", language });
         const tmdb = list(kind === "movie" ? found?.movie_results : found?.tv_results)[0]?.id;
         if (!Number.isInteger(tmdb)) return null;
-        const [path, credits] = kind === "movie" ? ["movie", "credits"] : ["tv", "aggregate_credits"];
+        const [path, credits] = kind === "movie" ? ["movie", "keywords,credits"] : ["tv", "aggregate_credits"];
         return parseTitle(await this.get(`/${path}/${tmdb}`, { language, append_to_response: `${credits},recommendations` }));
     }
 

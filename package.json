@@ -1,7 +1,7 @@
 {
 	"name": "voids-abyss-cinema",
-	"version": "0.8.0",
-	"description": "Unofficial Stremio client based on Stremio Enhanced, with a richer Discord card.",
+	"version": "0.8.1",
+	"description": "The world fades. The film begins. An unofficial Stremio client based on Stremio Enhanced.",
 	"main": "./dist/main.js",
 	"scripts": {
 		"setup": "npm ci --omit=optional --ignore-scripts && npm rebuild @kmamal/sdl && electron-rebuild -f -o electron-libmpv",
@@ -14,6 +14,9 @@
 		"test:e2e:pause-on-minimize": "node tests/e2e/pause-on-minimize.js",
 		"test:e2e:plugin-api": "node tests/e2e/plugin-player-api.js",
 		"test:e2e:ui": "node tests/e2e/ui-coverage.js",
+		"test:e2e:plugin-disable": "node tests/e2e/plugin-disable.js",
+		"test:e2e:plugin-api-access": "node tests/e2e/plugin-api-access.js",
+		"test:e2e:mod-folders": "node tests/e2e/mod-folders.js",
 		"test:e2e:features": "node tests/e2e/features-risks.js",
 		"test:e2e:card": "node tests/e2e/discord-card.js",
 		"test:e2e:themes": "node tests/e2e/themes.js",
@@ -196,7 +199,7 @@
 	"allowScripts": {
 		"electron@45.8.3": true,
 		"electron-winstaller@5.4.0": true,
-		"github:REVENGE977/electron-libmpv#a7f92e62074e2cf6601225a3277c356cf38e8969": true,
+		"github:REVENGE977/electron-libmpv#cc064b61c0597593e2db8b28e33097b46af9a2fd": true,
 		"@kmamal/sdl@0.11.13": true
 	}
 }

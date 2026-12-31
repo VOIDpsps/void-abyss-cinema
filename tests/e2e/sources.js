@@ -53,7 +53,11 @@ onStremioWeb(__filename, "sources", async ({ win, js, go, shot, step, until, sle
         assert.ok(list.some((l) => l.endsWith("Audio: Several languages")), list.join("\n"));
         await language("pt-BR");
         await until(async () => (await facts()).some((l) => l.endsWith("Áudio: Inglês, Italiano")), "Portuguese", 6000);
+        assert.equal(await js(`document.querySelectorAll(".void-mine").length`), 1, "Portuguese is in one source, closed now");
+        await click("4k");
+        await until(() => js(`[...document.querySelectorAll(".void-mine")].some((e) => e.getClientRects().length && e.textContent === "Português (Brasil)")`), "the language of the person");
         await shot("pt");
+        await click("1080p");
         await language("en");
         await until(async () => (await facts()).some((l) => l.endsWith("Audio: English, Italian")), "English", 6000);
     });
@@ -104,6 +108,24 @@ onStremioWeb(__filename, "sources", async ({ win, js, go, shot, step, until, sle
         await click("720p"); await sleep(700);
         console.log(`[sources] 600 sources: longest pause ${Math.round(loading)} ms at the start, ${Math.round(await js("window.__long"))} ms on opening a quality`);
         assert.ok(await js("window.__long") < 500, "opening takes too long");
+        const list = `document.querySelector(".route-container:last-child [data-void-sources]")`;
+        const scroll = (to) => js(`(() => { let p = ${list}; while (p && !(p.scrollHeight > p.clientHeight + 50 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; p.scrollTop = ${to}; return p.scrollTop; })()`);
+        /** What is really seen at the place of this button, and how far it is from the top of the list. */
+        const at = (quality) => js(`(() => { const b = ${list}.querySelector('[data-quality="${quality}"]'), r = b.getBoundingClientRect(); let p = b.parentElement; while (!/auto|scroll/.test(getComputedStyle(p).overflowY)) p = p.parentElement; const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { seen: b.contains(e), top: Math.round(r.top - p.getBoundingClientRect().top) }; })()`);
+        await scroll(6000); await sleep(400);
+        const held = await at("720p");
+        assert.ok(held.seen && held.top <= 10, `the button of the open list stays at the top: ${JSON.stringify(held)}`);
+        assert.equal((await at("1080p")).seen, false, "only that one");
+        await shot("held");
+        await click("1080p"); await sleep(500);
+        assert.ok((await at("1080p")).seen, "opening another from there shows its button");
+        assert.ok(await js(`(() => { const r = ${list}.querySelectorAll('[class*="stream-"]:not([data-void-closed])'); return [...r].some((e) => e.style.order % 10000 === 1 && e.getBoundingClientRect().top > 0 && e.getBoundingClientRect().bottom < innerHeight); })()`), "and its first source");
+        await scroll(1e6); await sleep(300);
+        assert.ok((await at("720p")).seen, "the next button takes its place at the end of the list");
+        await scroll(3000); await sleep(300);
+        assert.equal((await at("1080p")).top, held.top);
+        await click("1080p"); await sleep(400);
+        for (const q of ["4k", "1080p", "720p"]) assert.ok((await at(q)).seen, `closed: ${q} in sight`);
         globalThis.e2eSource = SOURCES;
     });
     await step("turning it off leaves the list as Stremio made it", async () => {

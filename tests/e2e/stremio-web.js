@@ -62,6 +62,8 @@ function answer(request) {
     // An addon with one source, for the tests that install it
     if (url.host === "addon.example" && globalThis.e2eSource) return json(url.pathname === "/manifest.json" ? ADDON.manifest : { streams: [].concat(globalThis.e2eSource).map((s) => (typeof s === "string" ? { url: s, name: "Fonte", description: "Uma fonte de teste" } : s)) });
     if (url.host === "api.themoviedb.org") return tmdb(url, request, json);
+    // Only movies here: when the credits begin
+    if (url.host === "api.theintrodb.org" && !url.searchParams.has("season")) return json({ type: "movie", credits: [{ start_ms: 1_200_000, end_ms: null }] });
     if (url.host === "image.tmdb.org") return new Response(picture("poster", Number(/(\d+)\./.exec(url.pathname)?.[1]) || 0), { headers: { "Content-Type": "image/svg+xml", ...cors } });
     return new Response("", { status: 404, headers: cors });
 }
@@ -82,6 +84,7 @@ function tmdb(url, request, json) {
     const cast = PEOPLE.map((name, i) => ({ name, profile_path: i === 3 ? null : `/person${i}.jpg`, ...(kind === "tv" ? { roles: [{ character: `Papel ${i + 1}` }] } : { character: `Papel ${i + 1}` }) }));
     return json({
         overview: pt ? "Um título inventado, só para este teste, com a sinopse em português. Uma cartógrafa volta à ilha onde cresceu para refazer um mapa que ninguém consegue terminar." : "An invented title.",
+        ...(kind === "movie" && { keywords: { keywords: [{ id: 1, name: "map" }, { id: 179430, name: "aftercreditsstinger" }] } }),
         [kind === "tv" ? "aggregate_credits" : "credits"]: { cast },
         recommendations: { results: NAMES.slice(3, 12).map((name, i) => ({ id: 100 + i, media_type: "movie", title: name, release_date: `20${10 + i}-05-01`, poster_path: `/poster${i + 3}.jpg` })) },
     });

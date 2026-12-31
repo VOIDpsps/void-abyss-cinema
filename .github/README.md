@@ -1,6 +1,7 @@
 <p align="center"><img src="../images/icon.png" alt="" width="128"></p>
 <h1 align="center">The Void's Abyss Cinema</h1>
-<p align="center">An unofficial Stremio client with a better Discord card and intro and recap skipping · <a href="../README.pt-BR.md">Leia em português</a></p>
+<p align="center"><b>The world fades. The film begins.</b></p>
+<p align="center">An unofficial Stremio client for Windows, with sources by quality, downloads, themes and a rich Discord card · <a href="../README.pt-BR.md">Leia em português</a></p>
 
 <p align="center">
 <a href="https://github.com/VOIDpsps/void-abyss-cinema/releases/latest"><img src="https://img.shields.io/github/v/release/VOIDpsps/void-abyss-cinema?label=release&color=7B5BF5" alt="release"></a>
@@ -29,6 +30,7 @@
 - **Menu at the top** (off by default), for more room for the titles.
 - **Subtitle styles** with a preview.
 - **Title details:** the cast with photos, the synopsis in your language and similar titles on the page of each movie or series. Needs a free TMDB key.
+- **Post-credits scenes:** the page of a movie says whether there is one, and the player tells you again when the credits begin, so you know if it is worth staying. Needs the same key.
 - **A welcome** shows each choice on and off the first time; everything can be changed later in Settings > Themes.
 
 <img src="../docs/wide-covers.jpg" alt="Wide covers in Continue Watching, with the side menu">
@@ -79,7 +81,7 @@
 - **Upscaling and sharpening shaders**, switched while you watch: Anime4K, FSRCNNX, ArtCNN and AMD CAS.
 - **Smooth motion** (frame interpolation) and **aspect ratio** control, including crop to fill for ultrawide screens.
 - **Picture-in-picture**, with a button in the player: a floating window over the others, which you can move and resize.
-- **Seek bar** with preview thumbnails and chapter marks.
+- **Seek bar** with preview thumbnails and chapter marks, and the time the video ends ("Ends at 11:40 PM"). A click there changes it to the length or to what is left.
 - **Stats for Nerds:** codec, HDR, decoding and cache, live.
 - **Your own `mpv.conf`**, if you already have one.
 
@@ -88,6 +90,7 @@
 - **One-click subtitle sync:** pick the line you just heard and the delay is fixed.
 - **Subtitle font and size**, also for styled (ASS/SSA) subtitles.
 - **Everything within reach:** the look of the subtitles, the audio mode, the aspect ratio and smooth motion change in the menus of the player, without stopping the video.
+- **Audio delay**, for a TV or headphones that lag behind the picture, kept for each output.
 - The **volume** is remembered.
 
 <table>
@@ -100,7 +103,7 @@
 <sub>The film is Night of the Living Dead (1968), in the public domain.</sub>
 
 **Playback**
-- **Sources by quality:** a button for each quality (4K, 1080p...), with the most seeded sources first, and the audio, size and HDR in sight.
+- **Sources by quality:** a button for each quality (4K, 1080p...), with the most seeded sources first, and the audio, size and HDR in sight. The languages you chose in Stremio stand out, and in a long list the button of the open quality stays at the top.
 - **Downloads:** save a video to your PC from the player or from the list of sources, with pause, progress and the folder you choose. Then it plays from there. This is a feature of this app, separate from Stremio's own downloads; download only what you have the right to.
 - **Next episode prepared in the background**, whole or just its start, to begin without waiting, in the folder you choose (optional).
 - **Streaming cache in the folder you choose**, for when the main drive is short of space.
@@ -244,6 +247,7 @@ Something else? See [Support](SUPPORT.md) or open an [issue](https://github.com/
 
 - The card's code never writes your Stremio session to disk or to the log. While "other devices" is on, it is kept in memory and sent only to `api.strem.io`. The Stremio page inside the app keeps its own sign-in, as in any browser.
 - While skipping is on, TheIntroDB or AniSkip receive the title's ID and the episode number (for Kitsu titles, Kitsu receives the ID too).
+- With a TMDB key, TheIntroDB also receives the ID of the movie that plays, to know when its credits begin.
 - Titles missing details, and the genres in "Your year", are looked up on Stremio's Cinemeta by their ID. The hours are worked out on this PC.
 - With a TMDB key, TMDB receives the ID of the titles you open. The key is kept encrypted on this PC and is not part of the settings backup.
 - What the card shows goes to the Discord app on this PC.

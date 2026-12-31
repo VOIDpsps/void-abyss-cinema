@@ -70,6 +70,14 @@ export class SegmentFinder {
         return pickSegments(found ?? [], e.durationMs);
     }
 
+    /** Where the credits of a movie begin. Also never fails. */
+    async movieCredits(id: string): Promise<number | null> {
+        if (!/^tt\d{1,10}$/.test(id)) return null;
+        const r = await this.get(`${INTRO_DB}/media?${new URLSearchParams({ imdb_id: id })}`).catch(() => null);
+        const start = Array.isArray(r?.credits) ? r.credits[0]?.start_ms : null;
+        return typeof start === "number" && start > 0 ? start : null;
+    }
+
     private async fetch(ref: { source: string; id: string }, e: Episode): Promise<Segment[]> {
         if (ref.source === "tt") return this.introDb(ref.id, e);
         const mal = ref.source === "kitsu" ? await this.malFromKitsu(ref.id) : ref.id;

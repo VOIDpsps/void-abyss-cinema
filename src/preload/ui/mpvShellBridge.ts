@@ -1,3 +1,4 @@
+import { followAudioOutput } from '../../player-menu/audioOutput';
 import { contextBridge, ipcRenderer, sharedTexture, webFrame } from 'electron';
 import { ENHANCED_API, IPC_CHANNELS, STORAGE_KEYS } from '../../constants';
 import { VALID_EXTERNAL_PLAYERS } from '../../interfaces/ExternalPlayerTypes';
@@ -618,6 +619,9 @@ export function setupMpvShellBridge(): boolean {
                             console.warn(`[MpvShellBridge] Blocked disallowed mpv-observe-prop: '${String(arg)}'`);
                             return;
                         }
+                    } else if (method === 'audio-output-get') {
+                        followAudioOutput((name) => mainWorldCallback?.(JSON.stringify({ id: 1, type: 1, object: 'transport', args: ['audio-output-changed', { name }] })));
+                        return;
                     } else if (method === 'mpv-observe-plugin-prop') {
                         console.warn(`[MpvShellBridge] Blocked direct page-world mpv-observe-plugin-prop: '${String(arg)}'`);
                         return;

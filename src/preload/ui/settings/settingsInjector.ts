@@ -1,12 +1,8 @@
-import { existsSync, readdirSync } from "fs";
-import { join } from "path";
 import { settingsBuilder } from "./settingsBuilder";
-import properties from "../../../core/Properties";
 import Helpers from "../../../utils/Helpers";
 import logger from "../../../utils/logger";
-import ExtractMetaData from "../../../utils/ExtractMetaData";
 import { getDefaultThemeTemplate } from "../../../components/default-theme/defaultTheme";
-import { STORAGE_KEYS, SELECTORS, FILE_EXTENSIONS } from "../../../constants";
+import { STORAGE_KEYS, SELECTORS } from "../../../constants";
 import {
     getThemeIcon,
     getPluginIcon,
@@ -25,20 +21,16 @@ import { createThemePanel } from "../../../themes/panel";
 import { createPluginNotice } from "../../../fork/pluginNotice";
 import { localized } from "../../../i18n/live";
 import { createLookPanel } from "../../../look/panel";
+import { startModFolderSync, stopModFolderSync, syncModLists } from "./modFolderSync";
 
 let isBuilding = false;
 
-function safeList(dir: string, ext: string): string[] {
-    if (!existsSync(dir)) return [];
-    try {
-        return readdirSync(dir).filter((f) => f.endsWith(ext));
-    } catch {
-        return [];
-    }
-}
-
 export function checkSettings(): void {
-    if (!location.href.includes("#/settings")) return;
+    if (!location.href.includes("#/settings")) {
+        stopModFolderSync();
+        return;
+    }
+    startModFolderSync();
     settingsBuilder.updateRoute();
     if (document.getElementById("enhanced")) {
         settingsBuilder.syncNav();
@@ -60,9 +52,6 @@ export function checkSettings(): void {
             // Stremio rebuilt its settings page (or this is the first visit): drop anything stale.
             document.getElementById("enhanced")?.closest(".enhanced-page-container")?.remove();
             document.querySelectorAll("[data-enhanced-nav], [data-enhanced-hub-nav]").forEach((el) => el.remove());
-
-            const themesList = safeList(properties.themesPath, FILE_EXTENSIONS.THEME);
-            const pluginsList = safeList(properties.pluginsPath, FILE_EXTENSIONS.PLUGIN);
 
             logger.info("Adding 'Enhanced' sections...");
             settingsBuilder.addSection("enhanced", "Stremio Enhanced");
@@ -110,20 +99,8 @@ export function checkSettings(): void {
                     ?.firstElementChild?.insertAdjacentHTML("afterend", getDefaultThemeTemplate(isCurrentThemeDefault));
             }
 
-            themesList.forEach((theme) => {
-                const metaData = ExtractMetaData.extractMetadataFromFile(join(properties.themesPath, theme));
-                if (metaData && metaData.name.toLowerCase() !== "default") {
-                    settingsBuilder.addItem("theme", theme, { ...metaData });
-                }
-            });
-
             document.getElementById("enhanced-plugins-list")?.before(createPluginNotice());
-            pluginsList.forEach((plugin) => {
-                const metaData = ExtractMetaData.extractMetadataFromFile(join(properties.pluginsPath, plugin));
-                if (metaData) {
-                    settingsBuilder.addItem("plugin", plugin, { ...metaData });
-                }
-            });
+            syncModLists();
 
             modController.bindTogglePluginListener();
             modController.bindPluginOptionsListeners();

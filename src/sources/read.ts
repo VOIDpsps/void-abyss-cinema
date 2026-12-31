@@ -31,8 +31,14 @@ const RESOLUTIONS: [Quality, RegExp][] = [
 const CAMERA = /\b(?:hd ?cam|cam ?rip|hd ?ts|hd ?tc|telesync|telecine)\b/i, CAMERA_SHORT = /\b(?:CAM|TS|TC)\b/;
 
 const SEEDS = /(?:[👤👥🌱]\uFE0F?\s*|\bseed(?:er)?s?\s*:?\s*)(\d[\d.,]*)/iu;
-const SIZE = /(\d+(?:[.,]\d+)?)\s*([KMGT])i?B\b/i, SIZE_MARKED = new RegExp(`💾\\s*${SIZE.source}`, "iu");
-const SITE = /[⚙🔎🔍🔗]\uFE0F?\s*([^\n\p{Extended_Pictographic}\p{Regional_Indicator}]{2,40})/u;
+const SIZE = /(\d+(?:[.,]\d+)?)\s*([KMGT])i?B\b/i, SIZE_MARKED = new RegExp(`[💾📦]\\s*${SIZE.source}(?:\\s*/\\s*[\\d.,]+\\s*[KMGT]i?B\\b)?`, "iu");
+// The gear is the site in Torrentio, and who made the release in others: those have another mark for the site
+const NAME = "([^\\n\\p{Extended_Pictographic}\\p{Regional_Indicator}]{2,40})";
+const SITES = [`(?:[🔎🔍🔗]\\uFE0F?|☁\\uFE0F|\\bSource:)\\s*${NAME}`, `⚙\\uFE0F?\\s*${NAME}`].map((r) => new RegExp(r, "u"));
+/** What comes after these is the audio, in words or codes: "🌐 English + Italian", "👂EN FR". */
+const SPOKEN = /(?:[🌐🌎🌍👂]|[🗣🎙]\uFE0F?|\bLanguages:)\s*([^\n\p{Extended_Pictographic}]+)/gu;
+/** And after these, the subtitles: their flags are not the audio. */
+const SUBTITLE_FLAGS = /(?:[💬📝]\uFE0F?|(?<!multi )\bsubs \/)[^\n\p{Extended_Pictographic}]*/giu;
 const FLAG = /\p{Regional_Indicator}{2}/gu;
 
 const COUNTRIES: Record<string, string> = {
@@ -48,14 +54,20 @@ const WORDS: [string, RegExp][] = [
     ["de", /\b(?:GER|DEU|GERMAN)\b/], ["ja", /\b(?:JAP|JPN|JAPANESE)\b/], ["ko", /\b(?:KOR|KOREAN)\b/], ["zh", /\b(?:CHI|CHINESE|MANDARIN)\b/],
     ["ru", /\b(?:RUS|RUSSIAN)\b/], ["hi", /\b(?:HIN|HINDI)\b/], ["pl", /\b(?:POL|POLISH)\b/], ["tr", /\b(?:TUR|TURKISH)\b/], ["uk", /\b(?:UKR|UKRAINIAN)\b/],
 ];
+const CODES = new Set(Object.values(COUNTRIES)), english = new Intl.DisplayNames(["en"], { type: "language" });
+const SPOKEN_NAMES = new Map([...CODES].map((code) => [english.of(code)!.toLowerCase(), code]).concat([["portuguese (brazil)", "pt-BR"], ["portuguese br", "pt-BR"], ["latino", "es-419"], ["spanish (latin america)", "es-419"], ["mandarin", "zh"]]) as [string, string][]);
 const SUBTITLES = /\b(?:multi ?)?(?:e?subs?|subbed|subtitles?|legendas?|legendado)\b[ :-]*(?:[A-Z]{3}\b[ ,&+-]*)*/gi;
 const AFTER_TITLE = /\b(?:(?:19|20)\d\d|S\d{1,2} ?E?\d*|\d{3,4}p)\b/i;
 
 const wholeNumber = (text: string): number => Number(text.replace(/[.,](?=\d{3}\b)/g, "").replace(/[.,].*$/, ""));
 const country = (flag: string): string => [...flag].map((c) => String.fromCharCode(c.codePointAt(0)! - 0x1f1e6 + 65)).join("");
 
-function audioOf(lines: string[], flags: string[]): string[] {
-    const found = new Set(flags.map((f) => COUNTRIES[country(f)]).filter(Boolean));
+const spoken = (word: string): string | undefined => SPOKEN_NAMES.get(word.toLowerCase()) ?? (/^[A-Z]{2}$/.test(word) ? (CODES.has(word.toLowerCase()) ? word.toLowerCase() : COUNTRIES[word]) : undefined);
+const languagesIn = (words: string): string[] => words.split(/[+|/,]/).map((p) => p.trim())
+    .flatMap((part) => (spoken(part) ? [spoken(part)] : part.split(" ").map(spoken))).filter((code) => code !== undefined);
+
+function audioOf(lines: string[], marked: string[], flags: string[]): string[] {
+    const found = new Set([...flags.map((f) => COUNTRIES[country(f)]).filter(Boolean), ...marked.flatMap(languagesIn)]);
     for (const line of lines) {
         const at = line.search(AFTER_TITLE);
         const release = (at < 0 ? "" : line.slice(at)).replace(SUBTITLES, " ");
@@ -75,15 +87,17 @@ export function readSource(name: string, description: string): Source {
     if (/\bHDR10(?:\+|P\b|Plus\b)/i.test(words)) hdr.push("HDR10+");
     else if (/\b(?:HDR(?:10)?|HLG)\b/i.test(words)) hdr.push("HDR");
 
-    const seeds = SEEDS.exec(both), size = SIZE_MARKED.exec(both) ?? SIZE.exec(both), site = SITE.exec(description);
-    const rest = description.replace(new RegExp(SEEDS.source, "giu"), "").replace(SIZE_MARKED, "").replace(SITE, "").replace(FLAG, "").replace(/\b(?:multi|dual) audio\b/gi, "")
+    const seeds = SEEDS.exec(both), size = SIZE_MARKED.exec(both) ?? SIZE.exec(both);
+    const SITE = SITES.find((r) => r.test(description)), site = SITE?.exec(description)?.[1].replace(/^Comet\|/, "").replace(/\|/g, ", ").trim();
+    const heard = both.replace(SUBTITLE_FLAGS, "");
+    const rest = description.replace(new RegExp(SEEDS.source, "giu"), "").replace(new RegExp(SIZE_MARKED.source, "giu"), "").replace(SITE ?? "", "").replace(FLAG, "").replace(SPOKEN, (all, words) => (languagesIn(words).length ? "" : all)).replace(/\b(?:multi|dual) audio\b/gi, "")
         .split("\n").map((l) => l.replace(/^[\s/|·]+|[\s/|·]+$/g, "")).filter((l) => /[\p{L}\p{N}]/u.test(l)).join("\n");
     return {
         quality, hdr,
         seeds: seeds ? wholeNumber(seeds[1]) : null,
         size: size ? `${size[1].replace(",", ".")} ${size[2].toUpperCase()}B` : null,
-        site: site?.[1].trim() || null,
-        audio: audioOf(lines, both.match(FLAG) ?? []),
+        site: site || null,
+        audio: audioOf(lines, [...heard.matchAll(SPOKEN)].map((m) => m[1]), heard.match(FLAG) ?? []),
         several: /\bmulti\b(?![ -]?subs?\b)/i.test(words) ? "multi" : /\bdual\b/i.test(words) ? "dual" : null,
         rest,
     };

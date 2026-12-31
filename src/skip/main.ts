@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { app, ipcMain, net } from "electron";
 import { FORK } from "../fork/identity";
+import { SKIP_CREDITS } from "./channels";
 import { SegmentFinder } from "./segments";
 
 export function setupSkipLookup(): void {
@@ -12,4 +13,5 @@ export function setupSkipLookup(): void {
             episode: Number(raw?.episode) || 0,
             durationMs: Number(raw?.durationMs) || 0,
         }));
+    ipcMain.handle(SKIP_CREDITS, (_event, id: unknown) => finder.movieCredits(String(id)));
 }

@@ -14,6 +14,7 @@ export const detailsOn = (): boolean => localStorage.getItem(DETAILS_KEY) !== "o
 
 const STYLE = `
 [data-void-overview] { font-size: 0 !important; }
+[data-void-scenes]::after { content: attr(data-void-scenes); padding: .2rem .6rem; border-radius: 1rem; font-size: .8125rem; font-weight: 600; white-space: nowrap; color: var(--foreground-color-primary, #fff); background: var(--surface-background-color, rgba(128, 128, 128, .2)); }
 [data-void-overview]::before { content: attr(data-void-overview); font-size: .9375rem; }
 html[data-void-details] [class*="details-"] [class*="hero-"] > :is([class*="hero-"], [class*="episode-"]) { min-height: 0; }
 html[data-void-details] [class*="details-"] [class*="hero-"] > :is([class*="hero-"], [class*="episode-"]) > :is([class*="logo-"], [class*="art-"]) { margin-bottom: 0; }
@@ -108,7 +109,7 @@ function clear(): void {
     current = null;
     built?.remove();
     built = null;
-    document.querySelectorAll("[data-void-overview]").forEach((el) => el.removeAttribute("data-void-overview"));
+    for (const name of ["data-void-overview", "data-void-scenes"]) document.querySelectorAll(`[${name}]`).forEach((el) => el.removeAttribute(name));
 }
 
 async function follow(): Promise<void> {
@@ -137,6 +138,8 @@ function draw(): void {
     const hero = document.querySelector<HTMLElement>('[class*="details-"] [class*="hero-"] > [class*="hero-"]:has(> [class*="spacer-"])');
     if (!hero) return;
     if (built && built.previousElementSibling !== hero) hero.after(built);
+    const facts = current.scenes && hero.querySelector<HTMLElement>(':scope > [class*="facts-"]');
+    if (facts) facts.dataset.voidScenes = DETAILS_TEXTS[forkLang()].scenes[current.scenes as "none"];
     const text = hero.querySelector<HTMLElement>(':scope > [class*="description-"]');
     // The page of an episode has a heading and its own synopsis
     const own = Boolean(hero.querySelector(":scope > h1"));

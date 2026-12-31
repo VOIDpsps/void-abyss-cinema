@@ -12,9 +12,11 @@ import { setupSources } from "../sources/apply";
 import { applyLanguage } from "../i18n/page";
 import { loadBundledFonts, pauseByDefault } from "../subtitles/page";
 import { setupIntegrationsRow } from "../discord-card/integrationsRow";
+import { setupCreditsNotice } from "../details/credits";
 import { setupDetails } from "../details/page";
 import { setupEpisodes } from "../episodes/page";
 import { setupRecap } from "../recap/page";
+import { setupEndTime } from "../player-menu/endTime";
 import { ASPECT_EVENT, setupPlayerMenus } from "../player-menu/page";
 import { loadLanguage } from "../look/texts";
 import { setupWelcome } from "../look/welcome";
@@ -273,12 +275,13 @@ window.addEventListener("load", () => {
 
     window.addEventListener(ASPECT_EVENT, (e) => { currentAspectRatioId = (e as CustomEvent<string>).detail; });
     setupPlayerMenus(embeddedMpvActive);
+    setupEndTime();
     setupSkip();
     setupPauseInTray();
     void loadBundledFonts();
     void pauseByDefault();
     window.addEventListener("stremio-enhanced-profile-changed", () => void pauseByDefault());
-    void loadLanguage().then(() => { applyLanguage(); setupIntegrationsRow(); setupMenus(); setupProfileMenu(); setupLook(); setupSources(); setupDetails(); setupEpisodes(); setupRecap(); setupWelcome(); });
+    void loadLanguage().then(() => { applyLanguage(); setupIntegrationsRow(); setupMenus(); setupProfileMenu(); setupLook(); setupSources(); setupDetails(); setupCreditsNotice(); setupEpisodes(); setupRecap(); setupWelcome(); });
     ipcRenderer.on(DEFAULT_THEME, () => void applyThemeAPI.applyTheme("Default"));
 
     // Discord RPC

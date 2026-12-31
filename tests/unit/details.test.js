@@ -36,6 +36,7 @@ test("TMDB: a series by its IMDb ID, once, in the language of the person", async
         overview: "Um professor de química.",
         cast: [{ name: "Ana", role: "Bia", photo: "https://image.tmdb.org/t/p/w185/abcde1.jpg" }],
         similar: [{ tmdb: 5, kind: "series", name: "Outra", year: "2015", poster: "https://image.tmdb.org/t/p/w185/fghij2.jpg" }],
+        scenes: "",
     });
     assert.equal(calls[1].url.searchParams.get("language"), "pt-BR");
     await t.find("series", "tt0903747", "pt-BR");
@@ -68,19 +69,39 @@ test("TMDB: the long key goes in a header, never in the address", async () => {
 });
 
 test("TMDB: hostile or missing data", () => {
-    assert.deepEqual(parseTitle(null), { overview: "", cast: [], similar: [] });
+    assert.deepEqual(parseTitle(null), { overview: "", cast: [], similar: [], scenes: "" });
     const d = parseTitle({
         overview: 5,
         credits: { cast: [{ name: "X", character: null, profile_path: "https://evil.example/a.jpg" }, { name: "" }, null] },
         recommendations: { results: [{ id: -1, media_type: "tv", name: "a", poster_path: "/abcde1.jpg" }, { id: 3, media_type: "person", name: "b", poster_path: "/abcde1.jpg" }, { id: 4, media_type: "movie", title: "c", adult: true, poster_path: "/abcde1.jpg" }, { id: 5, media_type: "movie", title: "d", poster_path: "/../x.jpg" }] },
     });
-    assert.deepEqual(d, { overview: "", cast: [{ name: "X", role: "", photo: "" }], similar: [] });
+    assert.deepEqual(d, { overview: "", cast: [{ name: "X", role: "", photo: "" }], similar: [], scenes: "" });
 });
 
 test("details texts: complete in every language", () => {
     const keys = Object.keys(DETAILS_TEXTS.en).sort();
     for (const l of LANGS) {
         assert.deepEqual(Object.keys(DETAILS_TEXTS[l]).sort(), keys);
-        assert.ok(Object.values(DETAILS_TEXTS[l]).every((v) => v.trim()));
+        for (const v of Object.values(DETAILS_TEXTS[l])) assert.ok(typeof v === "string" ? v.trim() : ["after", "during", "both", "none"].every((k) => v[k].trim()));
     }
+});
+
+test("TMDB: scenes with the credits, and silence about a movie that nobody described", () => {
+    const scenes = (...ids) => parseTitle({ keywords: { keywords: ids.map((id) => ({ id, name: "x" })) } }).scenes;
+    assert.equal(scenes(1, 179430), "after");
+    assert.equal(scenes(179431), "during");
+    assert.equal(scenes(179430, 179431), "both");
+    assert.equal(scenes(1, 2, 3), "none");
+    assert.equal(scenes(1, 2), "");
+    assert.equal(parseTitle({ keywords: { results: [{ id: 179430 }] } }).scenes, "", "a series");
+});
+
+test("credits: the moment to tell, from the database only when it fits this movie", () => {
+    const Module = require("node:module"), load = Module._load;
+    Module._load = function (request, ...rest) { return request === "electron" ? { ipcRenderer: {}, contextBridge: {}, webFrame: {} } : load.call(this, request, ...rest); };
+    const { noticeAt } = require(path.join(dist, "details/credits.js"));
+    Module._load = load;
+    const hours = 2 * 3600_000, last = hours - 4 * 60_000;
+    assert.equal(noticeAt(6_600_000, hours), 6_600_000);
+    for (const wrong of [null, hours + 1, 60_000, hours - 5000]) assert.equal(noticeAt(wrong, hours), last);
 });

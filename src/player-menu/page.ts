@@ -29,9 +29,12 @@ const STYLE = `
 [class*="options-menu-container-"]:has(.void-pm){width:23rem}
 [class*="audio-menu-"]:has(.void-pm) > [class*="container-"]{width:21rem;max-height:30rem}
 [class*="subtitles-menu-container-"]:has(.void-pm){width:56rem;height:auto;flex-wrap:wrap}
-[class*="subtitles-menu-container-"]:has(.void-pm) > :not(.void-pm){height:27.5rem}
+[class*="subtitles-menu-container-"]:has(.void-pm) > :not(.void-pm){height:29.5rem}
 .void-pm-subs{flex:0 0 100%;display:flex;align-items:center;gap:1.5rem;padding:1rem 1.8rem;border-top:1px solid var(--surface-background-color,rgba(255,255,255,.12));overflow:visible}
 .void-pm-subs > *{overflow:visible}
+#stremio-enhanced-subsync-menu-btn{flex:none;gap:.75rem!important;width:auto!important;height:3.5rem;margin:.5rem 2.2rem 1.25rem 1.5rem!important;padding:0 1.5rem!important;border:0!important;border-radius:3.5rem!important;font-size:1rem!important;font-weight:500!important;color:var(--foreground-color-primary,#fff)!important;background:var(--surface-background-color,rgba(255,255,255,.1))!important}
+#stremio-enhanced-subsync-menu-btn:hover{background:color-mix(in srgb,var(--foreground-color-primary,#fff) 16%,transparent)!important}
+#stremio-enhanced-subsync-menu-btn:focus-visible{outline:2px solid var(--foreground-color-primary,#fff);outline-offset:2px}
 .void-pm-subs label,.void-pm-subs > div:last-child{display:flex;align-items:center;gap:.7rem;white-space:nowrap}
 .void-pm-subs .void-subs-grid{display:flex;flex:1;gap:.75rem}
 .void-pm-subs .void-subs-grid button{width:5rem}

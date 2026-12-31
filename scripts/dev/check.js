@@ -20,7 +20,7 @@ const TEXT = /^([^/]+\.md|\.github\/[^/]+\.md|\.github\/ISSUE_TEMPLATE\/.*|docs\
 /** Which interface tests go with which folder. The first that matches counts; GitHub runs all of them. */
 const INTERFACE = [
 	[/^src\/look\//, ["look"]], [/^src\/themes\//, ["themes"]], [/^src\/(recap|episodes)\//, ["year"]], [/^src\/details\//, ["details"]],
-	[/^src\/i18n\//, ["language"]], [/^src\/(discord-card|skip|core\/Discord)/, ["card"]], [/^src\/subtitles\//, ["subtitles"]],
+	[/^src\/i18n\//, ["language"]], [/^src\/(discord-card|skip|core\/Discord)/, ["card"]], [/^src\/subtitles\//, ["subtitles"]], [/^src\/sources\//, ["sources"]], [/^src\/player-menu\//, ["player"]],
 	[/^src\/fork\//, ["menus", "minimize", "look"]], [/^src\/cache-folder\//, ["menus"]], [/xternalPlayer/, ["external"]],
 	[/^src\/preload\/ui\/settings\//, ["menus", "language", "accessibility"]], [/^src\/(preload|main)/, ["look", "menus"]],
 	[/^tests\/e2e\/([\w-]+)\.js$/, null],

@@ -2,6 +2,23 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
+## 0.8.1
+
+**New**
+- **Post-credits scenes:** the page of a movie says whether there is a scene during or after the credits, and the player says it again when they begin, so you know if it is worth staying. It needs the free TMDB key of the title details (Settings > Integrations). TMDB is filled in by people: when it does not have one, the app says "no known scene".
+- **At what time it ends:** the end of the player's bar starts with "Ends at 11:40 PM". A click changes it to the length or to what is left, and the app remembers which one you prefer.
+- **Audio delay** in the audio menu of the player, for a TV or headphones that lag behind the picture. Stremio keeps one for each output.
+
+**Better**
+- **Sources by quality:** in a long list, the button of the open quality stays at the top, so it can be closed without going all the way back. It goes back to its place when you scroll up.
+- The languages you chose in Stremio (audio, subtitles or interface, other than English) stand out in the audio of each source.
+- The seeds, size, site and audio are also understood as Comet, MediaFusion, StremThru, AIOStreams, Debridio, Orion, Peerflix and others write them.
+- The "Sync" button of the subtitles has the colors and the place of the other options.
+- **Plugins:** turning one off undoes what it did without a reload, the lists of themes and plugins follow their folders while Settings is open, and plugins can read all their settings and pause or resume downloads. By REVENGE977, in Stremio Enhanced 1.5.0 (preview 3).
+
+**Fixed**
+- The picture that is lost when the graphics card stops is now kept by the player itself, with the fix of Stremio Enhanced, in place of ours.
+
 ## 0.8.0
 
 **New**

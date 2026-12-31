@@ -6,13 +6,20 @@ const person = `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" 
 const arrow = `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m5 8 7 7 7-7" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')`;
 
 export const SOURCES_STYLE = `
-${LIST}{gap:.375rem!important;reading-flow:flex-visual}
+${LIST}{gap:.375rem!important;reading-flow:flex-visual;overflow:visible}
 ${LIST} > section{display:contents!important}
 ${LIST} > section > p{display:none!important}
 ${LIST} [data-void-closed]{display:none!important}
-${LIST} > .void-quality{appearance:none;border:0;font:inherit;text-align:start;cursor:pointer;display:flex;align-items:center;gap:.625rem;min-height:3.25rem;padding:.5rem 1.125rem;border-radius:var(--border-radius);background:var(--surface-background-color);color:var(--foreground-color-primary);scroll-margin:6rem 0 1rem}
+${LIST} > .void-quality{appearance:none;border:0;font:inherit;text-align:start;cursor:pointer;display:flex;align-items:center;gap:.625rem;min-height:3.25rem;padding:.5rem 1.125rem;border-radius:var(--border-radius);background:var(--surface-background-color);color:var(--foreground-color-primary)}
+${LIST} [class*="stream-"]{scroll-margin:10rem 0 1rem}
 ${LIST} > .void-quality:hover{background:color-mix(in srgb,var(--foreground-color-primary) 14%,transparent)}
 ${LIST} > .void-quality:focus-visible{outline:2px solid var(--foreground-color-primary);outline-offset:2px}
+/* In a long list, the button stays at the top while its sources pass under it, until the next button takes its place */
+@media (min-width:801px){
+${LIST} > .void-quality{position:sticky;top:0;z-index:1;overflow:visible;container-type:scroll-state}
+${LIST} > .void-quality::before{content:"";position:absolute;inset:-.75rem 0 0;z-index:-1;border-radius:0 0 var(--border-radius) var(--border-radius);pointer-events:none}
+@container scroll-state(stuck:top){.void-quality::before{background:linear-gradient(var(--surface-background-color),var(--surface-background-color)),var(--modal-background-color,#0f0d20);box-shadow:0 .5rem 1rem -.5rem rgba(0,0,0,.45)}}
+}
 .void-quality b{font-size:1rem;font-weight:700}
 .void-quality .void-many{margin-inline-start:auto;font-size:.8125rem;text-align:end;opacity:.75}
 .void-quality::after{content:"";flex:none;width:1rem;height:1rem;background:currentColor;mask:${arrow} center/contain no-repeat;transition:transform .15s}
@@ -23,6 +30,7 @@ ${LIST} > .void-quality:focus-visible{outline:2px solid var(--foreground-color-p
 .void-facts .void-nobody{opacity:.55}
 .void-facts .void-audio{flex-basis:100%;font-weight:500}
 .void-facts .void-audio i{font-style:normal;opacity:.65}
+.void-facts .void-mine{padding:0 .4rem;border-radius:4px;font-weight:700;background:var(--action-background-color);color:var(--action-foreground-color)}
 .void-hdr,.void-sdr{flex:none;padding:0 .4rem;border-radius:4px;font-size:.6875rem;line-height:1.125rem;font-weight:800;letter-spacing:.02em}
 .void-hdr{background:var(--action-background-color);color:var(--action-foreground-color)}
 .void-sdr{box-shadow:inset 0 0 0 1px currentColor;opacity:.6}

@@ -1,6 +1,7 @@
 <p align="center"><img src="images/icon.png" alt="" width="128"></p>
 <h1 align="center">The Void's Abyss Cinema</h1>
-<p align="center">Um cliente não oficial do Stremio, com um card melhor no Discord e botão para pular aberturas e recapitulações · <a href=".github/README.md">Read in English</a></p>
+<p align="center"><b>The world fades. The film begins.</b><br><sub>O mundo some. O filme começa.</sub></p>
+<p align="center">Um cliente não oficial do Stremio para Windows, com fontes por qualidade, downloads, temas e um card completo no Discord · <a href=".github/README.md">Read in English</a></p>
 
 <p align="center">
 <a href="https://github.com/VOIDpsps/void-abyss-cinema/releases/latest"><img src="https://img.shields.io/github/v/release/VOIDpsps/void-abyss-cinema?label=vers%C3%A3o&color=7B5BF5" alt="versão"></a>
@@ -29,6 +30,7 @@
 - **Menu no topo** (desligado por padrão), para dar mais espaço aos títulos.
 - **Estilos de legenda** com prévia.
 - **Informações dos títulos:** elenco com fotos, sinopse no seu idioma e títulos parecidos na página de cada filme ou série. Precisa de uma chave gratuita do TMDB.
+- **Cenas pós-créditos:** a página do filme diz se existe uma, e o player avisa de novo quando os créditos começam, para você saber se vale a pena ficar. Precisa da mesma chave.
 - **Uma apresentação** mostra cada escolha ligada e desligada na primeira vez; tudo pode ser mudado depois em Settings > Temas.
 
 <img src="docs/wide-covers.jpg" alt="Capas largas em Continuar assistindo, com o menu lateral">
@@ -79,7 +81,7 @@
 - **Shaders de aumento de resolução e nitidez**, trocados enquanto você assiste: Anime4K, FSRCNNX, ArtCNN e AMD CAS.
 - **Movimento suave** (interpolação de quadros) e **proporção da imagem**, com corte para preencher telas ultrawide.
 - **Picture-in-picture**, com um botão no player: uma janela flutuante por cima das outras, que você move e redimensiona.
-- **Barra de progresso** com miniaturas de prévia e marcas de capítulo.
+- **Barra de progresso** com miniaturas de prévia, marcas de capítulo e a hora em que o vídeo termina. Um clique nela mostra a duração ou o que falta.
 - **Stats for Nerds:** codec, HDR, decodificação e cache, ao vivo.
 - **O seu próprio `mpv.conf`**, se você já tiver um.
 
@@ -88,6 +90,7 @@
 - **Sincronia de legenda com um clique:** escolha a frase que acabou de ouvir e o atraso é corrigido.
 - **Fonte e tamanho da legenda**, também nas estilizadas (ASS/SSA).
 - **Tudo à mão:** o estilo da legenda, o modo de áudio, a proporção da imagem e o movimento suave mudam nos menus do player, sem parar o vídeo.
+- **Atraso do áudio**, para TV ou fone que fica para trás da imagem, guardado para cada saída de som.
 - O **volume** fica salvo.
 
 <table>
@@ -100,7 +103,7 @@
 <sub>O filme é A Noite dos Mortos-Vivos (1968), em domínio público. App em inglês.</sub>
 
 **Reprodução**
-- **Fontes por qualidade:** um botão para cada qualidade (4K, 1080p...), com as fontes de mais seeds primeiro, e o áudio, o tamanho e o HDR à vista.
+- **Fontes por qualidade:** um botão para cada qualidade (4K, 1080p...), com as fontes de mais seeds primeiro, e o áudio, o tamanho e o HDR à vista. Os idiomas que você escolheu no Stremio ficam em destaque e, numa lista longa, o botão da qualidade aberta fica no topo.
 - **Downloads:** salve um vídeo no PC pelo player ou pela lista de fontes, com pausa, andamento e a pasta que você escolher. Depois ele abre direto dali. É um recurso deste app, separado dos downloads do Stremio; baixe só o que você tem o direito de baixar.
 - **Próximo episódio preparado em segundo plano**, inteiro ou só o começo, para abrir sem espera, na pasta que você escolher (opcional).
 - **Cache de streaming na pasta que você escolher**, para quando falta espaço no disco principal.
@@ -246,6 +249,7 @@ Outra coisa? Abra uma [issue](https://github.com/VOIDpsps/void-abyss-cinema/issu
 - Com o pular ligado, o TheIntroDB ou o AniSkip recebem o ID do título e o número do episódio (em títulos do Kitsu, o Kitsu também recebe o ID).
 - Títulos sem detalhes, e os gêneros do "Seu ano", são consultados pelo ID no Cinemeta, do Stremio. As horas são calculadas neste PC.
 - Com uma chave do TMDB, ele recebe o ID dos títulos que você abre. A chave fica criptografada neste PC e não entra no backup dos ajustes.
+- Com uma chave do TMDB, o TheIntroDB também recebe o ID do filme que está passando, para saber quando os créditos começam.
 - O que o card mostra vai para o Discord deste PC.
 - **Plugins** da comunidade podem acessar tudo no app, inclusive a sua conta do Stremio: instale só os que você confia.
 

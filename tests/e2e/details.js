@@ -41,6 +41,7 @@ onStremioWeb(__filename, "details", async ({ js, go, shot, step, until, sleep, s
         await until(() => has("#voidDetails .similar a"), "block");
         assert.equal(await js(`document.querySelectorAll("#voidDetails .cast a").length`), 8);
         assert.ok(await js(`document.querySelector("[data-void-overview]").dataset.voidOverview.includes("português")`));
+        assert.match(await js(`getComputedStyle(document.querySelector('[class*="facts-"]'), "::after").content`), /Cena pós-créditos/);
         await shot("movie");
         const seen = await js(`(() => { const box = (s) => document.querySelector(s).getBoundingClientRect(); return { logo: box('[class*="hero-"] > [class*="logo-"]').bottom, text: box('[class*="hero-"] > [class*="description-"]').top, block: box("#voidDetails").top, person: box("#voidDetails .cast a").bottom, similar: box("#voidDetails .similar").top, height: innerHeight }; })()`);
         assert.ok(seen.text > seen.logo && seen.text < seen.logo + 160, `right under the title: ${JSON.stringify(seen)}`);
@@ -59,6 +60,7 @@ onStremioWeb(__filename, "details", async ({ js, go, shot, step, until, sleep, s
         await go("#/detail/series/tt20000011");
         await until(async () => (await js(`document.querySelector("#voidDetails .cast small")?.textContent`)) === "Papel 1", "cast");
         await shot("series");
+        assert.equal(await has("[data-void-scenes]"), false, "only movies");
         await go("#/detail/series/tt20000012/tt20000012:1:1");
         await until(() => has('[class*="hero-"] > h1'), "episode");
         await until(() => has("#voidDetails .cast a"), "cast of the episode");

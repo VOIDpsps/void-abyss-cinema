@@ -18,6 +18,7 @@ let timer: number | null = null;
 let page = "";
 /** What was chosen on this page: a quality, or null after closing it. Undefined: nothing yet. */
 let chosen: Quality | null | undefined;
+let mine = new Set<string>(); // languages of the person, read once for each look at the list
 let shown = false; // the last used source was brought into view
 
 const el = (tag: string, className: string, text = "", title = ""): HTMLElement => {
@@ -27,6 +28,21 @@ const el = (tag: string, className: string, text = "", title = ""): HTMLElement 
     if (title) e.title = title;
     return e;
 };
+/**
+ * The languages chosen in Stremio, for the interface, the audio and the subtitles. English is not told apart: it is
+ * what everything has until it says otherwise.
+ */
+function myLanguages(): Set<string> {
+    let s: Record<string, unknown> = {};
+    try { s = JSON.parse(localStorage.getItem("profile") ?? "{}")?.settings ?? {}; } catch { /* none */ }
+    const codes = [s.interfaceLanguage, s.audioLanguage, s.secondaryAudioLanguage, s.subtitlesLanguage, s.secondarySubtitlesLanguage];
+    return new Set(codes.map(base).filter((code) => code && code !== "en"));
+}
+/** "por", "pob" and "pt-BR" are "pt". */
+function base(code: unknown): string {
+    if (code === "pob") return "pt";
+    try { return new Intl.Locale(String(code ?? "")).language; } catch { return ""; }
+}
 const isDetails = () => /^#\/(?:detail|metadetails)\//.test(location.hash);
 const label = (q: Quality): string => {
     const tx = sourceTexts();
@@ -44,10 +60,11 @@ function facts(source: Source): HTMLElement {
     }
     if (source.size) box.append(el("span", "", source.size, tx.size));
     if (source.site) box.append(el("span", "", source.site, tx.from));
-    const audio = source.audio.length ? source.audio.map(languageName).join(", ") : source.several && tx[source.several];
-    if (audio) {
+    if (source.audio.length || source.several) {
         const line = el("span", "void-audio");
-        line.append(el("i", "", `${tx.audio}: `), audio);
+        line.append(el("i", "", `${tx.audio}: `));
+        if (!source.audio.length) line.append(tx[source.several!]);
+        source.audio.forEach((code, i) => line.append(i ? ", " : "", mine.has(base(code)) ? el("b", "void-mine", languageName(code), tx.mine) : languageName(code)));
         box.append(line);
     }
     return box;
@@ -122,7 +139,10 @@ function newButton(quality: Quality): HTMLElement {
         chosen = opening ? quality : null;
         if (opening) localStorage.setItem(KEY, quality);
         update();
-        button.scrollIntoView({ block: opening ? "start" : "nearest" });
+        // The button may be held at the top, so what says where the list is now is its first source
+        const first = opening && [...button.parentElement!.querySelectorAll<HTMLElement>(':scope > section > [class*="stream-"]:not([data-void-closed])')].sort((a, b) => Number(a.style.order) - Number(b.style.order))[0];
+        if (first) first.scrollIntoView({ block: "start" });
+        else button.scrollIntoView({ block: "nearest" });
     });
     return button;
 }
@@ -153,6 +173,7 @@ function update(): void {
     // The page without what comes after the title and the episode
     const now = location.hash.split("?")[0];
     if (now !== page) { page = now; chosen = undefined; shown = false; }
+    mine = myLanguages();
     lists().forEach(arrange);
 }
 

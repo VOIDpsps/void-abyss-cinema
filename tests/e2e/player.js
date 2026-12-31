@@ -20,6 +20,9 @@ if (process.versions.electron) {
     const color = "gradients=s=1280x720:c0=0x1f4a5a:c1=0xc9825e:c2=0x2a1f3a:nb_colors=3:speed=0.004:d=120:r=12";
     execFileSync("ffmpeg", ["-loglevel", "error", "-f", "lavfi", "-i", color, "-f", "lavfi", "-i", "sine=frequency=200:duration=120", "-i", srt, "-t", "120", "-map", "0:v", "-map", "1:a", "-map", "2", "-c:v", "mpeg4", "-q:v", "9", "-c:a", "aac", "-c:s", "srt", "-metadata:s:s:0", "language=por", file]);
     process.env.E2E_MEDIA_FILE = file;
+    // As long as a movie has to be, with next to nothing in it
+    process.env.E2E_MOVIE = file.replace("video", "movie");
+    execFileSync("ffmpeg", ["-loglevel", "error", "-f", "lavfi", "-i", "color=c=0x101830:s=320x180:r=2:d=1500", "-c:v", "mpeg4", "-g", "4", process.env.E2E_MOVIE]);
 }
 
 /** The same file, but slowly, and able to go on from the middle. */
@@ -44,7 +47,7 @@ async function slowServer(file) {
     return { base: `http://127.0.0.1:${server.address().port}`, asked, body, faster: () => { rate = 1 << 20; }, close: () => server.close() };
 }
 
-onStremioWeb(__filename, "player", async ({ js, go, shot, step, until, sleep, startWith, board, language, installAddon }) => {
+onStremioWeb(__filename, "player", async ({ win, js, go, shot, step, until, sleep, startWith, board, language, installAddon }) => {
     const { app, dialog, shell } = require("electron");
     const opened = [], shown = [];
     shell.openExternal = async (url) => { opened.push(url); };
@@ -110,6 +113,33 @@ onStremioWeb(__filename, "player", async ({ js, go, shot, step, until, sleep, st
         await js(`document.querySelector(".void-pm-subs select").focus(); document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true })); 0`);
         await sleep(600);
         assert.ok([false, 0, "no"].includes(mpv.getRawProperty("pause")));
+    });
+    await step("the bar says at what time the video ends, and keeps what the person chooses", async () => {
+        await play(address(media.mediaUrl));
+        const end = () => js(`document.querySelector('[class*="seek-bar-container-"] > :last-child').textContent`);
+        await until(async () => /^Termina em \d\d:\d\d$/.test(await end()), "the time it ends");
+        const [hour, minute] = (await end()).match(/\d+/g).map(Number), now = new Date();
+        const left = (hour * 60 + minute - now.getHours() * 60 - now.getMinutes() + 1440) % 1440;
+        assert.ok(left >= 7 && left <= 9, `with its subtitles the video has 9 minutes: ${await end()}, and it is ${now}`);
+        await shot("ends");
+        // As a person does it: what is chosen stays for the next video
+        const at = await js(`(() => { document.querySelector('[class*="player-container-"]').dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 400, clientY: 300 })); const r = document.querySelector('[class*="seek-bar-container-"] > :last-child').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+        for (const type of ["mouseMove", "mouseDown", "mouseUp"]) win.webContents.sendInputEvent({ type, ...at, button: "left", clickCount: 1 });
+        await until(async () => /^00:0[89]:\d\d$/.test(await end()), "the length");
+        await until(() => js(`localStorage.getItem("voidEndTime") === "length"`), "saved");
+        await play(address(media.mediaUrl));
+        await sleep(1500);
+        assert.match(await end(), /^00:0[89]:\d\d$/);
+        await js(`localStorage.removeItem("voidEndTime"); 0`);
+    });
+    await step("the delay of the audio, which Stremio only shows when it knows the output", async () => {
+        await open("audio");
+        const stepper = '[class*="audio-menu-"] [class*="stepper-"]';
+        await until(() => js(`!!document.querySelector('${stepper}')`), "option");
+        await js(`(() => { const b = [...document.querySelectorAll('${stepper} [class*="button-"]')].at(-1); for (const t of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) b.dispatchEvent(new (t.startsWith("p") ? PointerEvent : MouseEvent)(t, { bubbles: true, button: 0, isPrimary: true })); })()`);
+        await until(() => Number(mpv.getRawProperty("audio-delay")) > 0.05, "the player", 6000);
+        await until(async () => Object.values(await setting("audioDeviceDelays") ?? {}).some((ms) => ms > 0), "saved for this output");
+        await shot("delay");
     });
     await step("picture and audio", async () => {
         await open("options");
@@ -237,6 +267,29 @@ onStremioWeb(__filename, "player", async ({ js, go, shot, step, until, sleep, st
         await until(() => js(`document.querySelector(".enhanced-download-mark")?.title === "Baixado"`), "mark in the list");
         await shot("mark");
         assert.deepEqual(opened, []);
+    });
+    await step("when the credits of a movie begin, whether there is a scene after them", async () => {
+        await go("#/settings/enhanced/integrations");
+        await until(() => js(`!!document.querySelector("#voidDetails-key")`), "settings");
+        await js(`(() => { document.querySelector("#voidDetails-key").value = "0123456789abcdef0123456789abcdef"; document.querySelector("#voidDetails-save").click(); })()`);
+        await until(() => js(`!!document.querySelector("#voidDetails-remove")`), "the key");
+        const movie = await slowServer(process.env.E2E_MOVIE), notice = () => text("#void-credits-notice");
+        movie.faster();
+        await play(address(`${movie.base}/film.mkv`));
+        mpv.property("time-pos", 1190);
+        await until(() => time() > 1190, "near the end");
+        await sleep(1500);
+        assert.equal(await notice(), "", "not before");
+        await until(async () => (await notice()) === "Fique: tem uma cena depois dos créditos", "the notice", 15_000);
+        assert.ok(time() >= 1199 && time() < 1206, `at the moment: ${time()}`);
+        await shot("credits");
+        await until(async () => (await notice()) === "", "gone by itself", 15_000);
+        mpv.property("time-pos", 1190);
+        await sleep(3000);
+        mpv.property("time-pos", 1210);
+        await sleep(2500);
+        assert.equal(await notice(), "", "only once");
+        movie.close();
     });
     slow.close();
     media.server.close();

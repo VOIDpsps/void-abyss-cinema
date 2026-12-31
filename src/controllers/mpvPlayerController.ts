@@ -6,7 +6,6 @@ import MPV from 'electron-libmpv';
 import { ENHANCED_API, IPC_CHANNELS } from '../constants';
 import { mainWindow } from '../main';
 import { isStremioWebUrl } from '../utils/stremioOrigin';
-import { bringPictureBack } from '../fork/pictureAfterFallback';
 import { t } from '../i18n/translate';
 import { getLogger } from '../utils/logger';
 import { resolveBundledLibmpvPath } from '../utils/LibmpvResolver';
@@ -578,7 +577,8 @@ class MpvPlayerController {
                 set: (name, value) => { this.mpv!.property(name, value); },
             });
             if (!this.mpv.getRawProperty('sub-fonts-dir')) this.mpv.property('sub-fonts-dir', fontsDir(true));
-            this.mpv.property('audio-fallback-to-null', true); // see pictureAfterFallback.ts
+            // Without a sound device, a video that loses its picture for a moment has nothing left and mpv would end it
+            this.mpv.property('audio-fallback-to-null', true);
             this.applyFrameInterpolation(Boolean(configPath));
             this.applyAspectRatio(Boolean(configPath));
             this.applySubScale(false);
@@ -3290,10 +3290,8 @@ class MpvPlayerController {
         } catch {
             // Ignore property errors during fallback transition
         }
-        const picture = this.playbackActive ? this.mpv.getRawProperty('vid') : null, epoch = this.mediaEpoch;
         this.mpv.enableSoftwareFallback();
         this.reconcileHdrMode();
-        bringPictureBack(() => (this.playbackActive && this.mediaEpoch === epoch ? this.mpv : null), picture);
     }
 }
 

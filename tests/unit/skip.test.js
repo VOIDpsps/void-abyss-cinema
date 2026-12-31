@@ -18,6 +18,8 @@ function finder(calls = []) {
         if (url.host === "api.theintrodb.org" && q.get("imdb_id") === "tt0903747" && q.get("season") === "2") {
             return Response.json({ tmdb_id: 1396, type: "tv", intro: [{ start_ms: 121000, end_ms: 331126 }], credits: [{ start_ms: 2748809, end_ms: null }] });
         }
+        // On 2026-12-31, without season and episode
+        if (url.host === "api.theintrodb.org" && q.get("imdb_id") === "tt0848228" && !q.has("season")) return Response.json({ tvdb_id: 31, type: "movie", intro: [{ start_ms: null, end_ms: 27000 }], credits: [{ start_ms: 7991227, end_ms: null }] });
         if (url.pathname.endsWith("/anime/7442/mappings")) return Response.json({ data: [{ attributes: { externalSite: "myanimelist/anime", externalId: "16498" } }] });
         if (url.pathname.endsWith("/skip-times/16498/1") && q.getAll("types[]").length === 5) {
             return Response.json({ found: true, results: [
@@ -31,6 +33,14 @@ function finder(calls = []) {
         return new Response("", { status: 404 });
     }, "test");
 }
+
+test("credits of a movie: the moment, and nothing for a movie that is not there", async () => {
+    const calls = [], f = finder(calls);
+    assert.equal(await f.movieCredits("tt0848228"), 7_991_227);
+    assert.equal(await f.movieCredits("tt5"), null);
+    for (const bad of ["", "kitsu:1", "tt1&x=2"]) assert.equal(await f.movieCredits(bad), null);
+    assert.equal(calls.length, 2);
+});
 
 test("skip lookup: series, anime, unknown episodes and failures", async () => {
     const calls = [];

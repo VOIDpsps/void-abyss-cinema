@@ -16,6 +16,22 @@ test("sources as Torrentio writes them", () => {
     has("Torrentio\n1080p", "Foundation.2021.S03.1080p.x265-ELiTE\n👤 140 💾 739.29 MB ⚙️ 1337x", { size: "739.29 MB", seeds: 140 });
 });
 
+test("sources as other addons write them (their own code, and the examples StremThru tests with)", () => {
+    has("[TORRENT🧲] Comet 1080p", "Deadpool 2016 BluRay 1080p DTS-ES AC3 x264-3Li.mkv\n💿 BluRay|avc|DTS Lossy|AC3|3Li\n💾 7.29 GB 🔎 DMM\n🇪🇸", { quality: "1080p", size: "7.29 GB", site: "DMM", audio: ["es"], seeds: null });
+    has("[PM⬇️] Comet 2160p", "Black Snow S01 MULTi HDR 2160p WEB H265-BraD\n💿 WEB|HDR|hevc|BraD\n👤 0 💾 27.93 GB 🔎 MediaFusion|Zilean DMM", { quality: "4k", hdr: ["HDR"], seeds: 0, site: "MediaFusion, Zilean DMM", several: "multi" });
+    has("Comet 1080p", "Movie 2024 1080p\nSeeders: 12 | Size: 3.1 GB\nSource: Comet|EZTV\nLanguages: en/pt", { seeds: 12, size: "3.1 GB", site: "EZTV" });
+    has("MediaFusion | ElfHosted 🧲 P2P ⏳ 2160P", "🎨 DV|HDR 📺 BluRay REMUX 🎞️ hevc \n📦 35.09 GB \n🌐 English + Italian\n🔗 Torlock", { quality: "4k", hdr: ["Dolby Vision", "HDR"], size: "35.09 GB", site: "Torlock", audio: ["en", "it"] });
+    has("MediaFusion | ElfHosted 🧲 RD ⚡️ 1080P", "📺 BluRay 🎞️ avc 🎵 Dolby Digital \n📦 2.43 GB / 33.48 GB \n🌐 English\n🔗 Zilean DMM", { quality: "1080p", size: "2.43 GB", site: "Zilean DMM", rest: "📺 BluRay 🎞️ avc 🎵 Dolby Digital" });
+    has("⚡️ [RD]\nTorz\n2160p", "💿 WEB-DL 🎞️ HEVC\n📺 DV HDR 🎧 DDP | 5.1\n💾 9.1 GB 📦 80 GB 👤 41\n🎙️ 🇬🇧\n💬 🇧🇷 🇪🇸\n⚙️ GRP 🔍 1337x\n📄 Show.S01E01.mkv", { quality: "4k", size: "9.1 GB", seeds: 41, site: "1337x", audio: ["en"] });
+    has("[P2P] AIO 1080p", "Movie.2024.1080p.WEB\n💾7.1 GB / 💾50 GB 👤12 ⚙️EZTV\n🇺🇸 / 🇧🇷 Subs / 🇫🇷 / 🇩🇪", { size: "7.1 GB", seeds: 12, site: "EZTV", audio: ["en", "pt-BR"] });
+    has("AIO 2160p", "🎥 WEB-DL 🎞️ HEVC\n📦 7.1 GB 👥 88 🔍 RARBG\n🌎 English | Portuguese (Brazil) | Latino\n📝 French", { seeds: 88, site: "RARBG", audio: ["en", "pt-BR", "es-419"] });
+    has("[ED ⚡] \nDebridio 4k", "Reacher.S03E07.ITA.ENG.2160p.WEB-DL.DV.HDR.mkv\n⚡ 📺 4k 💾 5.55 GB  ⚙️ RARBG\n🌐 🇬🇧|🇮🇹", { quality: "4k", site: "RARBG", audio: ["en", "it"] });
+    has("🚀 ORION\n[Offcloud]", "Deadpool [2024] 2160p x265\n📺4K 💾22.8 GB 👤0 🎥h265 🔊7.1\n👂EN FR ES ☁️1337x", { quality: "4k", size: "22.8 GB", seeds: 0, site: "1337x", audio: ["en", "fr", "es"] });
+    has("Peerflix 🇪🇸 4K", "Deadpool [4K UHD 2160p HEVC X265][DTS 5.1 Castellano][ES-EN]\n  👤 1 💾 20.38 GB 🌐 Peerflix", { quality: "4k", seeds: 1, audio: ["es"], site: null });
+    has("Brazuca\n4k", "Interstelar.2014.1080p.BluRay.DUAL-RICKSZ\n👤 0 💾 24.42 GB ⚙️ OndeBaixa\nDual Audio / 🇺🇸 / 🇧🇷", { quality: "4k", site: "OndeBaixa", audio: ["en", "pt-BR"], several: "dual" });
+    has("SK/CZ Torrents\n1080p", "Hodina zmizení / Weapons (2025)(CZ)[1080p] = CSFD 76%\n👤 76 💾 2.3 GB 🗣 SK/CZ", { quality: "1080p", audio: ["sk", "cs"] });
+});
+
 test("quality: the name wins, and a recording of a cinema is not 1080p", () => {
     has("Addon 720p", "Movie 2024 1080p", { quality: "720p" });
     has("Addon", "Movie.2024.1440p.WEB", { quality: "1440p" });
