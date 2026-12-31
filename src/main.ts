@@ -10,6 +10,7 @@ import { setupLanguage } from "./i18n/main";
 import { setupTitleDetails } from "./details/main";
 import { setupEpisodeNotices } from "./episodes/main";
 import { setupRecap } from "./recap/main";
+import { MIN } from "./fork/windowDrag";
 import { setupCacheFolder } from "./cache-folder/main";
 import { setupWindowTitle } from "./fork/windowTitle";
 
@@ -243,6 +244,8 @@ async function createWindow(beforeLoad?: () => Promise<void>) {
         maximizable: true,
         fullscreenable: !useMacSimpleFullscreen,
         simpleFullscreen: useMacSimpleFullscreen,
+        minWidth: MIN.width,
+        minHeight: MIN.height,
         icon: resolveAppIconPath(),
         frame: !transparencyEnabled,
         transparent: transparencyEnabled,

@@ -180,6 +180,11 @@ export class WindowStateManager {
 				}
 			}
 			
+			// Left across two screens, or on a larger one: back to what fits in one
+			const area = screen.getDisplayMatching({ x: loadedState.x ?? 0, y: loadedState.y ?? 0, width, height }).workArea;
+			loadedState.width = Math.min(width, area.width);
+			loadedState.height = Math.min(height, area.height);
+			
 			return loadedState;
 		} catch (error) {
 			logger.error(`Failed to load window state: ${error}`);

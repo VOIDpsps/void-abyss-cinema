@@ -103,3 +103,11 @@ test("another screen, an interrupted drag, and when snapping is off", () => {
     assert.equal(pip.win.getBounds().width, 1000);
     assert.deepEqual(looseUnder({ x: 1919, y: 10 }, ONE.workArea, { width: 1000, height: 600 }).y, 0);
 });
+
+test("a size left from a larger screen fits this one when the window comes loose", () => {
+    const d = desk({ x: 0, y: 0, width: 3493, height: 1361 });
+    d.win.maximize();
+    d.drag({ x: 960, y: 20 }, { x: 960, y: 200 });
+    d.it.end(true);
+    assert.deepEqual([d.win.getBounds().width, d.win.getBounds().height], [ONE.workArea.width, ONE.workArea.height]);
+});

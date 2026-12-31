@@ -1,4 +1,6 @@
-import { ipcMain } from 'electron';
+import { app, ipcMain } from 'electron';
+import { t } from '../i18n/translate';
+import { trayController } from './trayController';
 import { IPC_CHANNELS } from "../constants";
 import logger from "../utils/logger";
 import { existsSync, writeFileSync, unlinkSync } from 'fs';
@@ -18,7 +20,13 @@ export function setupWindowTransparency(transparencyFlagPath: string) {
             }
         }
         
-        Helpers.showAlert("info", "Transparency setting changed", "Please restart the app to apply the changes.", ["OK"]);
+        // Closing the window only hides the app, so "restart the app" by hand often changed nothing
+        void Helpers.showAlert("info", t("Transparency setting changed"), t("It only changes after the app is restarted."), [t("Restart Now"), t("Later")]).then((answer) => {
+            if (answer !== 0) return;
+            app.relaunch();
+            trayController.markQuitting();
+            app.quit();
+        });
     });
     
     ipcMain.handle(IPC_CHANNELS.GET_TRANSPARENCY_STATUS, () => {

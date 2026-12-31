@@ -1,7 +1,7 @@
 import { BrowserWindow, ipcMain } from 'electron';
 import { IPC_CHANNELS } from "../constants";
 import { mainWindow } from '../main';
-import { dragOf } from '../fork/windowDrag';
+import { dragOf, keepSize } from '../fork/windowDrag';
 import { onWindowFullscreenChange } from '../utils/WindowFullscreen';
 
 const isWindows = process.platform === 'win32';
@@ -69,6 +69,7 @@ export function initWindowControlsIPC() {
 }
 
 export function attachWindowControls(win: BrowserWindow) {
+    if (isWindows) keepSize(win);
     win.on('maximize', () => {
         if (isWindows) win.setResizable(false);
         win.webContents.send(IPC_CHANNELS.WINDOW_MAXIMIZED, true);

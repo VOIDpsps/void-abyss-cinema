@@ -77,8 +77,12 @@ export class WindowDrag {
             if (Math.hypot(p.x - d.first.x, p.y - d.first.y) < STARTS) return;
             d.moving = true;
             const maximized = this.win.isMaximized();
-            const before = maximized ? this.win.getNormalBounds() : this.snapped && same(this.snapped.box, d.bounds) ? this.snapped.before : null;
+            const before = maximized ? { ...this.win.getNormalBounds() } : this.snapped && same(this.snapped.box, d.bounds) ? this.snapped.before : null;
             if (before) {
+                // It can come from a larger screen, or have been left across two of them
+                const { workArea } = this.screen.display(d.first);
+                before.width = Math.min(before.width, workArea.width);
+                before.height = Math.min(before.height, workArea.height);
                 const loose = looseUnder(d.first, d.bounds, { width: before.width, height: before.height });
                 if (maximized) this.win.unmaximize();
                 Object.assign(d, { dx: d.first.x - loose.x, dy: d.first.y - loose.y, width: loose.width, height: loose.height });
