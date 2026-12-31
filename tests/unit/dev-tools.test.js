@@ -55,3 +55,10 @@ test("runs: the reason out of a log", () => {
     const log = "2026-12-30T10:00:00.1Z fine\n2026-12-30T10:00:01.1Z ✖ failing tests:\n2026-12-30T10:00:01.2Z ✖ network paths\n2026-12-30T10:00:02.1Z ##[error]Process completed with exit code 1.\n";
     assert.deepEqual(reason(log), ["Process completed with exit code 1.", "✖ failing tests:", "✖ network paths", "##[error]Process completed with exit code 1.", ""]);
 });
+
+test("the version is the same in the two files that have it, and it has its changes written", () => {
+    const fs = require("node:fs"), path = require("node:path"), root = path.join(__dirname, "../..");
+    const { version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+    assert.equal(fs.readFileSync(path.join(root, "version"), "utf8").trim(), version);
+    assert.match(fs.readFileSync(path.join(root, "CHANGES.md"), "utf8"), new RegExp(`^## ${version.replaceAll(".", "\\.")}$`, "m"));
+});
