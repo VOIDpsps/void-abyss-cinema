@@ -27,7 +27,7 @@ app.commandLine.appendSwitch("user-data-dir", userData);
 app.setPath("userData", userData);
 fs.writeFileSync(path.join(userData, "player-settings.json"), JSON.stringify({ videoPlayer: "html5" }));
 fs.writeFileSync(path.join(userData, "transparency"), "1");
-fs.writeFileSync(path.join(userData, "window-state.json"), JSON.stringify({ x: 150, y: 120, width: 700, height: 480, isMaximized: false, isFullScreen: false }));
+fs.writeFileSync(path.join(userData, "window-state.json"), JSON.stringify({ x: 0, y: 0, width: 3493, height: 700, isMaximized: windows, isFullScreen: false }));
 
 const PAGE = `<!doctype html><title>Stremio</title><body style="margin:0;background:#223"><div id="app"><div class="route-container"><div class="route-content" style="height:460px"></div></div></div>`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -81,7 +81,7 @@ app.whenReady().then(async () => {
     await sleep(1000);
     const { bounds, workArea } = screen.getPrimaryDisplay();
     console.log(`[window] screen ${JSON.stringify(bounds)}, without the taskbar ${JSON.stringify(workArea)}`);
-    const start = win.getBounds();
+    const start = { x: 150, y: 120, width: 700, height: 480 };
     const near = (box, why) => { const b = win.getBounds(); for (const k of ["x", "y", "width", "height"]) assert.ok(Math.abs(b[k] - box[k]) <= 2, `${why}: ${JSON.stringify(b)} instead of ${JSON.stringify(box)}`); };
     /** Presses the title bar at this part of its width and goes there in a few steps. */
     const drag = async (part, to, drop = true) => {
@@ -93,6 +93,32 @@ app.whenReady().then(async () => {
     const middle = { x: bounds.x + Math.round(bounds.width / 2), y: bounds.y + Math.round(bounds.height / 2) };
     const half = Math.floor(workArea.width / 2);
 
+    /** Takes hold of the right side of the window, a bit inside of it, and goes to this x. */
+    const pull = async (x) => {
+        const b = win.getBounds(), y = b.y + Math.round(b.height / 2), from = b.x + b.width - 2;
+        await mouse.to({ x: from, y }); await mouse.down();
+        for (let i = 1; i <= 8; i++) await mouse.to({ x: Math.round(from + (x - from) * i / 8), y });
+        await mouse.up();
+    };
+    if (windows) await step("opened maximized, as it was left: its sides cannot be pulled, and it comes loose with a size that fits", async () => {
+        near(workArea, "maximized at the start");
+        await pull(300);
+        near(workArea, "pulled while maximized");
+        await drag(0.5, middle);
+        const b = win.getBounds();
+        assert.ok(b.width <= workArea.width && b.height <= workArea.height, `wider than the screen: ${JSON.stringify(b)}`);
+    });
+    win.setBounds(start);
+    await sleep(400);
+    if (windows) await step("pulling a side: it changes the size, but not to a strip", async () => {
+        await pull(start.x + 600);
+        assert.ok(Math.abs(win.getBounds().width - 600) <= 6, JSON.stringify(win.getBounds()));
+        await pull(start.x + 60);
+        const b = win.getBounds();
+        assert.ok(b.width >= 480 && b.width < 560 && b.x === start.x, JSON.stringify(b));
+        win.setBounds(start);
+        await sleep(400);
+    });
     await step("moving it does not change its size", async () => {
         await drag(0.3, { x: start.x + 0.3 * start.width + 60, y: start.y + 75 });
         near({ ...start, x: start.x + 60, y: start.y + 60 }, "moved");
