@@ -2,7 +2,8 @@
 // A version must not be prepared from anything but good, finished results of its own commit.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { BUILD, INTERFACE, fileNames, runProblem, newest, repeats, scannedFiles, filesProblem } = require("../../scripts/release-check.js");
+const fs = require("node:fs"), path = require("node:path");
+const { BUILD, INTERFACE, PARTS, fileNames, runProblem, jobProblems, newest, repeats, scannedFiles, filesProblem } = require("../../scripts/release-check.js");
 const { judge } = require("../../scripts/retry.js");
 
 const sha = "a".repeat(40);
@@ -36,6 +37,57 @@ test("a test that passed only when repeated stops the version when the app was w
     assert.equal(repeats("T", line({ failures: [fail("known"), fail("known")] }), sha).block.length, 2);
     // No explanation makes up for these
     for (const text of [null, "", "\n", line({ sha: "b" }), line({ passed: false })]) assert.equal(repeats("T", text, sha).missing, true, String(text));
+});
+
+test("a test whose record did not arrive stops the version, even if the others are fine", () => {
+    const line = (name) => JSON.stringify({ sha, name, passed: true, failures: [] });
+    assert.equal(repeats("T", [line("look"), line("menus")].join("\n"), sha, ["look", "menus"]).missing, false);
+    const one = repeats("T", line("look"), sha, ["look", "menus"]);
+    assert.equal(one.missing, true);
+    assert.match(one.block[0], /no record of menus/);
+});
+
+test("a run is not enough when one of its parts was skipped, cancelled or is not there", () => {
+    const job = (name, conclusion = "success", status = "completed") => ({ name, conclusion, status });
+    assert.deepEqual(jobProblems("T", [job("a"), job("b"), job("other", "skipped")], ["a", "b"]), []);
+    for (const conclusion of ["skipped", "cancelled", "failure", "neutral", "timed_out"]) assert.match(jobProblems("T", [job("a"), job("b", conclusion)], ["a", "b"])[0], /"b" ended as/);
+    assert.match(jobProblems("T", [job("a"), job("b", null, "in_progress")], ["a", "b"])[0], /in_progress/);
+    assert.match(jobProblems("T", [job("a")], ["a", "b"])[0], /"b" did not run/);
+});
+
+test("the parts that a version needs are the ones of the workflows: every test once, none left out", () => {
+    const yaml = require("js-yaml"), read = (file) => yaml.load(fs.readFileSync(path.join(__dirname, "../..", file), "utf8"));
+    const names = ({ jobs }) => Object.entries(jobs).flatMap(([id, job]) => (job.strategy ? job.strategy.matrix.include.map((m) => job.name.replace("${{ matrix.group }}", m.group)) : [job.name ?? id]));
+    const build = read(BUILD), web = read(INTERFACE);
+    assert.deepEqual(names(build).sort(), [...PARTS[BUILD].jobs].sort());
+    // These two only work in the weekly check
+    assert.deepEqual(names(web).filter((n) => !["services", "report"].includes(n)).sort(), [...PARTS[INTERFACE].jobs].sort());
+    assert.deepEqual(web.jobs.interface.strategy.matrix.include.flatMap((m) => m.tests.split(" ")).sort(), [...PARTS[INTERFACE].tests].sort());
+    assert.ok(JSON.stringify(build.jobs.tests).includes(`${PARTS[BUILD].tests[0]} --`));
+    // Nothing that a version needs may be turned off by a condition, or go on after a failure
+    for (const [jobs, ids] of [[build.jobs, ["tests", "installer"]], [web.jobs, ["web", "interface"]]]) for (const id of ids) {
+        assert.equal(jobs[id].if, undefined, id);
+        assert.equal(JSON.stringify(jobs[id]).includes("continue-on-error"), false, id);
+    }
+    // Two machines that write the same name would leave only one record
+    assert.match(JSON.stringify(web.jobs.interface), /test-record-\$\{\{ matrix\.group \}\}/);
+});
+
+test("the actions of the workflows are fixed by commit, with their version", () => {
+    const { uses, loose, versions, compare, read } = require("../../scripts/pinned-actions.js");
+    const ours = uses(read());
+    assert.ok(ours.length > 20);
+    assert.deepEqual(loose(ours), []);
+    assert.equal(new Set(ours.map((u) => `${u.repo}@${u.ref}`)).size, new Set(ours.map((u) => u.repo)).size, "one version of each");
+    assert.equal(loose(uses({ "a.yml": "      - uses: actions/checkout@v7\n      - uses: a/b/c@main # v1.0.0\n      - uses: ./.github/workflows/x.yml\n" })).length, 2);
+
+    const [a, b, c] = ["a", "b", "c"].map((x) => x.repeat(40));
+    const tags = versions(`${a}\trefs/tags/v1\n${a}\trefs/tags/v1.9.0\n${c}\trefs/tags/v1.10.0\n${b}\trefs/tags/v1.10.0^{}\n`);
+    assert.deepEqual([...tags], [["v1.9.0", a], ["v1.10.0", b]]);
+    const use = (ref, version) => compare([{ repo: "x/y", ref, version }], () => tags);
+    assert.deepEqual(use(b, "v1.10.0"), { problems: [], news: [] });
+    assert.match(use(a, "v1.9.0").news[0], /v1\.9\.0 → `x\/y@b{40} # v1\.10\.0`/);
+    assert.match(use(c, "v1.9.0").problems[0], /is now a{40}, and we use c{40}/);
 });
 
 test("a failed try is told apart: the app was wrong, or something did not come in time", () => {
@@ -74,7 +126,7 @@ test("what the scan returns has to be a plain list", () => {
 });
 
 test("what the workflows skip is not part of the app, its package or its tests", () => {
-    const fs = require("node:fs"), path = require("node:path"), { execFileSync } = require("node:child_process");
+    const { execFileSync } = require("node:child_process");
     const root = path.resolve(__dirname, "../..");
     const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
     const skipped = ["fork-windows", "fork-interface"].map((f) => /paths-ignore: \[(.*)\]/.exec(read(`.github/workflows/${f}.yml`))[1]);

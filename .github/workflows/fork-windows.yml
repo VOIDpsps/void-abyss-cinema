@@ -19,16 +19,17 @@ concurrency:
 permissions:
   contents: read
 
+# Two machines at the same time. scripts/release-check.js knows both by name: without one of them there is no version
 jobs:
-  windows:
+  tests:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.x'
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.x'
       - name: Use a temp folder without a short name (RUNNER~1), which one of the original's tests trips on
@@ -50,7 +51,7 @@ jobs:
           node --test "${others[@]}"
           node scripts/retry.js --tries 3 --known "it interrupts a download at a moment that depends on the machine" features-risks -- node --test "$flaky"
       # How the tests that may be repeated went. Release asks for it: no record is not a good record
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: test-record
@@ -64,9 +65,30 @@ jobs:
         run: npm run test:e2e:window
       - name: Downloads when the connection, the server or the app stops
         run: npm run test:e2e:downloads
+
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.x'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+      - name: Use a temp folder without a short name (RUNNER~1), which one of the original's tests trips on
+        shell: bash
+        run: |
+          echo "TEMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "TMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - run: npm run setup
+      - run: npm run dist
+      - run: node ./scripts/pinned-binaries.js
+      # Here and not with the other tests: these are the compiled player and the mpv that go in the installer
       - name: Subtitles drawn by the mpv we ship
         run: npm run test:e2e:subtitles
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: subtitles
@@ -77,12 +99,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/test-windows-install.ps1
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: installer-pages
           path: installer-pages
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: voids-abyss-cinema-windows-x64
           path: release-builds/*.exe

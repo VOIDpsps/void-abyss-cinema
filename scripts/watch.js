@@ -62,6 +62,13 @@ const CHECKS = {
     } catch {
         problems.push("- **Dependencies:** `npm audit` found a vulnerability");
     }
+    try {
+        const actions = require("./pinned-actions.js").ask();
+        problems.push(...actions.problems);
+        if (actions.news.length) news.push(`Newer actions for the workflows:\n${actions.news.join("\n")}`);
+    } catch (err) {
+        problems.push(`- **Actions of the workflows:** could not ask for their versions (${err.message.split("\n")[0]})`);
+    }
     if (problems.length) console.log(`## Needs a look\n\n${problems.join("\n")}\n`);
     if (news.length) console.log(`## To merge\n\n${news.join("\n")}\n`);
     process.exit(problems.length || news.length ? 1 : 0);

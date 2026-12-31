@@ -28,6 +28,13 @@ on:
         value: ${{ jobs.scan.result }}
       clamav:
         value: ${{ jobs.clamav.result }}
+      # Each scanner unpacks on its own: both have to say the same
+      hashes_clamav:
+        value: ${{ jobs.clamav.outputs.hashes }}
+      files:
+        value: ${{ jobs.scan.outputs.files }}
+      files_clamav:
+        value: ${{ jobs.clamav.outputs.files }}
 
 permissions:
   contents: read
@@ -41,13 +48,13 @@ jobs:
       hashes: ${{ steps.unpack.outputs.hashes }}
       files: ${{ steps.unpack.outputs.files }}
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: voids-abyss-cinema-windows-x64
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
           path: new
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: inputs.compare_run_id != ''
         with:
           name: voids-abyss-cinema-windows-x64
@@ -115,29 +122,34 @@ jobs:
           if ($results.Values -contains 'threat') { throw 'Microsoft Defender found a threat.' }
           if ($results.Values -contains 'failed') { throw 'Microsoft Defender did not work: a scan did not finish.' }
           exit 0
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: unpacked-app
-          path: new-app
-          retention-days: 1
-          if-no-files-found: error
-          include-hidden-files: true
-          overwrite: true
 
+  # At the same time as Defender and without it, to have both opinions
   clamav:
-    needs: scan
-    # Also when Defender did not pass, to have both opinions
-    if: ${{ !cancelled() && needs.scan.outputs.files != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      hashes: ${{ steps.unpack.outputs.hashes }}
+      files: ${{ steps.unpack.outputs.files }}
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: unpacked-app
-          path: app
+          name: voids-abyss-cinema-windows-x64
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: new
+      - name: Unpack the installers
+        id: unpack
+        run: |
+          set -euo pipefail
+          find new -name '*.exe' -print0 | while IFS= read -r -d '' exe; do 7z x "$exe" -osetup -y > /dev/null; done
+          find setup -name 'app-64.7z' -print0 | while IFS= read -r -d '' app; do 7z x "$app" -oapp -y > /dev/null; done
+          files="$(find app -type f | wc -l)"
+          [ "$files" -gt 0 ] || { echo "::error::There is nothing to scan."; exit 1; }
+          hashes="$(find new -name '*.exe' -print0 | sort -z | while IFS= read -r -d '' exe; do jq -nc --arg name "$(basename "$exe")" --arg sha256 "$(sha256sum < "$exe" | cut -d' ' -f1)" '{name: $name, sha256: $sha256}'; done | jq -sc .)"
+          echo "$files files; $hashes"
+          { echo "files=$files"; echo "hashes=$hashes"; } >> "$GITHUB_OUTPUT"
       - env:
-          FILES: ${{ needs.scan.outputs.files }}
+          FILES: ${{ steps.unpack.outputs.files }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq clamav >/dev/null
           sudo systemctl stop clamav-freshclam || true
