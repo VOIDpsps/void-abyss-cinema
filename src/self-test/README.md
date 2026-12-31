@@ -91,7 +91,7 @@ them raises the version of the diagnosis, because old and new reports stop being
 In *Complete*, an objective error of content (`plays`, `picture`, `window`) in any round fails. The others need the
 majority of the three rounds; if they disagree, it is `inconclusive`.
 
-Measured without a graphics card (GitHub's Linux and a development machine): the colors were off by 1.1 to 3 of 255 in the
+Measured without a graphics card (GitHub's Linux and Windows, and a development machine): the colors were off by 1.1 to 3 of 255 in the
 four videos. Speed says nothing there, and the state is `inconclusive`.
 
 **What it does not see:** the screen itself (a dropped refresh, HDR brightness, the calibration), the delay of the speakers,
