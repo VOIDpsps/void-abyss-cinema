@@ -193,6 +193,7 @@ onStremioWeb(__filename, "player", async ({ js, go, shot, step, until, sleep, st
         await js(`[...document.querySelectorAll("${PAGE} .enhanced-download")].find((e) => e.textContent.includes("S01E01")).querySelector("[role=button], button").click(); 0`);
         await until(() => /\/file\//.test(String(mpv.getRawProperty("path"))) && time() > 0.3, "playing from this PC", 40_000);
         assert.equal(slow.asked.length, 0);
+        await until(() => js(`document.body.innerText.includes("Assistindo do seu PC")`), "the notice, translated");
     });
     await step("another folder, and erasing asks once more", async () => {
         await go("#/settings/enhanced/downloads");
