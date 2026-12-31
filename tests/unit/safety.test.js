@@ -14,6 +14,7 @@ const load = Module._load;
 Module._load = function (request, ...rest) { return request === "electron" ? electron : load.call(this, request, ...rest); };
 const TrustedPaths = require(path.join(root, "dist/utils/TrustedPaths.js")).default;
 const { checkDownload } = require(path.join(root, "dist/fork/checkDownload.js"));
+const { denyWhatIsNotUsed } = require(path.join(root, "dist/fork/permissions.js"));
 Module._load = load;
 test.after(() => fs.rmSync(data, { recursive: true, force: true }));
 
@@ -36,6 +37,20 @@ test("installer: runs only if it is the published one", async () => {
     assert.ok(fs.existsSync(file));
     await assert.rejects(checkDownload(file, `sha256:${"0".repeat(64)}`));
     assert.ok(!fs.existsSync(file));
+});
+
+test("a page gets no microphone, camera or place, and keeps what the app uses", () => {
+    let request, device;
+    denyWhatIsNotUsed({ setPermissionRequestHandler: (f) => { request = f; }, setDevicePermissionHandler: (f) => { device = f; } });
+    const ask = (permission) => { let answer; request(null, permission, (a) => { answer = a; }); return answer; };
+    for (const permission of ["media", "display-capture", "geolocation", "midiSysex", "hid", "usb", "serial"]) assert.equal(ask(permission), false, permission);
+    for (const permission of ["fullscreen", "clipboard-read", "clipboard-sanitized-write", "notifications", "pointerLock", "mediaKeySystem"]) assert.equal(ask(permission), true, permission);
+    assert.equal(device({ deviceType: "usb" }), false);
+});
+
+test("what is remembered about the sources and the time it ends goes in the backup", () => {
+    const code = fs.readFileSync(path.join(root, "src/preload/ui/settings/generalSettings.ts"), "utf8").match(/BACKUP_STORAGE_KEYS[^;]+;/)[0];
+    for (const key of ["QUALITIES_KEY", "END_TIME_KEY", "CLOCK_KEY"]) assert.match(code, new RegExp(`\\b${key}\\b`));
 });
 
 test("every library that goes with the app has its license with it", () => {

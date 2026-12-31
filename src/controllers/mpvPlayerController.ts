@@ -2814,6 +2814,7 @@ class MpvPlayerController {
     private handleMpvEvent(event: MPV.MpvEvent): void {
         switch (event.type) {
             case 'start-file':
+                this.greenEdge?.reset();
                 this.videoReadyState.startFile();
                 this.playbackActive = true;
                 this.hasPlaybackStarted = false;

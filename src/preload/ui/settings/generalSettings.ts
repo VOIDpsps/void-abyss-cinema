@@ -13,6 +13,8 @@ import { LOOK_KEY } from "../../../look/settings";
 import { DETAILS_KEY } from "../../../details/page";
 import { createEpisodesOption, EPISODES_KEY } from "../../../episodes/page";
 import { createRecapOption, RECAP_KEY } from "../../../recap/page";
+import { CLOCK_KEY, END_TIME_KEY } from "../../../player-menu/endTime";
+import { QUALITIES_KEY } from "../../../sources/apply";
 import { localized } from "../../../i18n/live";
 import { isOwnTheme } from "../../../themes/palettes";
 import { OWN_COLOR_KEY } from "../../../themes/panel";
@@ -40,6 +42,9 @@ const BACKUP_STORAGE_KEYS: readonly string[] = [
     OWN_COLOR_KEY,
     EPISODES_KEY,
     RECAP_KEY,
+    QUALITIES_KEY,
+    END_TIME_KEY,
+    CLOCK_KEY,
     STORAGE_KEYS.CHECK_UPDATES_ON_STARTUP,
     STORAGE_KEYS.AUTO_DOWNLOAD_UPDATES,
     STORAGE_KEYS.INCLUDE_PREVIEW_UPDATES,

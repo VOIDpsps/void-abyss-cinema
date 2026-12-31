@@ -20,12 +20,20 @@ export function edgeCrop(format: string, decoder: string, width: number, height:
     return `${w}x${h}+${even((width - w) / 2)}+0`;
 }
 
-/** When a video starts, or after its decoder changes. What the person has in mpv.conf stays. */
+/** What the person has in mpv.conf stays. */
 export class GreenEdge {
     private ours = "";
 
     constructor(private readonly mpv: Mpv) {}
 
+    /** Another file: the picture of the last one says nothing about it. */
+    reset(): void {
+        if (!this.ours) return;
+        this.ours = "";
+        try { this.mpv.set("video-crop", ""); } catch { /* closing */ }
+    }
+
+    /** When the video starts, and after its decoder changes. */
     check(): void {
         try {
             const now = String(this.mpv.get("video-crop") ?? "");

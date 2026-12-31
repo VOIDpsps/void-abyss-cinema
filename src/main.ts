@@ -30,6 +30,7 @@ import { WindowStateManager } from "./utils/WindowState";
 import { interfaceZoom } from "./utils/InterfaceZoom";
 import { hideWindow } from "./utils/WindowHide";
 import { keepWindowOnStremio } from "./utils/navigationGuard";
+import { denyWhatIsNotUsed } from "./fork/permissions";
 import { installWebRequestHook } from "./utils/webRequestHook";
 import { configureWindowFullscreen, isWindowFullscreen, setWindowFullscreen } from "./utils/WindowFullscreen";
 import { setupPluginSettingsAPI } from "./controllers/api/SettingsApiController";
@@ -270,6 +271,7 @@ async function createWindow(beforeLoad?: () => Promise<void>) {
     pipController.attachWindow(mainWindow);
     mpvPlayerController.attachWindow(mainWindow);
     installWebRequestHook(mainWindow.webContents.session);
+    denyWhatIsNotUsed(mainWindow.webContents.session);
     testBridgeController.attachWindow(mainWindow);
     keepWindowOnStremio(mainWindow, openExternalUrlOrPlaylist);
     mainWindow.webContents.on('did-finish-load', () => {

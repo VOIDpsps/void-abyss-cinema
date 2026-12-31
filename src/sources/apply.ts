@@ -8,7 +8,8 @@ import { SOURCES_STYLE } from "./style";
 import { languageName, sourceTexts } from "./texts";
 
 /** The quality that was opened last in each series, for its next episodes. A movie starts with everything closed. */
-const KEY = "voidQualities", SERIES = 100;
+export const QUALITIES_KEY = "voidQualities";
+const KEY = QUALITIES_KEY, SERIES = 100;
 const WAIT = 80;
 
 const known = new WeakMap<HTMLElement, { text: string; source: Source }>();

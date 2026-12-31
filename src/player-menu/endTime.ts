@@ -10,7 +10,8 @@ import { readPosition, readSpeed } from "../preload/ui/playerPosition";
 import { SYSTEM_LOCALE } from "./channels";
 import { PLAYER_MENU_TEXTS } from "./texts";
 
-const KEY = "voidEndTime", CLOCK = "voidClock"; // localStorage
+export const END_TIME_KEY = "voidEndTime", CLOCK_KEY = "voidClock"; // localStorage
+const KEY = END_TIME_KEY, CLOCK = CLOCK_KEY;
 const EVERY = 500;
 type Mode = "length" | "left" | "end";
 type Clock = "system" | "12" | "24";
@@ -51,16 +52,20 @@ export function setupEndTime(): void {
     const mode = () => modeOf(label?.textContent ?? "");
     under.addEventListener("click", (e) => { e.stopPropagation(); label?.click(); });
 
+    const followed = new WeakSet<HTMLElement>();
     const follow = (now: HTMLElement) => {
         label = now;
         restored = false;
+        // The same button may get another label: twice would click twice
+        if (followed.has(now.parentElement!)) return;
+        followed.add(now.parentElement!);
         // From what is left, Stremio goes to the time it ends, and then to the length: both at once, before it is drawn
         now.parentElement!.addEventListener("click", () => {
             if (skipping) return;
             const before = mode();
             if (before) localStorage.setItem(KEY, before === "length" ? "left" : "length");
             if (before !== "left") return;
-            queueMicrotask(() => { skipping = true; now.click(); skipping = false; });
+            queueMicrotask(() => { skipping = true; label?.click(); skipping = false; });
         }, true);
     };
 

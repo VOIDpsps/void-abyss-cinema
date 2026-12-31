@@ -20,11 +20,16 @@ test("each video has its own, and what is in mpv.conf stays", () => {
     const edge = new GreenEdge({ get: (name) => p[name], set: (name, value) => { set.push(value); p[name] = value; } });
     edge.check(); edge.check();
     assert.deepEqual(set, ["1910x800+6+0"], "once");
+    edge.reset();
+    assert.equal(p["video-crop"], "", "not for the next file, not even while it opens");
+    edge.reset();
+    assert.equal(set.length, 2);
+    edge.check();
     Object.assign(p, { "video-format": "h264", height: 1080 });
     edge.check();
     assert.equal(p["video-crop"], "");
     p["video-crop"] = "100x100+0+0";
     p["video-format"] = "hevc";
-    edge.check();
+    edge.check(); edge.reset();
     assert.equal(p["video-crop"], "100x100+0+0");
 });

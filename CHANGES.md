@@ -23,6 +23,8 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 
 **Fixed**
 - **A green line at the bottom of the video**, with some formats (HEVC, AV1) decoded by the graphics card on Windows. The picture now stops 4 lines before, where the card has nothing of its own.
+- **Microphone, camera and location:** a page or a plugin that asked for them got them without a question. The app does not use any of these, so now it refuses, and the same goes for USB, serial and MIDI devices.
+- **Backup of the settings:** it now has the quality of each series, 12 or 24 hours, and what the length shows.
 - The time that Stremio shows over the bar covered the name of the chapter in the preview.
 - The picture that is lost when the graphics card stops is now kept by the player itself, with the fix of Stremio Enhanced, in place of ours.
 
