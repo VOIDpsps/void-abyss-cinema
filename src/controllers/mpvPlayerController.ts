@@ -5,6 +5,7 @@ import { dirname, isAbsolute, join, resolve } from 'path';
 import MPV from 'electron-libmpv';
 import { ENHANCED_API, IPC_CHANNELS } from '../constants';
 import { mainWindow } from '../main';
+import { bringPictureBack } from '../fork/pictureAfterFallback';
 import { t } from '../i18n/translate';
 import { getLogger } from '../utils/logger';
 import { resolveBundledLibmpvPath } from '../utils/LibmpvResolver';
@@ -3272,8 +3273,10 @@ class MpvPlayerController {
         } catch {
             // Ignore property errors during fallback transition
         }
+        const picture = this.playbackActive ? this.mpv.getRawProperty('vid') : null, epoch = this.mediaEpoch;
         this.mpv.enableSoftwareFallback();
         this.reconcileHdrMode();
+        bringPictureBack(() => (this.playbackActive && this.mediaEpoch === epoch ? this.mpv : null), picture);
     }
 }
 

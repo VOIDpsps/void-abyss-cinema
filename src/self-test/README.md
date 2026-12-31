@@ -64,7 +64,7 @@ could abuse it is not there.
 | --- | --- |
 | `approved` | Measured, whole, and inside the limit |
 | `failed` | Measured, and outside it |
-| `inconclusive` | Measured, but it does not decide: between the limits, rounds that disagree, or a machine without a graphics card |
+| `inconclusive` | Measured, but it does not decide: between the limits, rounds that disagree, or a machine without a graphics card, however good the numbers |
 | `interrupted` | Stopped before the end |
 | `ignored` | Left out on purpose, with the reason |
 | `not_supported` | This PC does not have it, by two independent sources |

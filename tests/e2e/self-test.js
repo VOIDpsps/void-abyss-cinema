@@ -10,7 +10,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "../..");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const CASES = ["normal", "stop", "closed", "killed", "wrong-colors", "wrong-frame", "frozen", "lost-frames", "late-start", "no-frames", "other-video", "changed-video", "link"];
+const CASES = ["normal", "stop", "closed", "killed", "wrong-colors", "wrong-frame", "frozen", "lost-frames", "late-start", "gave-up", "no-frames", "other-video", "changed-video", "link"];
 
 if (!process.versions.electron) {
     const asked = process.argv.slice(2).filter((a) => !a.startsWith("-")), list = asked.length ? asked : CASES;
@@ -20,14 +20,15 @@ if (!process.versions.electron) {
         const env = { ...process.env, SELF_TEST_CASE: name, SELF_TEST_DIR: dir };
         delete env.ELECTRON_RUN_AS_NODE;
         const args = [__filename, `--user-data-dir=${dir}`, "--self-test", ...(name === "link" ? ["stremio://detail/movie/tt1", "--no-stremio-server"] : []), ...(process.platform === "linux" ? ["--no-sandbox"] : [])];
-        const { status } = require("node:child_process").spawnSync(require("electron"), args, { stdio: "inherit", env, timeout: 300_000 });
+        const { status, signal } = require("node:child_process").spawnSync(require("electron"), args, { stdio: "inherit", env, timeout: 300_000 });
         let ok = fs.existsSync(path.join(dir, "ok"));
         const reports = path.join(dir, "self-test", "reports");
         // The app is gone in these: what counts is what it left behind
         if (name === "closed" || name === "killed") {
             const [file] = fs.existsSync(reports) ? fs.readdirSync(reports).filter((f) => f.endsWith(".json")) : [];
-            ok = Boolean(file) && ((r) => r.verdict === "interrupted" && (name === "killed" || (r.finishedAt && r.environment && r.results[0].state === "approved")))(JSON.parse(fs.readFileSync(path.join(reports, file), "utf8")));
+            ok = Boolean(file) && (name === "killed" || (status === 0 && !signal)) && ((r) => r.verdict === "interrupted" && (name === "killed" || (r.finishedAt && r.environment && r.results[0].state === "approved")))(JSON.parse(fs.readFileSync(path.join(reports, file), "utf8")));
         } else if (name === "changed-video") ok = status === 1 && !fs.existsSync(reports);
+        if (name === "closed" && !ok) console.error(`[self-test] closed: status ${status}, signal ${signal}`);
         if (ok && ["closed", "killed", "changed-video"].includes(name)) console.log(`[self-test] PASS ${name}`);
         if (!ok) { failed++; console.error(`[self-test] FAIL ${name}`); }
         // Something of an app that was killed may still be writing there
@@ -65,6 +66,8 @@ const DEFECTS = {
     "lost-frames": { put: (player) => { withCard(player); everyFrame(player, (n) => n % 10); }, failed: ["smooth"], approved: ["plays", "picture"] },
     // Stands still at the start of what is measured and then goes on, for 2 of the 5 seconds
     "late-start": { put: (player) => { withCard(player); let first = 0; const real = player.handleMpvFrame.bind(player); player.handleMpvFrame = (frame) => { first ||= Date.now(); const t = Date.now() - first; return t > 1000 && t < 4000 ? player.mpv.releaseFrame(frame.slotId, frame.generation) : real(frame); }; }, failed: ["smooth"], approved: ["plays", "picture", "window"] },
+    // The card stops working in the middle, and the player goes on with the processor
+    "gave-up": { put: (player) => { withCard(player); setTimeout(() => player.triggerSoftwareFallback("test"), 3000); }, failed: ["smooth"], approved: ["plays", "picture", "window"] },
     "no-frames": { put: (player) => everyFrame(player, () => false), failed: ["plays"], approved: [] },
     "other-video": { put: (player) => atCommand(player, (args) => (args[0] === "loadfile" ? ["loadfile", args[1].replace(/h264.*/, "vp9-1080p60.webm")] : args)), failed: ["plays"], approved: [] },
 };

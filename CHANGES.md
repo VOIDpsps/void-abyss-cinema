@@ -2,6 +2,14 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
+## Next version
+
+**Fixed**
+- When the graphics card stops receiving the picture in the middle of a video, the player goes on with the processor. Until now only the sound went on, over a black screen, until another video was opened.
+
+**For who helps with the app**
+- A self-test, with `--self-test`: it plays short videos of ours with the real player and writes a report on the PC. It is off, asks for nothing and does not appear in the app. How it works is in [its page](src/self-test/README.md).
+
 ## 0.6.0
 
 **New**

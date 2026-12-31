@@ -32,6 +32,9 @@ const NOT_COVERED = ["HDR and tone mapping", "shaders", "interpolation", "subtit
 
 const reportsOf = (userData: string) => join(userData, "self-test", "reports");
 
+/** The setting of the app. Later, Electron also says "off" when Chromium gave up on the card. */
+let acceleration = true;
+
 /** Before the app is ready: from here on, nothing is read from or written to the person's own profile. */
 export function useOwnProfile(userData: string): void {
     trayController.markQuitting(); // closing the window ends it; there is no tray here
@@ -42,6 +45,7 @@ export function useOwnProfile(userData: string): void {
     const profile = join(base, existsSync(join(base, "profile")) ? `profile-${Date.now()}` : "profile");
     mkdirSync(profile);
     app.setPath("userData", profile);
+    process.nextTick(() => { acceleration = app.isHardwareAccelerationEnabled(); }); // main.ts applies the setting right after this
     app.setPath("sessionData", profile);
     // No name leads anywhere: also for what Chromium does by itself, which no filter of requests sees
     app.commandLine.appendSwitch("host-resolver-rules", "MAP * ~NOTFOUND");
@@ -119,6 +123,9 @@ export async function openSelfTest(userData: string, opened: (win: BrowserWindow
     player.attachWindow(win);
     const available = await player.init(profile);
     player.syncWindowBounds(win);
+    // Asked now and remembered: when the player gives up on the card, it stops saying that there was one
+    const hasCard = () => { const { sharedTexture, adapterVendorId } = player.getBackendInfo(); return sharedTexture && adapterVendorId !== MICROSOFT_BASIC; };
+    let card = hasCard();
     player.initIPC();
     onlyDrawing();
 
@@ -140,8 +147,8 @@ export async function openSelfTest(userData: string, opened: (win: BrowserWindow
         const rounds = mode === "complete" ? 3 : 1, date = new Date(), name = reportName(date), measured = new Map<string, Measured[]>();
         const timer = setTimeout(() => stop("It took too long"), LONGEST_MS);
         const machine = (): Machine => {
-            const { sharedTexture, adapterVendorId } = player.getBackendInfo(), graphics = sharedTexture && adapterVendorId !== MICROSOFT_BASIC;
-            return { graphics, gaveUp: graphics && player["softwareFallbackTriggered"], acceleration: app.isHardwareAccelerationEnabled(), front, ...answers };
+            card ||= hasCard();
+            return { graphics: card, gaveUp: card && player["softwareFallbackTriggered"], acceleration, front, ...answers };
         };
         const report: Report = {
             format: "voids-abyss-self-test", diagnosis: DIAGNOSIS, app: build(), startedAt: date.toISOString(), finishedAt: null, mode, roundsAsked: rounds,
