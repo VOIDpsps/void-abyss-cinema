@@ -107,8 +107,9 @@ function useTemporaryAppData() {
     if (!process.argv.includes("--clean")) process.argv.push("--clean");
 
     const base = process.platform === "darwin" ? path.join(appData, "Library", "Application Support") : appData;
-    const plugins = path.join(base, "stremio-enhanced", "plugins");
-    const themes = path.join(base, "stremio-enhanced", "themes");
+    const { name } = require("../../package.json"); // ours, and not the folder of the original
+    const plugins = path.join(base, name, "plugins");
+    const themes = path.join(base, name, "themes");
     fs.mkdirSync(plugins, { recursive: true });
     fs.mkdirSync(themes, { recursive: true });
     const remove = () => {
