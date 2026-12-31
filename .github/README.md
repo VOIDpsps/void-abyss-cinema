@@ -48,9 +48,9 @@
 <tr><td align="center"><sub>The welcome, on the first start</sub></td><td align="center"><sub>Settings > Themes</sub></td></tr>
 </table>
 
-<img src="../docs/details.jpg" alt="The page of an episode of Foundation, with the cast and similar titles under it">
+<img src="../docs/details.jpg" alt="The page of Night of the Living Dead, with the sources by quality, the cast and similar titles">
 
-<sub>Title details: the cast and similar titles, right under the episode. Posters and pictures belong to their owners.</sub>
+<sub>The page of a title: the cast and similar titles under it, and the sources by quality on the right. Posters and pictures belong to their owners.</sub>
 
 **Your library**
 - **Your year:** hours watched, favorite genres and what you watched the most, with a picture to share.
@@ -78,7 +78,7 @@
 - **Embedded mpv player**, with hardware decoding and HDR, or the HTML5 player if you prefer.
 - **Upscaling and sharpening shaders**, switched while you watch: Anime4K, FSRCNNX, ArtCNN and AMD CAS.
 - **Smooth motion** (frame interpolation) and **aspect ratio** control, including crop to fill for ultrawide screens.
-- **Picture-in-picture**, in a floating window you can move and resize.
+- **Picture-in-picture**, with a button in the player: a floating window over the others, which you can move and resize.
 - **Seek bar** with preview thumbnails and chapter marks.
 - **Stats for Nerds:** codec, HDR, decoding and cache, live.
 - **Your own `mpv.conf`**, if you already have one.
@@ -90,14 +90,29 @@
 - **Everything within reach:** the look of the subtitles, the audio mode, the aspect ratio and smooth motion change in the menus of the player, without stopping the video.
 - The **volume** is remembered.
 
+<table>
+<tr><td width="50%"><img src="../docs/player-subtitles.jpg" alt="The look of the subtitles, without leaving the player"></td><td width="50%"><img src="../docs/player-more.jpg" alt="Download, aspect ratio and smooth motion"></td></tr>
+<tr><td align="center"><sub>The look of the subtitles, without leaving the player</sub></td><td align="center"><sub>Download, aspect ratio and smooth motion</sub></td></tr>
+<tr><td width="50%"><img src="../docs/player-audio.jpg" alt="Night Mode and Dialogue Boost"></td><td width="50%"><img src="../docs/pip.jpg" alt="Picture-in-picture"></td></tr>
+<tr><td align="center"><sub>Night Mode and Dialogue Boost</sub></td><td align="center"><sub>Picture-in-picture</sub></td></tr>
+</table>
+
+<sub>The film is Night of the Living Dead (1968), in the public domain.</sub>
+
 **Playback**
 - **Sources by quality:** a button for each quality (4K, 1080p...), with the most seeded sources first, and the audio, size and HDR in sight.
-- **Picture-in-picture:** the video stays in a small window over the others, with the button of the player.
 - **Downloads:** save a video to your PC from the player or from the list of sources, with pause, progress and the folder you choose. Then it plays from there. This is a feature of this app, separate from Stremio's own downloads; download only what you have the right to.
 - **Next episode prepared in the background**, whole or just its start, to begin without waiting, in the folder you choose (optional).
 - **Streaming cache in the folder you choose**, for when the main drive is short of space.
 - **External player:** VLC, MPV or PotPlayer. When it closes, Stremio remembers where you stopped.
 - **Media keys** of the keyboard and the media controls of Windows.
+
+<table>
+<tr><td width="42%"><img src="../docs/sources.jpg" alt="Sources by quality"></td><td width="58%"><img src="../docs/downloads.jpg" alt="Downloads"></td></tr>
+<tr><td align="center"><sub>Sources by quality</sub></td><td align="center"><sub>Downloads</sub></td></tr>
+</table>
+
+<sub>Shown in Portuguese, with invented titles and sites.</sub>
 
 **Customization**
 - **Themes and plugins**, installed from the community marketplace inside the app or from your own files. Plugins add things such as two subtitles at once and watching together.

@@ -48,9 +48,9 @@
 <tr><td align="center"><sub>A apresentação, na primeira abertura</sub></td><td align="center"><sub>Settings > Temas</sub></td></tr>
 </table>
 
-<img src="docs/details.jpg" alt="A página de um episódio de Foundation, com o elenco e os títulos parecidos logo abaixo">
+<img src="docs/details.jpg" alt="A página de A Noite dos Mortos-Vivos, com as fontes por qualidade, o elenco e os títulos parecidos">
 
-<sub>Informações dos títulos: o elenco e os parecidos, logo abaixo do episódio. App em inglês. Pôsteres e imagens pertencem aos seus donos.</sub>
+<sub>A página de um título: o elenco e os parecidos logo abaixo, e as fontes por qualidade à direita. App em inglês. Pôsteres e imagens pertencem aos seus donos.</sub>
 
 **Sua biblioteca**
 - **Seu ano:** horas assistidas, gêneros favoritos e o que você mais viu, com uma imagem para compartilhar.
@@ -78,7 +78,7 @@
 - **Player mpv embutido**, com decodificação por hardware e HDR, ou o player HTML5, se preferir.
 - **Shaders de aumento de resolução e nitidez**, trocados enquanto você assiste: Anime4K, FSRCNNX, ArtCNN e AMD CAS.
 - **Movimento suave** (interpolação de quadros) e **proporção da imagem**, com corte para preencher telas ultrawide.
-- **Picture-in-picture**, em uma janela flutuante que você move e redimensiona.
+- **Picture-in-picture**, com um botão no player: uma janela flutuante por cima das outras, que você move e redimensiona.
 - **Barra de progresso** com miniaturas de prévia e marcas de capítulo.
 - **Stats for Nerds:** codec, HDR, decodificação e cache, ao vivo.
 - **O seu próprio `mpv.conf`**, se você já tiver um.
@@ -90,14 +90,29 @@
 - **Tudo à mão:** o estilo da legenda, o modo de áudio, a proporção da imagem e o movimento suave mudam nos menus do player, sem parar o vídeo.
 - O **volume** fica salvo.
 
+<table>
+<tr><td width="50%"><img src="docs/player-subtitles.jpg" alt="O estilo das legendas, sem sair do player"></td><td width="50%"><img src="docs/player-more.jpg" alt="Baixar, proporção da imagem e movimento suave"></td></tr>
+<tr><td align="center"><sub>O estilo das legendas, sem sair do player</sub></td><td align="center"><sub>Baixar, proporção da imagem e movimento suave</sub></td></tr>
+<tr><td width="50%"><img src="docs/player-audio.jpg" alt="Night Mode e Dialogue Boost"></td><td width="50%"><img src="docs/pip.jpg" alt="Picture-in-picture"></td></tr>
+<tr><td align="center"><sub>Night Mode e Dialogue Boost</sub></td><td align="center"><sub>Picture-in-picture</sub></td></tr>
+</table>
+
+<sub>O filme é A Noite dos Mortos-Vivos (1968), em domínio público. App em inglês.</sub>
+
 **Reprodução**
 - **Fontes por qualidade:** um botão para cada qualidade (4K, 1080p...), com as fontes de mais seeds primeiro, e o áudio, o tamanho e o HDR à vista.
-- **Picture-in-picture:** o vídeo fica numa janela pequena por cima das outras, com o botão do player.
 - **Downloads:** salve um vídeo no PC pelo player ou pela lista de fontes, com pausa, andamento e a pasta que você escolher. Depois ele abre direto dali. É um recurso deste app, separado dos downloads do Stremio; baixe só o que você tem o direito de baixar.
 - **Próximo episódio preparado em segundo plano**, inteiro ou só o começo, para abrir sem espera, na pasta que você escolher (opcional).
 - **Cache de streaming na pasta que você escolher**, para quando falta espaço no disco principal.
 - **Player externo:** VLC, MPV ou PotPlayer. Ao fechar, o ponto em que você parou fica salvo no Stremio.
 - **Teclas de mídia** do teclado e controles de mídia do Windows.
+
+<table>
+<tr><td width="42%"><img src="docs/sources.jpg" alt="Fontes por qualidade"></td><td width="58%"><img src="docs/downloads.jpg" alt="Downloads"></td></tr>
+<tr><td align="center"><sub>Fontes por qualidade</sub></td><td align="center"><sub>Downloads</sub></td></tr>
+</table>
+
+<sub>Títulos e sites inventados.</sub>
 
 **Personalização**
 - **Temas e plugins**, instalados pela loja da comunidade dentro do app ou dos seus arquivos. Os plugins acrescentam coisas como duas legendas ao mesmo tempo e assistir junto.
