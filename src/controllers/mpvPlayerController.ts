@@ -576,6 +576,7 @@ class MpvPlayerController {
                 set: (name, value) => { this.mpv!.property(name, value); },
             });
             if (!this.mpv.getRawProperty('sub-fonts-dir')) this.mpv.property('sub-fonts-dir', fontsDir(true));
+            this.mpv.property('audio-fallback-to-null', true); // see pictureAfterFallback.ts
             this.applyFrameInterpolation(Boolean(configPath));
             this.applyAspectRatio(Boolean(configPath));
             this.applySubScale(false);
