@@ -14,6 +14,7 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - The next episode is no longer prepared after you leave the one before it, so nothing is downloaded for nothing.
 - A download stops with a clear reason when the disk has no room for it.
 - The "Sync" button of the subtitles is in your language.
+- **Transparent window:** dragging it to a side or corner of the screen, or to the top, snaps or maximizes it as with any other window, showing where it will go. A maximized window can be dragged loose by the title bar. The Win + arrow keys still do not work in this mode, because of Electron.
 
 **Changed**
 - **No more portable file:** from this version on there is only the installer, which asks for no administrator and updates itself. If you use the portable file, close the app (also in the tray), install this version and delete the old `.exe`. On the same PC and Windows account your settings, themes and sign-in stay, because both kept them in the same folder. A portable copy does not offer newer versions by itself any more. The files of older versions stay where they are.

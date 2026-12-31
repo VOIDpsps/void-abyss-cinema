@@ -60,6 +60,8 @@ jobs:
       - run: node ./scripts/pinned-binaries.js
       - name: Card and skipping in the real app, embedded mpv
         run: npm run test:e2e:card -- --mpv
+      - name: Dragging the transparent window to the sides of the screen
+        run: npm run test:e2e:window
       - name: Subtitles drawn by the mpv we ship
         run: npm run test:e2e:subtitles
       - uses: actions/upload-artifact@v7

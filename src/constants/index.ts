@@ -102,6 +102,7 @@ export const IPC_CHANNELS = {
     WINDOW_HIDDEN_CHANGED: 'window-hidden-changed',
     DRAG_WINDOW: 'drag-window',
     DRAG_WINDOW_START: 'drag-window-start',
+    DRAG_WINDOW_END: 'drag-window-end',
     PIP_SET: 'pip-set',
     PIP_STATE_CHANGED: 'pip-state-changed',
     PIP_DRAG_START: 'pip-drag-start',

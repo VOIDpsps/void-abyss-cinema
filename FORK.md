@@ -144,6 +144,10 @@ Stremio only sends mpv the color of the background; `box.ts` turns the box on, w
 
 TMDB is only asked with the person's own key, never one of ours: the key would be public here. Its notice and logo in Settings > Integrations are a condition of its API. `npm run test:e2e:details` uses a made-up TMDB.
 
+## The transparent window (`src/fork/windowSnap.ts`, `windowDrag.ts`)
+
+Electron makes a transparent window without the frame that Windows needs to snap it (`thickFrame` is ignored there), so the app does it: the geometry is in the first file, the window and the preview in the second. `npm run test:e2e:window` moves the real pointer on Windows.
+
 ## Menus of the player (`src/player-menu`)
 
 - `page.ts` adds our options to Stremio's menus for subtitles, audio and "...". The same options are in Settings > Player; here only the ones that change from video to video.

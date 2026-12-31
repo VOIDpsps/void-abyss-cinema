@@ -1,9 +1,12 @@
 import { BrowserWindow, ipcMain } from 'electron';
 import { IPC_CHANNELS } from "../constants";
 import { mainWindow } from '../main';
+import { dragOf } from '../fork/windowDrag';
 import { onWindowFullscreenChange } from '../utils/WindowFullscreen';
 
 const isWindows = process.platform === 'win32';
+// Where the pointer can be read from here. Wayland hides it and macOS has its own ways to arrange windows.
+const ownDrag = isWindows || (process.platform === 'linux' && !process.env.WAYLAND_DISPLAY);
 let ipcInitialized = false;
 let dragWidth = 0;
 let dragHeight = 0;
@@ -36,6 +39,7 @@ export function initWindowControlsIPC() {
 
     ipcMain.on(IPC_CHANNELS.DRAG_WINDOW_START, () => {
         if (!mainWindow || mainWindow.isDestroyed()) return;
+        if (ownDrag) return dragOf(mainWindow).start();
         const bounds = mainWindow.getBounds();
         dragWidth = bounds.width;
         dragHeight = bounds.height;
@@ -43,6 +47,7 @@ export function initWindowControlsIPC() {
 
     ipcMain.on(IPC_CHANNELS.DRAG_WINDOW, (_, x: number, y: number) => {
         if (!mainWindow || mainWindow.isDestroyed()) return;
+        if (ownDrag) return dragOf(mainWindow).move();
         if (dragWidth <= 0 || dragHeight <= 0) {
             const bounds = mainWindow.getBounds();
             dragWidth = bounds.width;
@@ -56,6 +61,10 @@ export function initWindowControlsIPC() {
             width: dragWidth,
             height: dragHeight,
         });
+    });
+
+    ipcMain.on(IPC_CHANNELS.DRAG_WINDOW_END, (_, drop: unknown) => {
+        if (ownDrag && mainWindow && !mainWindow.isDestroyed()) dragOf(mainWindow).end(drop === true);
     });
 }
 

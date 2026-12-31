@@ -7,6 +7,8 @@ let transparencyStatusCache: boolean | null = null;
 let globalListenersBound = false;
 let isWindowMaximized = false;
 let isWindowFullscreen = false;
+// Elsewhere the window has to be restored before it can be moved
+const canDragMaximized = process.platform === "win32" || (process.platform === "linux" && !process.env.WAYLAND_DISPLAY);
 let isDragging = false;
 let mouseOffsetX = 0;
 let mouseOffsetY = 0;
@@ -46,13 +48,13 @@ function ensureGlobalTitleBarListeners(): void {
         ipcRenderer.send(IPC_CHANNELS.DRAG_WINDOW, moveX, moveY);
     });
 
-    document.addEventListener("mouseup", () => {
+    const stopDragging = (drop: boolean) => {
+        if (!isDragging) return;
         isDragging = false;
-    });
-
-    window.addEventListener("blur", () => {
-        isDragging = false;
-    });
+        ipcRenderer.send(IPC_CHANNELS.DRAG_WINDOW_END, drop);
+    };
+    document.addEventListener("mouseup", () => stopDragging(true), true);
+    window.addEventListener("blur", () => stopDragging(false));
 }
 
 export async function getTransparencyStatus(): Promise<boolean> {
@@ -101,7 +103,7 @@ export function addTitleBar(): void {
     titleBar.addEventListener("mousedown", (e: MouseEvent) => {
         e.stopPropagation();
 
-        if ((e.target as HTMLElement).closest('.title-bar-buttons') || isWindowMaximized || isWindowFullscreen) {
+        if ((e.target as HTMLElement).closest('.title-bar-buttons') || (isWindowMaximized && !canDragMaximized) || isWindowFullscreen || e.button !== 0) {
             return;
         }
 
