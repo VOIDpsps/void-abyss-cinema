@@ -74,8 +74,8 @@ Keep the release title as `vX.Y.Z`: the app reads the version from it.
 
 | Workflow | Parts, each on a machine of its own |
 | --- | --- |
-| Windows build | `tests` (unit, card, window, downloads) and `installer` (subtitles with the mpv we ship, the installer, installing and running it) |
-| Interface tests | `web` (Stremio Web, built once and kept in the cache), then `interface 1`, `2` and `3`. `services` and `report` belong to the weekly check: on a push they show as *Skipped*, and `report` also when the week had nothing to tell |
+| Windows build | `tests` (unit, card, window, downloads, self-test) and `installer` (subtitles with the mpv we ship, the installer, installing and running it) |
+| Interface tests | `web` (Stremio Web, built once and kept in the cache), then `interface 1` to `4`. `services` and `report` belong to the weekly check: on a push they show as *Skipped*, and `report` also when the week had nothing to tell |
 | Release | `check`, then Defender and ClamAV together, each unpacking the installer by itself, then `draft` |
 
 GitHub also calls a run with skipped parts a success, so `PARTS` in `scripts/release-check.js` lists the parts and tests that a version needs. **A new test or part goes in the workflow and there**: a unit test compares both, and refuses an `if` or `continue-on-error` in a needed part. The parts pass nothing to each other except the cache of Stremio Web, whose key is its commit; each writes records and pictures under its own name. The installer that is released is the one of the `installer` part.
@@ -142,6 +142,8 @@ A test that fails gets a second try (`scripts/retry.js`), because the machines a
 ## Self-test (`src/self-test`)
 
 Starting the app with `--self-test` opens, in place of Stremio, a window that plays videos of our own with the real player and writes a report. It is for development, off by default, and stays out of Settings and of what users see. Its [README](src/self-test/README.md) has the design, how to use it, its safety limits and what each result means. Read it before changing anything there.
+
+`tests/e2e/self-test.js` runs it as a person does and then with defects put in on purpose (wrong colors, wrong frame, frozen window, lost frames, another video...), which it has to notice. After changing a check, a limit or a video, raise `DIAGNOSIS` in `types.ts`.
 
 ## Languages (`src/i18n`)
 

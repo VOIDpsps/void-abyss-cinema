@@ -13,6 +13,8 @@ import { setupRecap } from "./recap/main";
 import { MIN } from "./fork/windowDrag";
 import { setupCacheFolder } from "./cache-folder/main";
 import { setupWindowTitle } from "./fork/windowTitle";
+import { selfTestAsked } from "./self-test/args";
+import { openSelfTest, useOwnProfile } from "./self-test/main";
 
 // Fix GTK 2/3 and GTK 4 conflict on Linux
 import { app } from 'electron';
@@ -73,6 +75,8 @@ export let mainWindow: BrowserWindow | null;
 let pendingStremioUrl: string | null = null;
 let isPageLoadStarted = false;
 const gotLock = app.requestSingleInstanceLock();
+const selfTest = gotLock && selfTestAsked(process.argv);
+if (selfTest) useOwnProfile(userDataPath);
 const transparencyFlagPath = join(app.getPath("userData"), "transparency");
 const useStremioServiceFlagPath = join(app.getPath("userData"), "use_stremio_service_for_streaming");
 const useServerJSFlagPath = join(app.getPath("userData"), "use_server_js_for_streaming");
@@ -370,6 +374,14 @@ async function useStremioService() {
 
 app.on("ready", async () => {
     if (!gotLock) return;
+    if (selfTest) {
+        // In place of Stremio, plugins, the streaming server and everything else below
+        await openSelfTest(userDataPath, (win) => { mainWindow = win; win.on("closed", () => { mainWindow = null; }); }).catch((err) => {
+            logger.error(`Self-test: ${err}`);
+            app.exit(1);
+        });
+        return;
+    }
     logger.info("Enhanced version: v" + Updater.getCurrentVersion());
     logger.info("Running on NodeJS version: " + process.version);
     logger.info("Running on Electron version: v" + process.versions.electron);
@@ -633,6 +645,7 @@ async function useServerJS() {
 let quitCleanupDone = false;
 
 app.on("before-quit", (event) => {
+    if (selfTest) return mpvPlayerController.destroy(); // the rest was never started, and Stremio Service may be in use by others
     if (process.platform !== "darwin" && !trayController.isAppQuitting() && trayController.isCloseToTrayEnabled() && mainWindow && !mainWindow.isDestroyed()) {
         event.preventDefault();
         hideWindow(mainWindow);
@@ -666,6 +679,7 @@ app.on("window-all-closed", () => {
 });
 
 app.on('browser-window-created', (_, window) => {
+    if (selfTest) return;
     window.webContents.on('before-input-event', (event: any, input: any) => {
         switch (true) {
             // Opens Devtools on Ctrl + Shift + I or F12

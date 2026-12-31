@@ -71,6 +71,22 @@ Start-Sleep 2
 if (Get-Process stremio-runtime -ErrorAction SilentlyContinue) { throw 'The streaming server was left running.' }
 Write-Host 'PASS quitting the app ends the streaming server'
 
+# The self-test, in the installed app: its videos are outside app.asar, and nothing runs without being asked for
+$hash = (Get-FileHash $asar.FullName).Hash.ToLower()
+$data = Join-Path $work 'self-test data'
+New-Item -ItemType Directory -Force $data | Out-Null
+$log = Join-Path $work 'self-test.log'
+$app = Start-Process $exe -ArgumentList "`"--user-data-dir=$data`"", '--self-test' -RedirectStandardOutput $log -PassThru
+foreach ($i in 1..60) { Start-Sleep 1; if ($app.HasExited -or (Select-String 'SelfTest \] Ready' $log -Quiet)) { break } }
+Get-Content $log
+if ($app.HasExited -or -not (Select-String 'SelfTest \] Ready. Player: (?!not available)' $log -Quiet)) { throw 'The self-test did not open in the installed app.' }
+if (Get-Process stremio-runtime, stremio-service -ErrorAction SilentlyContinue) { throw 'The self-test started the streaming server.' }
+if (Test-Path (Join-Path $data 'self-test\reports')) { throw 'The self-test ran by itself.' }
+$app.Refresh()
+if (-not $app.CloseMainWindow() -or -not $app.WaitForExit(20000)) { throw 'The self-test did not close.' }
+Write-Host "PASS the self-test opens in the installed app and waits. app.asar sha256 $hash"
+"app.asar sha256: ``$hash``" >> $env:GITHUB_STEP_SUMMARY
+
 Start-Process $uninstall.FullName -ArgumentList '/S' -Wait
 Start-Sleep 5
 

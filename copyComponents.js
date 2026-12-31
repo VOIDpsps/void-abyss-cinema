@@ -39,6 +39,8 @@ const srcDir = 'src/components';
 const destDir = 'dist/components';
 
 copyFiles(srcDir, destDir);
+copyFiles('src/self-test/page', 'dist/self-test/page');
 
 
 require("./scripts/rebrand");
+require("./scripts/build-info");

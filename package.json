@@ -28,6 +28,7 @@
 		"test:e2e:player": "node tests/e2e/player.js",
 		"test:e2e:window": "node tests/e2e/window-drag.js",
 		"test:e2e:downloads": "node tests/e2e/downloads.js",
+		"test:e2e:self-test": "node tests/e2e/self-test.js",
 		"test:e2e:accessibility": "node tests/e2e/accessibility.js",
 		"check": "node scripts/dev/check.js",
 		"runs": "node scripts/dev/runs.js",
@@ -88,6 +89,7 @@
 			"dist/**/*",
 			"images/icon.*",
 			"assets/fonts/**",
+			"assets/self-test/**",
 			"version",
 			"!**/*.map",
 			"!node_modules/tar",
@@ -118,7 +120,8 @@
 			"**/electron-libmpv/build/Release/*.node",
 			"**/electron-libmpv/build/Release/electron-libmpv-helper",
 			"**/@kmamal/sdl/**",
-			"assets/fonts/**"
+			"assets/fonts/**",
+			"assets/self-test/**"
 		],
 		"nsis": {
 			"oneClick": false,

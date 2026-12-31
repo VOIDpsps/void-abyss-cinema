@@ -1,0 +1,91 @@
+{
+	"pattern": {
+		"bits": {
+			"x": 0.04,
+			"y": 0.06,
+			"w": 0.06,
+			"h": 0.12,
+			"step": 0.077,
+			"count": 10
+		},
+		"colors": {
+			"x": 0.04,
+			"y": 0.62,
+			"w": 0.1,
+			"h": 0.16,
+			"step": 0.117,
+			"rgb": [
+				"ffffff",
+				"808080",
+				"101010",
+				"c02020",
+				"20a040",
+				"2040c0",
+				"d0c020",
+				"20b0c0"
+			]
+		}
+	},
+	"videos": [
+		{
+			"id": "h264-1080p60",
+			"codec": "h264",
+			"bits": 8,
+			"size": [
+				1920,
+				1080
+			],
+			"quick": true,
+			"codecs": "avc1.64002a",
+			"file": "h264-1080p60.mp4",
+			"fps": 60,
+			"seconds": 8,
+			"sha256": "fb364a83901a3ef90e2541e978db8371cb23458ec76bc4d51d23cf3548faf423"
+		},
+		{
+			"id": "hevc-2160p60-10bit",
+			"codec": "hevc",
+			"bits": 10,
+			"size": [
+				3840,
+				2160
+			],
+			"quick": true,
+			"codecs": "hvc1.2.4.L153.B0",
+			"file": "hevc-2160p60-10bit.mp4",
+			"fps": 60,
+			"seconds": 8,
+			"sha256": "8f1c69ed8497ea6999f4d0fe0773d05a0e34292ddda63bb7498ce8902575f4dc"
+		},
+		{
+			"id": "vp9-1080p60",
+			"codec": "vp9",
+			"bits": 8,
+			"size": [
+				1920,
+				1080
+			],
+			"quick": false,
+			"codecs": "vp09.00.41.08",
+			"file": "vp9-1080p60.webm",
+			"fps": 60,
+			"seconds": 8,
+			"sha256": "fec9f8ba749fcb293b26e5db3da456971f7f26ee783601f0f777ced0aa99af0a"
+		},
+		{
+			"id": "av1-2160p60-10bit",
+			"codec": "av1",
+			"bits": 10,
+			"size": [
+				3840,
+				2160
+			],
+			"quick": false,
+			"codecs": "av01.0.13M.10",
+			"file": "av1-2160p60-10bit.mp4",
+			"fps": 60,
+			"seconds": 8,
+			"sha256": "15ecad811763bbfcfd1735674ddd8444d7a4483ce8a751915044df3dc7cc8cb5"
+		}
+	]
+}

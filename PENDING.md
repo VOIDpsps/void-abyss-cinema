@@ -18,3 +18,5 @@ Found by the review of 0.6.0. The maintainer asked for all of them in the versio
 - [ ] "Play" in Settings > Downloads uses the network with the HTML5 player. It should use the file.
 - [ ] The notice of the transparent window says that it changed even if the file could not be written.
 - [ ] Progress goes back to zero without a word when the source cannot continue a download.
+- [ ] When something on the page tries to go to another address and is stopped, the player stays without a picture until the page is loaded again (`beforeunload` in `mpvShellBridge.ts`).
+- [ ] On Linux, Chromium downloads a spelling dictionary from Google at every first start, although the app does not use it: `setSpellCheckerEnabled(false)`.

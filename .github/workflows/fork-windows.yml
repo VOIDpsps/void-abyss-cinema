@@ -65,6 +65,9 @@ jobs:
         run: npm run test:e2e:window
       - name: Downloads when the connection, the server or the app stops
         run: npm run test:e2e:downloads
+      # The other defects are tried in Interface tests; here, with the player for Windows
+      - name: Self-test, as it is and with defects put in on purpose
+        run: npm run test:e2e:self-test -- normal stop wrong-colors lost-frames
 
   installer:
     runs-on: windows-latest

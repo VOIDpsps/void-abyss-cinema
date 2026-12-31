@@ -86,6 +86,8 @@ jobs:
             tests: themes year
           - group: 3
             tests: menus language details minimize external accessibility
+          - group: 4
+            tests: self-test
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
