@@ -139,6 +139,10 @@ A test that fails gets a second try (`scripts/retry.js`), because the machines a
 
 `npm run photos` takes again the pictures of our own screens for the README. `npm run measure` says how long the app takes to open and what it uses.
 
+## Self-test (`src/self-test`)
+
+Starting the app with `--self-test` opens, in place of Stremio, a window that plays videos of our own with the real player and writes a report. It is for development, off by default, and stays out of Settings and of what users see. Its [README](src/self-test/README.md) has the design, how to use it, its safety limits and what each result means. Read it before changing anything there.
+
 ## Languages (`src/i18n`)
 
 The original writes its interface in English inside each file. Instead of editing them all, `translate.ts` knows each text by its English version and `page.ts` replaces it as it appears, before it is painted. A text the original changes or adds shows in English until it is added to `settings.ts` or `player.ts`.
