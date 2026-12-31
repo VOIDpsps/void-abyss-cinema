@@ -6,6 +6,15 @@ What cannot be asked to the repository. Short on purpose: take a line out when i
 - **winget, StremioRPC:** [winget-pkgs#520264](https://github.com/microsoft/winget-pkgs/pull/520264) passed its tests and waits for a moderator.
 - **Code signing:** SignPath said no on 2026-12-29 because the project was new. Ask again when it has more users.
 - **Unit tests:** one run in ten failed on 2026-12-30 and its output was not kept. A build that stops halfway makes the test of the tray fail (the name of the app comes last), which may be all it was; `npm run check` keeps the output now.
-- **Downloads, found by the review of 0.6.0 and left for later:** one restored at the start without internet fails instead of waiting; asking for an episode that is being prepared says it is already downloading; no Windows notice while the app is in the tray; "Play" in Settings uses the network with the HTML5 player.
-- **Transparent window:** the notice says it changed even if the file could not be written.
-- **Not tried with the real thing:** HDR playback, the notification of a new episode, smooth motion from the menu of the player (needs a video card), and downloading a real torrent.
+- **Not tried with the real thing:** HDR playback, the notification of a new episode, smooth motion from the menu of the player (needs a video card).
+
+## For the next version
+
+Found by the review of 0.6.0. The maintainer asked for all of them in the version after it.
+
+- [ ] A download restored at the start without internet, or through the proxy of the streaming server, fails instead of waiting for the connection.
+- [ ] Asking to download an episode that is already being prepared says "already downloading", and leaving the player then cancels it. It should become a normal download.
+- [ ] A Windows notification when a download finishes or fails with the app in the tray.
+- [ ] "Play" in Settings > Downloads uses the network with the HTML5 player. It should use the file.
+- [ ] The notice of the transparent window says that it changed even if the file could not be written.
+- [ ] Progress goes back to zero without a word when the source cannot continue a download.
