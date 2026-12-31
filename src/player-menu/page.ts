@@ -19,6 +19,8 @@ export const ASPECT_EVENT = "void-aspect-ratio";
 const RATIOS = [["default", ""], ["16:9", "16:9"], ["16:10", "16:10"], ["21:9", "21:9 (Ultrawide)"], ["4:3", "4:3"], ["fill", "Crop to Fill"]];
 
 const STYLE = `
+/* The preview over the bar has the time already: Stremio's covered the name of the chapter */
+body:has(#stremio-enhanced-thumb-preview[style*="display: flex"]) [class*="seek-tooltip-"]{visibility:hidden}
 .void-pm{color:var(--foreground-color-primary,#fff)}
 .void-pm select{max-width:11rem;padding:.55rem 2.1rem .55rem 1rem;border:0;border-radius:2rem;font:inherit;font-weight:600;text-overflow:ellipsis;color:inherit;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%23999' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .9rem center/.7rem,var(--surface-background-color,rgba(255,255,255,.1));cursor:pointer;color-scheme:dark}
 .void-pm option{color:#fff;background:#1c1b1a}

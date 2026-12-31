@@ -19,6 +19,7 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - **Plugins:** turning one off undoes what it did without a reload, the lists of themes and plugins follow their folders while Settings is open, and plugins can read all their settings and pause or resume downloads. By REVENGE977, in Stremio Enhanced 1.5.0 (preview 3).
 
 **Fixed**
+- The time that Stremio shows over the bar covered the name of the chapter in the preview.
 - The picture that is lost when the graphics card stops is now kept by the player itself, with the fix of Stremio Enhanced, in place of ours.
 
 ## 0.8.0

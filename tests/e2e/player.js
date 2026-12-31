@@ -300,6 +300,7 @@ onStremioWeb(__filename, "player", async ({ win, js, go, shot, step, until, slee
         await js(`(() => { const p = document.querySelector('[class*="player-container-"]'), r = document.querySelector('[class*="seek-bar-container-"] [class*="slider-container-"]').getBoundingClientRect(); p.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 400, clientY: 300 })); window.__at = { x: Math.round(r.left + r.width * 0.95), y: Math.round(r.top + r.height / 2) }; })()`);
         win.webContents.sendInputEvent({ type: "mouseMove", ...await js("window.__at") });
         await until(() => js(`document.body.innerText.includes("Cena extra")`), "the name of the mark, over the bar", 6000);
+        assert.ok(await js(`[...document.querySelectorAll('[class*="seek-tooltip-"]')].every((e) => getComputedStyle(e).visibility === "hidden")`), "nothing over it");
         await shot("credits");
         await until(async () => (await notice()) === "", "gone by itself", 15_000);
         mpv.property("time-pos", 1190);
