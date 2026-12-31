@@ -117,7 +117,8 @@ function check() {
 	try { run("git", "merge-base", "--is-ancestor", sha, "HEAD"); } catch { fail(["That build is not from this branch."]); }
 
 	const problems = [];
-	problem = runProblem("Interface tests", newest(runsOf(INTERFACE, `head_sha=${sha}&per_page=50`)), INTERFACE, sha);
+	const interfaceRun = newest(runsOf(INTERFACE, `head_sha=${sha}&per_page=50`));
+	problem = runProblem("Interface tests", interfaceRun, INTERFACE, sha);
 	if (problem) problems.push(problem);
 	const changed = appChanged(sha, "HEAD");
 	if (changed) problems.push(`The app changed after that build (${changed.split("\n").slice(0, 5).join(", ")}). Use a newer one.`);
@@ -131,7 +132,6 @@ function check() {
 	if (published && REHEARSAL !== "true") problems.push(`v${version} is already published.`);
 	if (problems.length) fail(problems);
 
-	const interfaceRun = newest(runsOf(INTERFACE, `head_sha=${sha}&per_page=50`));
 	const parts = [["Windows build", build, PARTS[BUILD]], ["Interface tests", interfaceRun, PARTS[INTERFACE]]];
 	const absent = parts.flatMap(([what, { id }, { jobs }]) => jobProblems(what, api(`actions/runs/${id}/jobs?per_page=100`).jobs, jobs));
 	if (absent.length) fail(absent);

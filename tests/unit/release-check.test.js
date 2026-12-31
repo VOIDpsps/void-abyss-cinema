@@ -73,6 +73,24 @@ test("the parts that a version needs are the ones of the workflows: every test o
     assert.match(JSON.stringify(web.jobs.interface), /test-record-\$\{\{ matrix\.group \}\}/);
 });
 
+test("the weekly check tells of anything that did not go well, and nothing outside it", () => {
+    const { jobs } = require("js-yaml").load(fs.readFileSync(path.join(__dirname, "../..", INTERFACE), "utf8"));
+    assert.deepEqual([...jobs.report.needs].sort(), Object.keys(jobs).filter((name) => name !== "report").sort());
+    // The condition is also valid JavaScript
+    const told = (results, { ok = "true", event = "schedule", weekly = false } = {}) => {
+        const needs = Object.fromEntries(["web", "interface", "services"].map((name) => [name, { result: results[name] ?? "success", outputs: {} }]));
+        needs.services.outputs.ok = ok;
+        return Boolean(new Function("needs", "github", "inputs", "always", `return ${jobs.report.if}`)(needs, { event_name: event }, { weekly }, () => true));
+    };
+    assert.equal(told({}), false);
+    for (const name of ["web", "interface", "services"]) for (const result of ["failure", "cancelled", "skipped"]) assert.equal(told({ [name]: result }), true, `${name} ${result}`);
+    assert.equal(told({ web: "failure", interface: "skipped" }), true);
+    assert.equal(told({}, { ok: "false" }), true);
+    assert.equal(told({}, { ok: "" }), true);
+    assert.equal(told({ interface: "failure" }, { event: "workflow_dispatch", weekly: true }), true);
+    assert.equal(told({ interface: "failure", services: "skipped" }, { event: "push" }), false);
+});
+
 test("the actions of the workflows are fixed by commit, with their version", () => {
     const { uses, loose, versions, compare, read } = require("../../scripts/pinned-actions.js");
     const ours = uses(read());

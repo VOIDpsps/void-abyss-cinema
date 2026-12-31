@@ -145,6 +145,7 @@ jobs:
           path: app/tests/e2e/screenshots/*.png
           retention-days: 14
 
+  # Only in the weekly check
   services:
     if: github.event_name == 'schedule' || inputs.weekly
     runs-on: ubuntu-latest
@@ -167,9 +168,10 @@ jobs:
           name: report
           path: report.md
 
+  # Skipped outside the weekly check, and when all of it went well. Anything else is told, a part that did not run too
   report:
-    needs: [interface, services]
-    if: always() && (github.event_name == 'schedule' || inputs.weekly) && (needs.interface.result == 'failure' || needs.services.result == 'failure' || needs.services.outputs.ok == 'false')
+    needs: [web, interface, services]
+    if: always() && (github.event_name == 'schedule' || inputs.weekly) && (needs.web.result != 'success' || needs.interface.result != 'success' || needs.services.result != 'success' || needs.services.outputs.ok != 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -183,10 +185,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           INTERFACE: ${{ needs.interface.result }}
+          SERVICES: ${{ needs.services.result }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           touch report.md
-          if [ "$INTERFACE" = failure ]; then printf '## Interface tests\n\nOne failed, with the newest Stremio Web. The run says which.\n' >> report.md; fi
+          if [ "$INTERFACE" != success ]; then printf '## Interface tests\n\nNot all passed with the newest Stremio Web (%s). The run says why.\n' "$INTERFACE" >> report.md; fi
+          if [ "$SERVICES" != success ]; then printf '## Services\n\nThis check did not finish (%s).\n' "$SERVICES" >> report.md; fi
           printf '\n[The run](%s)\n' "$RUN" >> report.md
           open=$(gh issue list --state open --search 'in:title "Weekly check"' --json number --jq '.[0].number // empty')
           if [ -n "$open" ]; then gh issue comment "$open" --body-file report.md
