@@ -9,6 +9,9 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - Each source shows in one line the HDR (HDR, HDR10+ or Dolby Vision), the seeds, the size and the site it comes from, and under it the languages of the audio, when the addon tells them. Recordings made in a cinema have a button of their own, even when they say 1080p.
 - To go back to the list of Stremio: Settings > Themes > Sources by quality.
 
+**For who helps with the app**
+- The self-test said "failed" on a slow PC, when a frame from before the request arrived late. Now it waits for the right one, up to 5 seconds.
+
 ## 0.7.0
 
 **New**

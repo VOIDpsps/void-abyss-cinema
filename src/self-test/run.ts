@@ -9,7 +9,7 @@ import { readPattern } from "./picture";
 import type { Measured, Pattern, Seen, Video } from "./types";
 
 type Player = typeof mpvPlayerController;
-const START_MS = 15_000, SETTLE_MS = 1500, MEASURE_MS = 5000, SAMPLE_MS = 100, ASKED = 150;
+const START_MS = 15_000, ARRIVE_MS = 5_000, SETTLE_MS = 1500, MEASURE_MS = 5000, SAMPLE_MS = 100, ASKED = 150;
 
 export class Stopped extends Error {}
 export const pause = (ms: number, signal: AbortSignal): Promise<void> => new Promise((resolve, reject) => {
@@ -115,12 +115,15 @@ export async function measure(player: Player, win: BrowserWindow, video: Video, 
         // A frame known by its number, asked for by its time
         mpv.property("pause", true);
         await pause(200, signal);
-        drawn.times = [];
         mpv.command("seek", String(ASKED / video.fps), "absolute+exact");
-        for (const end = performance.now() + START_MS; !drawn.times.length && performance.now() < end;) await pause(50, signal);
         await pause(500, signal);
         into.asked = ASKED;
-        into.window = look(await win.webContents.capturePage(), pattern);
+        // On a slow PC a frame from before the request may still arrive after it. What counts is where the window
+        // stops: one that never gets there is left with the wrong frame
+        for (const end = performance.now() + ARRIVE_MS; ; await pause(200, signal)) {
+            into.window = look(await win.webContents.capturePage(), pattern);
+            if (into.window.frame === ASKED || performance.now() >= end) break;
+        }
         into.picture = await decoded(player, folder, pattern, signal);
     } finally {
         drawn.end();
