@@ -41,6 +41,8 @@ export const DOWNLOADS: Record<string, Row> = {
     "The file may be in use by a player.": ["O arquivo pode estar aberto em um player.", "El archivo puede estar abierto en un reproductor.", "Le fichier est peut-être ouvert dans un lecteur.", "Die Datei ist vielleicht in einem Player geöffnet.", "Il file potrebbe essere aperto in un lettore.", "ファイルがプレーヤーで使用中の可能性があります。"],
 
     "Connecting…": ["Conectando…", "Conectando…", "Connexion…", "Verbinden…", "Connessione…", "接続中…"],
+    "Waiting for the connection": ["Esperando a conexão", "Esperando la conexión", "En attente de la connexion", "Wartet auf die Verbindung", "In attesa della connessione", "接続を待っています"],
+    "The source could not go on from where it was, so it started again.": ["A fonte não conseguiu continuar de onde estava, então começou de novo.", "La fuente no pudo seguir donde estaba, así que empezó de nuevo.", "La source n'a pas pu reprendre où elle en était, le téléchargement a donc recommencé.", "Die Quelle konnte nicht dort weitermachen, deshalb begann der Download von vorn.", "La fonte non è riuscita a proseguire da dove era, quindi è ricominciato.", "ソースが途中から再開できなかったため、最初からやり直しています。"],
     "Waiting": ["Na fila", "En cola", "En attente", "Wartet", "In coda", "待機中"],
     "Waiting · {0} of {1} ({2}%)": ["Na fila · {0} de {1} ({2}%)", "En cola · {0} de {1} ({2}%)", "En attente · {0} sur {1} ({2} %)", "Wartet · {0} von {1} ({2} %)", "In coda · {0} di {1} ({2}%)", "待機中 · {0} / {1}（{2}%）"],
     "Waiting · {0}": ["Na fila · {0}", "En cola · {0}", "En attente · {0}", "Wartet · {0}", "In coda · {0}", "待機中 · {0}"],

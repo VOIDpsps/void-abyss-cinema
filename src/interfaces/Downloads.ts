@@ -109,6 +109,10 @@ export interface DownloadJob extends DownloadRequest {
     fullSize?: number | null;    // size of the whole file, once the server told it
     canSeek?: boolean;           // non-persisted: whether the server can send any part of the file
     parts?: DownloadedParts;     // non-persisted: set when a partial download is finished
+    patientUntil?: number;       // non-persisted: from the last time the app was open; until then it waits for a connection
+    waitUntil?: number;          // non-persisted: not to be tried again before this
+    waits?: number;              // non-persisted: how many times it has waited
+    restarted?: boolean;         // non-persisted: it had a part, and the source could not go on from there
 }
 
 export interface DownloadProgress {
@@ -129,6 +133,9 @@ export interface DownloadProgress {
     fileIdx?: number | null;
     meta?: DownloadMeta | null;
     parts?: DownloadedParts;
+    /** Waiting for the internet, or for the streaming server. */
+    waiting?: boolean;
+    restarted?: boolean;
 }
 
 /** What the queue file keeps about a job on top of its request. */

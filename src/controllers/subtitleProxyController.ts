@@ -1,3 +1,4 @@
+import { redirectRequests } from '../fork/playDownloaded';
 import http from 'http';
 import crypto from 'crypto';
 import type { Session } from 'electron';
@@ -264,11 +265,12 @@ class SubtitleProxyController {
         return parsed.searchParams.get('url') || maybeWrappedUrl;
     }
 
-    public installWebRequestHook(ses: Session): void {
+    public installWebRequestHook(ses: Session, usesHtml5: boolean): void {
         if (this.hookInstalled) return;
         this.hookInstalled = true;
 
-        ses.webRequest.onBeforeRequest(
+        redirectRequests(
+            ses,
             {
                 urls: [
                     'http://127.0.0.1:11470/subtitles.vtt*',
@@ -276,21 +278,9 @@ class SubtitleProxyController {
                     'https://*.strem.io/*',
                     'http://*.strem.io/*',
                 ],
+                answer: (url) => (this.port && isSubtitleRequestUrl(url) ? this.wrapUrl(url) : null),
             },
-            (details, callback) => {
-                if (
-                    this.port &&
-                    (details.method === 'GET' || details.method === 'HEAD') &&
-                    isSubtitleRequestUrl(details.url)
-                ) {
-                    const wrapped = this.wrapUrl(details.url);
-                    if (wrapped !== details.url) {
-                        callback({ redirectURL: wrapped });
-                        return;
-                    }
-                }
-                callback({});
-            }
+            usesHtml5
         );
     }
 

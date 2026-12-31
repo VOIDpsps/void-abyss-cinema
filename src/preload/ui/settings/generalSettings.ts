@@ -325,6 +325,11 @@ export function buildGeneralCategoryContent(category: HTMLElement): void {
             logger.info(`Enable transparency toggled ${isChecked ? "ON" : "OFF"}`);
             setTransparencyStatusCache(isChecked);
             ipcRenderer.send(IPC_CHANNELS.SET_TRANSPARENCY, isChecked);
+            // What was really saved
+            void ipcRenderer.invoke(IPC_CHANNELS.GET_TRANSPARENCY_STATUS).then((saved: boolean) => {
+                setTransparencyStatusCache(saved);
+                setTransparencyChecked(saved);
+            });
         },
     });
     category.appendChild(transparencyRow);

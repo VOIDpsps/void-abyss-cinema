@@ -66,6 +66,9 @@ function showDownload(download: DownloadProgress): void {
         row.speed = null;
     }
     row.status.textContent = describe(download, row.speed);
+    if (download.restarted && download.state === "progressing") {
+        row.status.append(createDiv("", "The source could not go on from where it was, so it started again."));
+    }
     row.status.classList.toggle("is-error", download.state === "failed");
     row.bar.hidden = download.state === "failed";
     if (download.total) row.fill.style.width = `${Math.min(100, (download.received / download.total) * 100)}%`;

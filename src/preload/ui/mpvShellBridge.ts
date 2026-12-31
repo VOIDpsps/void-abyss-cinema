@@ -836,7 +836,8 @@ export function setupMpvShellBridge(): boolean {
         updateCanvasVisibility();
         if (isPlayerRoute()) syncViewportSize(true);
     });
-    window.addEventListener('beforeunload', () => {
+    // Not 'beforeunload': that also comes when going to another address is asked for and then stopped
+    window.addEventListener('pagehide', () => {
         ipcRenderer.send(ENHANCED_API.MPV.RENDERER_READY, false);
     });
 

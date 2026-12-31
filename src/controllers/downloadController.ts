@@ -1,4 +1,4 @@
-import { ipcMain, BrowserWindow, dialog, shell } from "electron";
+import { ipcMain, BrowserWindow, dialog, net, shell } from "electron";
 import { createWriteStream, existsSync, mkdirSync, renameSync, statfsSync, statSync, unlinkSync } from "fs";
 import { dirname, resolve } from "path";
 import { Readable } from "stream";
@@ -14,7 +14,7 @@ import { isSameStream } from "../utils/StreamKey";
 import TrustedPaths from "../utils/TrustedPaths";
 import { trayController } from "./trayController";
 import { importFiles, scanImportable } from "./downloads/downloadImport";
-import { EMPTY, forUser, LOST } from "./downloads/downloadErrors";
+import { EMPTY, forUser, LOST, mayPass, NO_PEERS } from "./downloads/downloadErrors";
 import { baseFolder, downloadsRoot, findFreePath, isFolderAllowed, MEDIA_EXT, requestFolderAccess, resolveTarget, withMediaExtension } from "./downloads/downloadPaths";
 import { ACTIVE_OR_PAUSED, readQueue, writeQueue } from "./downloads/downloadQueueFile";
 import { extensionFromResponse, librarySource, resolveSource } from "./downloads/downloadSource";
@@ -26,6 +26,9 @@ const PROGRESS_INTERVAL_MS = 500;
 const CONCURRENCY = 2;
 const DEFAULT_PRELOAD_FREE_HEADROOM_BYTES = 1_500 * 1024 * 1024;
 const MAX_PRELOAD_NON_RANGE_RESTARTS = 3;
+// With the app come back also the connection of the PC and the streaming server, in their own time. While the PC
+// is offline there is no limit.
+const PATIENCE_MS = 10 * 60_000, FIRST_WAIT_MS = 5_000, LONGEST_WAIT_MS = 60_000;
 // Playlists (HLS and DASH) only list the parts of a video, so saving one doesn't give a playable file.
 const PLAYLIST_CONTENT_TYPE_RE = /^(?:(?:application|audio)\/(?:vnd\.apple\.mpegurl|x-mpegurl|mpegurl)|application\/dash\+xml)/i;
 const PLAYLIST_ERROR = "This is a live or segmented stream, which can't be downloaded as a file";
@@ -96,6 +99,7 @@ function restore(): void {
             received,
             total: null,
             sessionResolved: false,
+            patientUntil: Date.now() + PATIENCE_MS,
         });
         resumedCount++;
     });
@@ -126,6 +130,8 @@ function progressOf(job: DownloadJob): DownloadProgress {
         fileIdx: typeof job.source?.fileIdx === "number" ? job.source.fileIdx : null,
         meta: job.meta ?? null,
         parts: job.parts,
+        waiting: job.state === "queued" && Boolean(job.waitUntil),
+        restarted: job.restarted,
     };
 }
 
@@ -160,6 +166,8 @@ function pump() {
         if (running >= CONCURRENCY) return;
         if (job.state !== "queued") continue;
         if (job.isPreload && preloadPaused) continue;
+        if (job.waitUntil && job.waitUntil > Date.now()) continue;
+        job.waitUntil = undefined;
         running++;
         run(job).catch((err) => {
             logger.error(`Unexpected download runner error for ${job.id}: ${(err as Error).message}`);
@@ -168,6 +176,13 @@ function pump() {
             pump();
         });
     }
+}
+
+/** Only for what was left from the last time. Offline, a torrent finds nobody either. */
+function shouldWait(job: DownloadJob, err: unknown): boolean {
+    const noPeers = (err as Error).message === NO_PEERS;
+    if (!job.patientUntil || !(noPeers || mayPass(err))) return false;
+    return !net.isOnline() || (!noPeers && Date.now() < job.patientUntil);
 }
 
 /**
@@ -206,6 +221,7 @@ async function run(job: DownloadJob): Promise<void> {
         if (job.target && existsSync(partPath)) {
             try { resumeFrom = statSync(partPath).size; } catch { resumeFrom = 0; }
         }
+        const hadPart = resumeFrom > 0;
 
         // Asking for a range, even if it's all of it, also tells whether the server supports them.
         const asksForRange = resumeFrom > 0 || isPreloadOnlyJob(job);
@@ -241,6 +257,7 @@ async function run(job: DownloadJob): Promise<void> {
         }
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
+        job.patientUntil = undefined; // the source answers: from here on, a failure is one
         const contentType = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
         if (PLAYLIST_CONTENT_TYPE_RE.test(contentType)) {
             try { await res.body.cancel(); } catch { /* ignore */ }
@@ -261,6 +278,7 @@ async function run(job: DownloadJob): Promise<void> {
         const etag = res.headers.get("etag");
         job.etag = etag && !etag.startsWith("W/") ? etag : null;
         const resumed = res.status === 206 && resumeFrom > 0;
+        job.restarted = job.restarted || (hadPart && !resumed);
         if (!resumed && resumeFrom > 0 && res.status === 200) {
             job.rangeRestartCount = (job.rangeRestartCount || 0) + 1;
             if (job.isPreload && job.rangeRestartCount >= MAX_PRELOAD_NON_RANGE_RESTARTS) {
@@ -370,6 +388,14 @@ async function run(job: DownloadJob): Promise<void> {
         } else if (trayController.isAppQuitting()) {
             // The streaming server stops with the app: not a failure, it goes on the next time
             setState(job, "queued");
+        } else if (shouldWait(job, err)) {
+            const wait = Math.min(FIRST_WAIT_MS * 2 ** (job.waits ?? 0), LONGEST_WAIT_MS);
+            job.waits = (job.waits ?? 0) + 1;
+            job.waitUntil = Date.now() + wait;
+            if (job.source?.infoHash) job.sessionResolved = false; // the streaming server may be another one by then
+            logger.info(`${job.id} waits for a connection (${(err as Error).message}); again in ${wait / 1000} s`);
+            setState(job, "queued");
+            setTimeout(pump, wait + 10).unref?.();
         } else {
             const { message, cause } = err as Error;
             logger.error(`Download ${job.id} failed: ${message}${cause ? ` (${(cause as Error).message})` : ""}`);
@@ -379,6 +405,24 @@ async function run(job: DownloadJob): Promise<void> {
         if (timer) clearInterval(timer);
         controllers.delete(job.id);
     }
+}
+
+/**
+ * Leaving the player no longer stops it, and what it has so far stays. It takes the id of the request: whoever asked
+ * follows it by that one, and the next time the episode is prepared the old id is used again.
+ */
+function makeOwn(job: DownloadJob, { id, meta, name }: DownloadRequest): void {
+    send({ ...job, state: "cancelled" }); // for whoever was following the preparation
+    const controller = controllers.get(job.id), pausing = pausingIds.delete(job.id);
+    controllers.delete(job.id);
+    jobs.delete(job.id);
+    if (controller) controllers.set(id, controller);
+    if (pausing) pausingIds.add(id);
+    jobs.set(id, job);
+    Object.assign(job, { id, name, meta: meta ?? job.meta, isPreload: false, preloadMode: undefined, skipLibraryAdd: false, partial: null, minFreeHeadroomBytes: undefined });
+    // If it is just stopping because the video needed the connection, it goes back to the queue by itself
+    if (job.state === "paused" && !job.userPaused) setState(job, "queued");
+    else send(job);
 }
 
 function enqueue(requests: DownloadRequest[]): { id: string; success: boolean; error?: string }[] {
@@ -392,6 +436,7 @@ function enqueue(requests: DownloadRequest[]): { id: string; success: boolean; e
         const allowsVersions = request.keepExisting && !request.isPreload;
         const reqVideoId = request.meta?.videoId;
         const replacedPreloads: string[] = [];
+        let prepared: DownloadJob | null = null;
         if (reqVideoId) {
             for (const other of jobs.values()) {
                 if (allowsVersions && !isSameStream(request.source, other.source)) continue;
@@ -399,6 +444,13 @@ function enqueue(requests: DownloadRequest[]): { id: string; success: boolean; e
                     // Temporary preloads aren't in the download list, so they can't stand in for a real download.
                     if (isPreloadOnlyJob(other) && !request.isPreload) {
                         replacedPreloads.push(other.id);
+                        continue;
+                    }
+                    // The next episode, being prepared to be kept. Asked for by a person, it is a download like any other
+                    if (other.isPreload && !request.isPreload) {
+                        if (controllers.get(other.id)?.signal.aborted && !pausingIds.has(other.id)) continue; // being canceled right now
+                        if (isSameStream(request.source, other.source) && (request.folder || null) === (other.folder || null)) prepared = other;
+                        else replacedPreloads.push(other.id);
                         continue;
                     }
                     return { id: request.id, success: false, error: "Already downloading" };
@@ -414,6 +466,10 @@ function enqueue(requests: DownloadRequest[]): { id: string; success: boolean; e
         replacedPreloads.forEach(cancel);
         // Its partial file may come from another source, which must not be continued with this one.
         if (existing?.state === "failed" && request.keepExisting) deletePart(existing);
+        if (prepared) {
+            makeOwn(prepared, request);
+            return { id: request.id, success: true };
+        }
         const initialState: DownloadState = request.isPreload && preloadPaused ? "paused" : "queued";
         const job: DownloadJob = {
             ...request,
@@ -441,6 +497,7 @@ function retry(id: string): boolean {
     job.url = null; // resolve the source again; keep the target so a .part is resumed
     job.received = 0;
     job.total = null;
+    job.restarted = false;
     jobs.delete(id);
     jobs.set(id, job);
     setState(job, "queued");

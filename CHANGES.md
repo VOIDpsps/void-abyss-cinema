@@ -2,10 +2,20 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
-## Next version
+## 0.7.0
+
+**New**
+- With the app in the tray, Windows tells you when a download finishes or fails. Clicking it opens the page of the downloads.
+- With the HTML5 player, a downloaded video also plays from the file on your PC, and not from the internet.
 
 **Fixed**
 - When the graphics card stops receiving the picture in the middle of a video, the player goes on with the processor. Until now only the sound went on, over a black screen, until another video was opened.
+- A download that was going when the app was closed waits for the connection the next time, instead of failing when the PC is still offline or the streaming server is still starting.
+- Asking to download the next episode while the app was already preparing it answered "Already downloading", and leaving the player stopped it. Now it becomes a normal download and keeps what it already had.
+- When a source cannot go on from where a download was, the page of the downloads says that it started again.
+- The notice of the transparent window only says that it changed when the change was really saved.
+- A link of the page that opened outside the app stopped the video that was playing.
+- On Linux, the app no longer asks Google for a spelling dictionary that it does not use.
 
 **For who helps with the app**
 - A self-test, with `--self-test`: it plays short videos of ours with the real player and writes a report on the PC. It is off, asks for nothing and does not appear in the app. How it works is in [its page](src/self-test/README.md).

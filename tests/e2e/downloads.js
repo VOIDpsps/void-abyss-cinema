@@ -27,6 +27,7 @@ const server = http.createServer((req, res) => {
     rule.times = (rule.times ?? 0) + 1;
     const changed = rule.changes && rule.times > 1, data = changed ? (rule.noEtag ? longer : second) : first, total = data.length, etag = changed ? '"second"' : '"first"';
     asked.push({ name, range: req.headers.range });
+    if (rule.failsFirst && rule.times === 1) { res.writeHead(503); return res.end(); }
     if (rule.status) { res.writeHead(rule.status); return res.end(); }
     const from = Number(/bytes=(\d+)-/.exec(req.headers.range ?? "")?.[1] ?? 0);
     if (rule.empty) { res.writeHead(200, { "Content-Type": "video/mp4", "Content-Length": 0 }); return res.end(); }
@@ -49,12 +50,21 @@ app.whenReady().then(async () => {
     const { downloadController } = require(path.join(dist, "controllers", "downloadController"));
     const { trayController } = require(path.join(dist, "controllers", "trayController"));
     const { IPC_CHANNELS } = require(path.join(dist, "constants"));
-    const last = {};
-    downloadController.onJobUpdate((p) => { last[p.id] = p; });
+    // Left from the last time the app was open: the server in the middle answers with an error at first, or is not up yet
+    const later = http.createServer((req, res) => res.writeHead(200, { "Content-Type": "video/mp4", "Content-Length": SIZE }).end(first));
+    await new Promise((done) => later.listen(0, "127.0.0.1", done));
+    const laterPort = later.address().port;
+    await new Promise((done) => later.close(done));
+    rules.proxied = { failsFirst: true };
+    fs.writeFileSync(path.join(dir, "user", "downloads-queue.json"), JSON.stringify([["proxied", server.address().port], ["notup", laterPort]].map(([id, port]) => ({
+        id, name: id, source: { url: `http://127.0.0.1:${port}/${id}.mp4` }, relativePath: `${id}/${id}`, folder: null, keepExisting: true, url: null, target: null,
+    }))));
+    const last = {}, seen = {};
+    downloadController.onJobUpdate((p) => { last[p.id] = p; (seen[p.id] ??= []).push(p); });
     downloadController.initIPC();
     const call = (channel, ...args) => handlers[IPC_CHANNELS[channel]]({ sender: null }, ...args);
     const until = async (id, ...states) => {
-        for (const end = Date.now() + 15_000; !states.includes(last[id]?.state);) {
+        for (const end = Date.now() + 25_000; !states.includes(last[id]?.state);) {
             if (Date.now() > end) throw new Error(`${id}: ${last[id]?.state} ${last[id]?.error ?? ""} instead of ${states}`);
             await new Promise((r) => setTimeout(r, 25));
         }
@@ -98,6 +108,8 @@ app.whenReady().then(async () => {
         await call("RETRY_DOWNLOAD", "whole");
         await until("whole", "completed");
         saved("whole", first);
+        assert.ok(seen.whole.some((p) => p.state === "progressing" && p.restarted), "nobody is told that it started again");
+        assert.ok(!seen.drops.some((p) => p.restarted));
     });
     await step("a file that is not whole is never called finished", async () => {
         await start("short", { drops: true, short: true });
@@ -149,6 +161,46 @@ app.whenReady().then(async () => {
         fs.writeFileSync(list, "[1, 2");
         assert.throws(() => readJson(list));
         assert.equal(fs.readFileSync(`${list}.bak`, "utf-8"), "[1, 2");
+    });
+    await step("asking for an episode that is being prepared makes it a download, with what it has so far", async () => {
+        const url = `http://127.0.0.1:${server.address().port}/next.mp4`, meta = { videoId: "tt1:1:2", metaId: "tt1", type: "series", name: "Next" };
+        rules.next = { slow: true };
+        downloadController.enqueueRequests([{ id: "preload:tt1:1:2", name: "Next", source: { url }, relativePath: "next/next", folder: null, keepExisting: true, meta, isPreload: true, preloadMode: "keep" }]);
+        await until("preload:tt1:1:2", "progressing");
+        downloadController.pausePreloadDownloads(); // the video needs the connection
+        await until("preload:tt1:1:2", "paused");
+        const [answer] = await call("ENQUEUE_DOWNLOADS", [{ id: "asked", name: "Next", source: { url }, relativePath: "other/other", folder: null, keepExisting: true, meta }]);
+        assert.deepEqual(answer, { id: "asked", success: true });
+        assert.equal(last["preload:tt1:1:2"].state, "cancelled"); // whoever followed the preparation lets go of it
+        assert.equal(downloadController.getJobById("preload:tt1:1:2"), null);
+        downloadController.cancelPreloadJobs(); // leaving the player
+        assert.equal(downloadController.getActivePreloadJobs().length, 0);
+        await until("asked", "progressing");
+        // Preparing it again, by itself, does not touch the one that was asked for
+        assert.equal(downloadController.enqueueRequests([{ id: "preload:tt1:1:2", name: "Next", source: { url }, relativePath: "next/next", folder: null, meta, isPreload: true, preloadMode: "keep" }])[0].success, false);
+        await until("asked", "completed");
+        saved("next", first);
+        assert.equal(asked.filter((a) => a.name === "next").length, 2, "it did not go on from the same part");
+        assert.equal((await call("GET_ALL_DOWNLOADED")).filter((f) => f.videoId === "tt1:1:2").length, 1);
+        // One that is just being canceled is not taken over: the new one is a download of its own
+        const last2 = { videoId: "tt1:1:3", metaId: "tt1", type: "series", name: "Third" }, url2 = url.replace("next", "third");
+        rules.third = { slow: true };
+        downloadController.resumePreloadDownloads();
+        downloadController.enqueueRequests([{ id: "preload:tt1:1:3", name: "Third", source: { url: url2 }, relativePath: "third/third", folder: null, keepExisting: true, meta: last2, isPreload: true, preloadMode: "keep" }]);
+        await until("preload:tt1:1:3", "progressing");
+        downloadController.cancelJob("preload:tt1:1:3");
+        await call("ENQUEUE_DOWNLOADS", [{ id: "third", name: "Third", source: { url: url2 }, relativePath: "third/third", folder: null, keepExisting: true, meta: last2 }]);
+        await until("third", "completed");
+        assert.equal(files("third").length, 1);
+        downloadController.resumePreloadDownloads();
+    });
+    await step("what was left from the last time waits for the connection; what is new fails at once", async () => {
+        for (const id of ["proxied", "notup"]) assert.ok(seen[id].some((p) => p.state === "queued" && p.waiting), `${id} did not wait`);
+        await new Promise((done) => later.listen(laterPort, "127.0.0.1", done));
+        for (const id of ["proxied", "notup"]) { await until(id, "completed", "failed"); saved(id, first); }
+        await start("busy", { status: 503 });
+        await until("busy", "failed");
+        later.close();
     });
     // Last: it says that the app is quitting
     await step("closing the app with a download going is not a failure: it waits for the next start", async () => {

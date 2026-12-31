@@ -107,7 +107,6 @@ export async function openSelfTest(userData: string, opened: (win: BrowserWindow
 
     // Nothing goes out and nothing comes in: only the files of the page
     session.defaultSession.webRequest.onBeforeRequest(({ url }, answer) => answer({ cancel: !isPage(url) }));
-    session.defaultSession.setSpellCheckerEnabled(false); // it would try to download a dictionary
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
 
     const win = new BrowserWindow({

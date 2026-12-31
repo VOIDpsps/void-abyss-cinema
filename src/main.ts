@@ -9,6 +9,7 @@ import { watchTray } from "./fork/tray";
 import { setupLanguage } from "./i18n/main";
 import { setupTitleDetails } from "./details/main";
 import { setupEpisodeNotices } from "./episodes/main";
+import { setupDownloadNotices } from "./fork/downloadNotice";
 import { setupRecap } from "./recap/main";
 import { MIN } from "./fork/windowDrag";
 import { setupCacheFolder } from "./cache-folder/main";
@@ -84,6 +85,9 @@ const transparencyEnabled = existsSync(transparencyFlagPath);
 let escExitFullscreenEnabled = true;
 
 app.commandLine.appendSwitch('disable-features', 'BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights,UseChromeOSDirectVideoDecoder');
+// The spell checker is not used, but on Linux it downloads its dictionary from Google anyway. Turning it off
+// (setSpellCheckerEnabled) does not avoid that, and once the session is in use it has already asked
+if (process.platform === "linux") app.on("session-created", (made) => made.setSpellCheckerLanguages([]));
 app.commandLine.appendSwitch('ignore-connections-limit', 'localhost,127.0.0.1');
 app.commandLine.appendSwitch('proxy-bypass-list', '127.0.0.1,localhost,::1');
 app.commandLine.appendSwitch('enable-quic');
@@ -263,7 +267,6 @@ async function createWindow(beforeLoad?: () => Promise<void>) {
     windowState.manage(mainWindow);
     pipController.attachWindow(mainWindow);
     mpvPlayerController.attachWindow(mainWindow);
-    subtitleProxyController.installWebRequestHook(mainWindow.webContents.session);
     testBridgeController.attachWindow(mainWindow);
     keepWindowOnStremio(mainWindow, openExternalUrlOrPlaylist);
     mainWindow.webContents.on('did-finish-load', () => {
@@ -450,6 +453,8 @@ async function initControllers(): Promise<void> {
         mpvPlayerController.init(userDataPath),
     ]);
     if (mainWindow && !mainWindow.isDestroyed()) mpvPlayerController.syncWindowBounds(mainWindow);
+    // Here, and not with the window: only now it is known which player is in use. The page is loaded after this
+    subtitleProxyController.installWebRequestHook(session.defaultSession, !mpvPlayerController.isAvailable());
     mpvPlayerController.initIPC();
     preloadController.init(userDataPath);
     preloadController.initIPC();
@@ -469,6 +474,7 @@ async function initControllers(): Promise<void> {
     setupSkipLookup();
     setupTitleDetails();
     setupEpisodeNotices(() => mainWindow);
+    setupDownloadNotices(() => mainWindow);
     setupRecap(() => mainWindow);
     setupCacheFolder(() => mainWindow);
     testBridgeController.start(() => mainWindow, () => escExitFullscreenEnabled);

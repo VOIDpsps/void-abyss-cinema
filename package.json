@@ -1,6 +1,6 @@
 {
 	"name": "voids-abyss-cinema",
-	"version": "0.6.0",
+	"version": "0.7.0",
 	"description": "Unofficial Stremio client based on Stremio Enhanced, with a richer Discord card.",
 	"main": "./dist/main.js",
 	"scripts": {
@@ -29,6 +29,7 @@
 		"test:e2e:window": "node tests/e2e/window-drag.js",
 		"test:e2e:downloads": "node tests/e2e/downloads.js",
 		"test:e2e:self-test": "node tests/e2e/self-test.js",
+		"test:e2e:html5-download": "node tests/e2e/html5-download.js",
 		"test:e2e:accessibility": "node tests/e2e/accessibility.js",
 		"check": "node scripts/dev/check.js",
 		"runs": "node scripts/dev/runs.js",

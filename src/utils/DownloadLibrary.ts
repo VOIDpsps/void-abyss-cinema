@@ -52,7 +52,20 @@ class DownloadLibrary {
         return this.entries!;
     }
 
+    private listeners: (() => void)[] = [];
+
+    /** Tells when a video comes in or goes out. */
+    public onChange(listener: () => void): void {
+        this.listeners.push(listener);
+    }
+
+    /** Where each video that is still on disk came from. */
+    public sources(): StreamSource[] {
+        return this.available().flatMap(e => (e.source ? [e.source] : []));
+    }
+
     private save(): void {
+        this.listeners.forEach(listener => listener());
         try {
             writeJson(this.filePath, this.entries ?? []);
         } catch (err) {

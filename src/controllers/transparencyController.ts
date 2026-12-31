@@ -10,7 +10,11 @@ export function setupWindowTransparency(transparencyFlagPath: string) {
     ipcMain.on(IPC_CHANNELS.SET_TRANSPARENCY, (_, enabled: boolean) => {
         if (enabled) {
             logger.info("Enabled window transparency");
-            writeFileSync(transparencyFlagPath, "1");
+            try {
+                writeFileSync(transparencyFlagPath, "1");
+            } catch (err) {
+                logger.error(`Could not save the transparency setting: ${err}`);
+            }
         } else {
             logger.info("Disabled window transparency");
             try {
@@ -19,7 +23,11 @@ export function setupWindowTransparency(transparencyFlagPath: string) {
                 // File may not exist, ignore
             }
         }
-        
+        if (existsSync(transparencyFlagPath) !== Boolean(enabled)) {
+            void Helpers.showAlert("error", t("Transparency setting changed"), t("The change could not be saved, so nothing changes. The disk may be full or protected."), [t("OK")]);
+            return;
+        }
+
         // Closing the window only hides the app, so "restart the app" by hand often changed nothing
         void Helpers.showAlert("info", t("Transparency setting changed"), t("It only changes after the app is restarted."), [t("Restart Now"), t("Later")]).then((answer) => {
             if (answer !== 0) return;

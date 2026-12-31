@@ -13,7 +13,7 @@ const BUILD = ".github/workflows/fork-windows.yml", INTERFACE = ".github/workflo
  */
 const PARTS = {
 	[BUILD]: { jobs: ["tests", "installer"], tests: ["features-risks"] },
-	[INTERFACE]: { jobs: ["web", "interface 1", "interface 2", "interface 3", "interface 4"], tests: ["look", "themes", "menus", "language", "details", "year", "minimize", "external", "player", "accessibility", "self-test"] },
+	[INTERFACE]: { jobs: ["web", "interface 1", "interface 2", "interface 3", "interface 4"], tests: ["look", "themes", "menus", "language", "details", "year", "minimize", "external", "player", "accessibility", "self-test", "html5-download"] },
 };
 /** Not part of the app: they can change after the build. */
 const OUTSIDE = [":!*.md", ":!.github", ":!docs", ":!tests", ":!scripts/dev"];

@@ -188,12 +188,24 @@ onStremioWeb(__filename, "player", async ({ js, go, shot, step, until, sleep, st
         await press(PAGE, "Tirar da lista");
         await until(async () => !(await text(PAGE)).includes("Lista"), "off the list");
     });
+    await step("an address that is asked for and stopped does not take the picture away", async () => {
+        assert.equal(player.rendererReady, true);
+        const before = opened.length;
+        await js("location.href = 'https://example.com/'; 0").catch(() => {});
+        await until(() => opened.length > before, "opening it outside the app");
+        assert.deepEqual(opened.splice(before), ["https://example.com/"]);
+        assert.equal(await js("location.host"), "web.stremio.com");
+        assert.equal(player.rendererReady, true, "the player no longer sends frames");
+    });
     await step("watching the file, without the internet", async () => {
         slow.asked.length = 0;
         await js(`[...document.querySelectorAll("${PAGE} .enhanced-download")].find((e) => e.textContent.includes("S01E01")).querySelector("[role=button], button").click(); 0`);
         await until(() => /\/file\//.test(String(mpv.getRawProperty("path"))) && time() > 0.3, "playing from this PC", 40_000);
         assert.equal(slow.asked.length, 0);
         await until(() => js(`document.body.innerText.includes("Assistindo do seu PC")`), "the notice, translated");
+        // Only the player goes to the file. What the page asks for is not touched (that is for the HTML5 player)
+        await js(`fetch(${JSON.stringify(`${slow.base}/movie.mkv?other=1`)}).then((r) => { r.body.cancel(); return r.url; })`).then((from) => assert.ok(from.startsWith(slow.base), from));
+        assert.equal(slow.asked.length, 1);
     });
     await step("another folder, and erasing asks once more", async () => {
         await go("#/settings/enhanced/downloads");

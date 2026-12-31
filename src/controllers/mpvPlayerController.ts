@@ -5,6 +5,7 @@ import { dirname, isAbsolute, join, resolve } from 'path';
 import MPV from 'electron-libmpv';
 import { ENHANCED_API, IPC_CHANNELS } from '../constants';
 import { mainWindow } from '../main';
+import { isStremioWebUrl } from '../utils/stremioOrigin';
 import { bringPictureBack } from '../fork/pictureAfterFallback';
 import { t } from '../i18n/translate';
 import { getLogger } from '../utils/logger';
@@ -738,8 +739,9 @@ class MpvPlayerController {
             this.sendWindowStateChanged(win);
         });
 
-        win.webContents.on('did-start-navigation', (_event, _url, isInPlace, isMainFrame) => {
-            if (isMainFrame && !isInPlace) {
+        win.webContents.on('did-start-navigation', (_event, url, isInPlace, isMainFrame) => {
+            // Any other address is stopped right after this (navigationGuard.ts), and the video goes on
+            if (isMainFrame && !isInPlace && isStremioWebUrl(url)) {
                 this.rendererReady = false;
                 interfaceZoom.onMainFrameNavigation();
                 this.resetSessionState(false);

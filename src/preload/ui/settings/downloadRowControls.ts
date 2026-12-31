@@ -67,6 +67,7 @@ export function describe(download: DownloadProgress, speed: number | null): stri
     const amount = total ? `${formatBytes(received)} of ${formatBytes(total)} (${Math.floor((received / total) * 100)}%)` : formatBytes(received);
     switch (state) {
         case "queued":
+            if (download.waiting) return "Waiting for the connection";
             return received ? `Waiting · ${amount}` : "Waiting";
         case "preparing":
             return "Connecting…";
