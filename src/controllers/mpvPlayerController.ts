@@ -6,6 +6,7 @@ import MPV from 'electron-libmpv';
 import { ENHANCED_API, IPC_CHANNELS } from '../constants';
 import { mainWindow } from '../main';
 import { isStremioWebUrl } from '../utils/stremioOrigin';
+import { GreenEdge } from '../fork/greenEdge';
 import { t } from '../i18n/translate';
 import { getLogger } from '../utils/logger';
 import { resolveBundledLibmpvPath } from '../utils/LibmpvResolver';
@@ -329,6 +330,7 @@ class MpvPlayerController {
     private windowHidden = false;
     private windowMinimized = false;
     private subtitleBox: SubtitleBox | null = null;
+    private greenEdge: GreenEdge | null = null;
 
     private cachedVideoParams: Record<string, unknown> | null = null;
     private cachedAudioParams: Record<string, unknown> | null = null;
@@ -573,6 +575,10 @@ class MpvPlayerController {
                 this.assFontOverrideApplied = false;
             }
             this.subtitleBox = new SubtitleBox({
+                get: (name) => this.mpv!.getRawProperty(name),
+                set: (name, value) => { this.mpv!.property(name, value); },
+            });
+            this.greenEdge = new GreenEdge({
                 get: (name) => this.mpv!.getRawProperty(name),
                 set: (name, value) => { this.mpv!.property(name, value); },
             });
@@ -2825,6 +2831,7 @@ class MpvPlayerController {
                 break;
 
             case 'playback-restart':
+                this.greenEdge?.check();
                 this.emitVideoReadyIfPending();
                 // Also sent when a file starts playing, which isn't a seek
                 if (this.hasPlaybackStarted && !this.lastSeekingSent && this.isForwardedProperty('seeking')) this.reportFastSeek();

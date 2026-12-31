@@ -24,7 +24,7 @@ onStremioWeb(__filename, "sources", async ({ win, js, go, shot, step, until, sle
     const click = (quality) => js(`document.querySelector('.void-quality[data-quality="${quality}"]').click()`);
     const expect = async (list, why) => { await until(async () => (await seen()) === list, why, 6000).catch(async () => assert.equal(await seen(), list, why)); };
 
-    await startWith({ voidWelcome: "1", currentTheme: "Default", voidQuality: null });
+    await startWith({ voidWelcome: "1", currentTheme: "Default", voidQualities: null });
     await board();
     await installAddon(SOURCES);
     await step("one button for each quality, all closed the first time", async () => {
@@ -72,7 +72,11 @@ onStremioWeb(__filename, "sources", async ({ win, js, go, shot, step, until, sle
         }
         assert.deepEqual(at, ["310", "220", "2", "0", "720p"]);
     });
-    await step("the next title opens with the quality of the last time", async () => {
+    await step("a movie starts closed, and the series goes on with the quality of the last time", async () => {
+        await go("#/detail/movie/tt10000010/tt10000010");
+        await expect("[4K] [1080p] [720p]", "a movie");
+        await click("4k");
+        await expect("[4K open] 41 0 [1080p] [720p]", "4K in the movie");
         await go("#/"); await sleep(600);
         await go(page);
         await expect("[4K] [1080p open] 310 220 2 0 [720p]", "1080p again");
@@ -85,12 +89,16 @@ onStremioWeb(__filename, "sources", async ({ win, js, go, shot, step, until, sle
         const stream = JSON.parse(require("node:zlib").inflateSync(Buffer.from(decodeURIComponent((await js("location.hash")).split("/")[2]), "base64")));
         assert.equal(stream.infoHash, hash(7));
         await sleep(1500);
-        await js(`localStorage.setItem("voidQuality", "1080p")`); // the one used here counts more
         await go("#/"); await sleep(600);
         await go(page);
         await until(() => js(`!!document.querySelector(".route-container:last-child [data-last-used]")`), "the mark of Stremio");
         await expect("[4K] [1080p] [720p open] 78", "720p by itself");
         await shot("last-used");
+        await click("720p");
+        await go("#/"); await sleep(600);
+        await go(page);
+        await expect("[4K] [1080p] [720p]", "closed by hand, it stays closed");
+        await click("720p");
     });
     await step("a light theme, and hundreds of sources", async () => {
         await js(`StremioEnhancedAPI.applyTheme("void:pink-light"); 0`);

@@ -12,4 +12,6 @@ What cannot be asked to the repository. Short on purpose: take a line out when i
 - **Stremio Enhanced:** they fixed the black screen we told them about ([#168](https://github.com/REVENGE977/stremio-enhanced/issues/168)) in `electron-libmpv` 1.2.10, and 0.8.1 uses their fix. Their title bar goes missing in the player too (transparent window, seen in the code of 1.5.0-preview.2): the maintainer chose not to tell them.
 - **Roadmap to 1.0:** in the maintainer's Claude project (0.9 the right source by itself, 0.10 the scene, 0.11 the session, 0.12 local subtitles, 0.13 offline, 1.0 nothing new).
 - **Social picture:** `docs/social-preview.png` changed on 2026-12-31; only the maintainer can upload it (repository > Settings > General > Social preview).
+- **Green line at the bottom:** seen by the maintainer (RX 9070 XT, 2026-12-31, an HEVC film). `src/fork/greenEdge.ts` leaves the last 4 lines out; GitHub has no card to see it with, so it is still to be confirmed on that PC.
+- **Pictures of the README:** the Void theme changed its colors in 0.8.1. `npm run photos` took ours again; `home.jpg`, `wide-covers.jpg`, `details.jpg`, `year.jpg`, `player-*.jpg` and `pip.jpg` are from a real PC and still have the old ones.
 - **Not tried with the real thing:** HDR playback, the notification of a new episode, smooth motion from the menu of the player (needs a video card).

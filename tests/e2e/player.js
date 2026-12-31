@@ -153,6 +153,16 @@ onStremioWeb(__filename, "player", async ({ win, js, go, shot, step, until, slee
         await until(async () => Object.values(await setting("audioDeviceDelays") ?? {}).some((ms) => ms > 0), "saved for this output");
         await shot("delay");
     });
+    await step("the picture without its last lines, for the cards that draw them green, goes on in the same shape", async () => {
+        const { edgeCrop } = require(path.join(root, "dist/fork/greenEdge.js"));
+        const crop = edgeCrop("hevc", "d3d11va", 1280, 720);
+        mpv.property("video-crop", crop);
+        await until(() => String(mpv.getRawProperty("video-crop")) === crop, "mpv takes it");
+        await until(() => Number(mpv.getRawProperty("video-params/crop-h") ?? mpv.getRawProperty("video-target-params/crop-h")) === 716 || Number(mpv.getRawProperty("video-out-params/crop-h")) === 716, "in the picture", 5000);
+        const from = time();
+        await until(() => time() > from + 0.5, "still playing");
+        mpv.property("video-crop", "");
+    });
     await step("picture and audio", async () => {
         await open("options");
         await pick(".void-pm-lines select", "21:9");

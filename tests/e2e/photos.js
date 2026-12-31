@@ -60,9 +60,8 @@ onStremioWeb(__filename, "photos", async ({ win, js, go, until, sleep, startWith
         ...Array.from({ length: 12 }, (_, i) => source("1080p", "Abissal.2026.1080p.WEB-DL.H.264", 310 - i * 25, "3.6 GB", "Cinemateca", "🇧🇷")),
         ...Array.from({ length: 5 }, (_, i) => source("720p", "Abissal.2026.720p.WEB-DL.H.264", 78 - i * 15, "1.1 GB", "Acervo")),
     ]);
-    await js(`localStorage.setItem("voidQuality", "4k"); 0`);
     await go("#/detail/movie/tt10000010/tt10000010");
-    await until(() => js(`document.querySelector(".void-quality[aria-expanded=true]")?.dataset.quality === "4k"`), "sources");
+    await until(() => js(`document.querySelector('.void-quality[data-quality="4k"]')?.click() ?? !!document.querySelector(".void-quality[aria-expanded=true]")`), "sources");
     await photo("sources", '[class*="streams-"]:has(.void-quality)', '[class*="streams-"] [class*="groups-"] > :last-child', 720);
 
     // The downloads: two that ended and one on its way, from a server on this PC. The folder is written as on Windows

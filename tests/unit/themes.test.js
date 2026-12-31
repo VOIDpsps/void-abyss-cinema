@@ -41,6 +41,7 @@ function check(id) {
     assert.ok(contrast(rgb(p.onAccent), rgb(p.accent)) >= 4.5, "text on accent");
     assert.ok(contrast(rgb(p.onAction), rgb(p.action)) >= 4.5, "text on the main button");
     assert.ok(contrast(rgb(p.text), rgb(p.warning)) >= 4.5, "text on a warning");
+    assert.ok(contrast(rgb(p.onNotice), rgb(p.notice)) >= 4.5, "text on a label");
 }
 
 for (const id of OWN_THEMES) {

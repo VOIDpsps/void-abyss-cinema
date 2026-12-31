@@ -7,8 +7,8 @@ import { bySeeds, QUALITIES, readSource, type Quality, type Source } from "./rea
 import { SOURCES_STYLE } from "./style";
 import { languageName, sourceTexts } from "./texts";
 
-/** The quality that was opened last: the next title opens with it. */
-const KEY = "voidQuality";
+/** The quality that was opened last in each series, for its next episodes. A movie starts with everything closed. */
+const KEY = "voidQualities", SERIES = 100;
 const WAIT = 80;
 
 const known = new WeakMap<HTMLElement, { text: string; source: Source }>();
@@ -41,6 +41,18 @@ function myLanguages(): Set<string> {
 function base(code: unknown): string {
     if (code === "pob") return "pt";
     try { return new Intl.Locale(String(code ?? "")).language; } catch { return ""; }
+}
+/** The series on the page, or null in a movie. */
+const seriesId = (): string | null => /^#\/(?:detail|metadetails)\/(?!movie\/)[^/]+\/([^/?]+)/.exec(location.hash)?.[1] ?? null;
+function qualities(): Record<string, Quality> {
+    try { return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}; } catch { return {}; }
+}
+/** Null: it was closed, so the next episode starts closed too. */
+function remember(quality: Quality | null): void {
+    const id = seriesId();
+    if (!id) return;
+    const { [id]: _before, ...others } = qualities(), kept = Object.entries(others).slice(1 - SERIES);
+    localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(quality ? [...kept, [id, quality]] : kept)));
 }
 const isDetails = () => /^#\/(?:detail|metadetails)\//.test(location.hash);
 const label = (q: Quality): string => {
@@ -102,8 +114,8 @@ function arrange(list: HTMLElement): void {
     // Without any quality to tell apart (services, live channels) the list stays as Stremio made it
     if (!groups.size || (groups.size === 1 && groups.has("other"))) { undo(list); return; }
 
-    const last = rows.find((r) => r.last), wanted = localStorage.getItem(KEY) as Quality | null;
-    const open = chosen !== undefined ? chosen : last?.source.quality ?? (wanted && groups.has(wanted) ? wanted : null);
+    const last = rows.find((r) => r.last), id = seriesId(), wanted = id && qualities()[id];
+    const open = chosen !== undefined ? chosen : wanted && groups.has(wanted) ? wanted : null;
     list.toggleAttribute("data-void-sources", true);
     list.querySelectorAll<HTMLElement>(":scope > .void-quality").forEach((b) => { if (!groups.has(b.dataset.quality as Quality)) b.remove(); });
     let line = 1, turn = 1; // line of the grid, and turn with the Tab key
@@ -123,7 +135,7 @@ function arrange(list: HTMLElement): void {
     }
     // Stremio's button for more addons, which is in the same column
     for (const other of list.children) if (other.tagName !== "SECTION" && !other.classList.contains("void-quality")) place(other as HTMLElement, turn++, line++);
-    if (last && !shown) {
+    if (last && !shown && last.source.quality === open) {
         shown = true;
         last.row.scrollIntoView({ block: "center" });
     }
@@ -146,7 +158,7 @@ function newButton(quality: Quality): HTMLElement {
     button.addEventListener("click", () => {
         const opening = button.getAttribute("aria-expanded") !== "true";
         chosen = opening ? quality : null;
-        if (opening) localStorage.setItem(KEY, quality);
+        remember(chosen);
         update();
         // The button may be held at the top, so what says where the list is now is its first source
         const first = opening && button.parentElement!.querySelector<HTMLElement>("[data-void-first]");

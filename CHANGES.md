@@ -11,14 +11,18 @@ What this fork changes. For Stremio Enhanced itself, see [its changelog](https:/
 - **Audio delay** in the audio menu of the player, for a TV or headphones that lag behind the picture. Stremio keeps one for each output.
 
 **Better**
-- **Sources by quality:** in a long list, the button of the open quality stays at the top, so it can be closed without going all the way back. It goes back to its place when you scroll up.
+- **Sources by quality:** everything starts closed. Only a series opens by itself the quality you opened last in it, for the next episodes; closing it undoes that. In a long list, the button of the open quality stays at the top, so it can be closed without going all the way back. It goes back to its place when you scroll up.
 - The languages you chose in Stremio (audio, subtitles or interface, other than English) stand out in the audio of each source, in the color of the theme.
 - The seeds, size, site and audio are also understood as Comet, MediaFusion, StremThru, AIOStreams, Debridio, Orion, Peerflix and others write them.
 - The "Sync" button of the subtitles has the colors and the place of the other options.
 - **Discord card:** with the video paused and the app in the tray or minimized, the card stays as paused. Until now it went away, as if the app was closed.
 - **Plugins:** turning one off undoes what it did without a reload, the lists of themes and plugins follow their folders while Settings is open, and plugins can read all their settings and pause or resume downloads. By REVENGE977, in Stremio Enhanced 1.5.0 (preview 3).
 
+**Changed**
+- **The Void theme** has no amber and teal any more: its buttons, options and labels are off-white, ash and graphite, each in its own tone. The other themes stay as they were.
+
 **Fixed**
+- **A green line at the bottom of the video**, with some formats (HEVC, AV1) decoded by the graphics card on Windows. The picture now stops 4 lines before, where the card has nothing of its own.
 - The time that Stremio shows over the bar covered the name of the chapter in the preview.
 - The picture that is lost when the graphics card stops is now kept by the player itself, with the fix of Stremio Enhanced, in place of ours.
 

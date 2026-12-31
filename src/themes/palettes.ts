@@ -17,12 +17,11 @@ interface Tone {
     tint: number;
     /** Strength of the accent in the light version, where the hues do not all reach the same. */
     vivid: number;
-    /** Second color, for the main button. Same as the accent when left out. */
-    action?: number;
+    /** Instead of a color: off-white for the main button, ash for what is on, steel for the labels. Each one apart. */
+    grey?: true;
 }
-// "void" is amber and teal, the colors of the ring in the app's icon
 const TONES: Record<Hue, Tone> = {
-    void: { hue: 72, tint: 0.12, vivid: 0.1, action: 178 },
+    void: { hue: 72, tint: 0.12, vivid: 0, grey: true },
     pink: { hue: 355, tint: 1, vivid: 0.14 },
     coral: { hue: 25, tint: 1, vivid: 0.135 },
     peach: { hue: 55, tint: 0.9, vivid: 0.115 },
@@ -46,6 +45,7 @@ export interface Palette {
     surface: Lch;
     surfaceAlpha: number;
     notice: Lch;
+    onNotice: Lch;
     success: Lch;
     warning: Lch;
     danger: Lch;
@@ -75,7 +75,15 @@ export function paletteOf(id: OwnTheme): Palette {
     return p;
 }
 
-function recipe({ hue, tint, vivid, action = hue }: Tone, mode: Mode): Palette {
+function recipe(tone: Tone, mode: Mode): Palette {
+    const p = colors(tone, mode), grey = (lightness: number): Lch => [lightness, 0.008, tone.hue];
+    if (!tone.grey) return p;
+    return mode === "dark"
+        ? { ...p, action: grey(0.94), onAction: grey(0.2), accent: grey(0.78), onAccent: grey(0.2), notice: grey(0.61), onNotice: grey(0.16) }
+        : { ...p, action: grey(0.24), onAction: grey(0.98), accent: grey(0.42), onAccent: grey(0.98), notice: grey(0.7), onNotice: grey(0.2) };
+}
+
+function colors({ hue, tint, vivid }: Tone, mode: Mode): Palette {
     return mode === "dark"
         ? {
             from: [0.165, 0.014 * tint, hue],
@@ -85,11 +93,12 @@ function recipe({ hue, tint, vivid, action = hue }: Tone, mode: Mode): Palette {
             textSoft: [0.81, 0.022, hue],
             accent: [0.82, 0.09, hue],
             onAccent: [0.22, 0.04, hue],
-            action: [0.82, 0.09, action],
-            onAction: [0.22, 0.04, action],
+            action: [0.82, 0.09, hue],
+            onAction: [0.22, 0.04, hue],
             surface: [0.9, 0.04 * tint, hue],
             surfaceAlpha: 0.08,
             notice: [0.87, 0.1, 92],
+            onNotice: [0.22, 0.04, 92],
             success: [0.83, 0.1, 158],
             warning: [0.5, 0.1, 60], // Stremio writes on it with `text`
             danger: [0.72, 0.13, 22],
@@ -102,11 +111,12 @@ function recipe({ hue, tint, vivid, action = hue }: Tone, mode: Mode): Palette {
             textSoft: [0.42, 0.04, hue],
             accent: [0.52, vivid, hue],
             onAccent: [0.98, 0.008, hue],
-            action: [0.52, action === hue ? vivid : 0.09, action],
-            onAction: [0.98, 0.008, action],
+            action: [0.52, vivid, hue],
+            onAction: [0.98, 0.008, hue],
             surface: [0.45, 0.09 * tint, hue],
             surfaceAlpha: 0.09,
             notice: [0.8, 0.12, 88],
+            onNotice: [0.22, 0.04, 92],
             success: [0.5, 0.1, 158],
             warning: [0.82, 0.1, 70],
             danger: [0.52, 0.16, 25],
@@ -162,7 +172,7 @@ export function themeCss(id: OwnTheme): string {
         "action-background-color": css(p.action),
         "action-foreground-color": css(p.onAction),
         "notice-color": css(p.notice),
-        "notice-foreground-color": css([0.22, 0.04, 92]),
+        "notice-foreground-color": css(p.onNotice),
         "filters-color": css(p.accent),
         "success-color": css(p.success),
         "warning-color": css(p.warning),
