@@ -9,7 +9,17 @@ const NAV = `${TOP} > [class*="vertical-nav-bar"]`;
 // (The holiday lights of Stremio sit where the menu goes, so they are hidden with it)
 const TAB = `${NAV} > [class*="nav-tab-button"]`;
 
+// Stremio only paints behind the menu once the banner of the board has gone by. Until then its buttons
+// pass under the menu, one on top of the other: here the paint comes as soon as the page moves.
+const BANNER = `html:not([data-nav-style="minimalistic"]) [class*="with-spotlight"]`;
+
 export const LOOK_STYLE = `
+@supports (timeline-scope: none) {
+${BANNER}{timeline-scope:--void-board}
+${BANNER} [class*="board-content-"]:has(> [class*="board-spotlight"]){scroll-timeline:--void-board block}
+${BANNER}::after{transition:none!important;animation:void-menu-paint linear both;animation-timeline:--void-board;animation-range:0 4rem}
+@keyframes void-menu-paint{from{opacity:0}to{opacity:1}}
+}
 @media (min-width: 641px) {
 ${ROW} [class*="meta-items-container"]{--items-per-row:5.3!important}
 ${ROW} [class*="poster-container"]{padding-top:56.25%!important}

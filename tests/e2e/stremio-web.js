@@ -143,6 +143,12 @@ function onStremioWeb(testFile, name, test, { mpv = false } = {}) {
                 await js(`window.__permanentCore.dispatch({ action: "Ctx", args: { action: "InstallAddon", args: ${JSON.stringify(ADDON)} } }); 0`);
                 await until(() => js(`(localStorage.getItem("profile") ?? "").includes("addon.example")`), "addon");
             },
+            /** The big banner of the board, filled by the first row (Stremio's own feed is not served here). */
+            banner: async () => {
+                const spotlight = { enabled: true, showCatalogRows: true, catalogs: [{ base: "https://v3-cinemeta.strem.io/manifest.json", path: { resource: "catalog", type: "movie", id: "top", extra: [] } }] };
+                await js(`Promise.resolve(window.__permanentCore.getState("ctx")).then((c) => window.__permanentCore.dispatch({ action: "Ctx", args: { action: "UpdateSettings", args: { ...c.profile.settings, boardSpotlight: ${JSON.stringify(spotlight)} } } })).then(() => 0)`);
+                await until(() => js(`!!document.querySelector('section[class*="spotlight-"] [class*="pager-"]')`), "banner");
+            },
             /** What Stremio's own language option does. */
             language: async (code) => {
                 await js(`Promise.resolve(window.__permanentCore.getState("ctx")).then((c) => window.__permanentCore.dispatch({ action: "Ctx", args: { action: "UpdateSettings", args: { ...c.profile.settings, interfaceLanguage: ${JSON.stringify(code)} } } })).then(() => 0)`);

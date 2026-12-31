@@ -6,7 +6,7 @@
 const assert = require("node:assert/strict");
 const { onStremioWeb } = require("./stremio-web");
 
-onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until, sleep, startWith, board, libraryItem }) => {
+onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until, sleep, startWith, board, banner, libraryItem }) => {
     const look = (o) => ({ voidLook: JSON.stringify(o) });
     const items = Object.fromEntries([
         libraryItem(0, "movie", "", 52, 118), libraryItem(1, "series", "1:3", 30, 52), libraryItem(2, "series", "2:7", 11, 52),
@@ -34,6 +34,24 @@ onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until
         assert.equal(await drawn('[class*="intro-container"] img[class*="logo"]'), "normal");
         await sleep(500);
         await shot("symbol-intro");
+    });
+    await step("the banner of the board never shows through the menu", async () => {
+        for (const topMenu of [true, false]) {
+            await startWith({ ...lib, ...look({ wideCovers: true, coverInfo: true, topMenu }), voidWelcome: "1", currentTheme: "void:void-dark" });
+            await board();
+            await banner();
+            // How painted the strip behind the menu is, with the page this far down
+            const paint = async (y) => {
+                await js(`document.querySelector('[class*="board-content-"]:has(> [class*="board-spotlight"])').scrollTop = ${y}; 0`);
+                await sleep(400);
+                return js(`Number(getComputedStyle(document.querySelector('[class*="with-spotlight"]'), "::after").opacity)`);
+            };
+            assert.equal(await paint(0), 0, "at the top the picture goes up to the edge");
+            // From the first text that reaches the menu to the end of the banner
+            for (const y of [80, 250, 330, 430, 700]) assert.equal(await paint(y), 1, `${y}px down`);
+            await paint(330);
+            await shot(`banner-${topMenu ? "top" : "side"}`);
+        }
     });
     await step("the welcome opens on the first start, and only once", async () => {
         await startWith({ ...lib, voidWelcome: null, voidLook: null });
