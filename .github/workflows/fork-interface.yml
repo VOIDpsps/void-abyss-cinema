@@ -100,7 +100,11 @@ jobs:
           path: stremio-web/build
           key: stremio-web-${{ needs.web.outputs.ref }}
           fail-on-cache-miss: true
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg libmpv-dev
+      # It takes 20 to 70 s, but once a machine waited 13 minutes for Ubuntu's server
+      - timeout-minutes: 5
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/99patience > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg libmpv-dev
       # The browser cannot make its sandbox on this Ubuntu without it
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - working-directory: app

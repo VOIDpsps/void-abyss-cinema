@@ -54,10 +54,10 @@ Afterwards: `npm run setup && npm run dist && npm test && npm run test:e2e:card`
 0. `npm run state`. If Stremio Enhanced has something new, decide first whether it comes in now: not everything has to, but a security fix found at the end means preparing the version twice.
 1. Update `version`, `package.json` and `package-lock.json` (same number), and give that number to the section *Next version* of `CHANGES.md`. Push to `main` and wait for **Windows build** and **Interface tests** to pass.
 2. In *Actions → Release → Run workflow*, leave everything empty. It takes the newest build and creates a **draft** release with exactly those files and `SHA256SUMS.txt`, but only if:
-    - the build and the interface tests of the same commit are finished and passed (missing, cancelled or skipped is a no), and the app did not change since;
+    - the build and the interface tests of the same commit are finished and passed, each part and each test found by its name (missing, cancelled or skipped is a no), and the app did not change since;
     - no test saw the app do something wrong and passed when repeated. Find out why first; if it is not a defect, say so in *explained*, and it stays written in the run. Slowness (something did not come in time) is only mentioned;
     - Microsoft Defender and ClamAV both find a harmless test file, and nothing in ours;
-    - the installer is there and is the one that was scanned.
+    - the installer is there and is the one that both scanned, with the same number of files inside.
 3. Test the draft on a real PC.
 4. Review the draft in *Releases* and press *Publish*. Installed copies are offered the update from then on.
 5. winget: in *Actions → winget package*, give the version. It installs, opens and removes the app with winget and leaves the three files of [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) in the run (`node scripts/winget.js X.Y.Z out` writes the same).
@@ -69,6 +69,31 @@ A push that only changes texts or pictures of the project's page does not run th
 There is only the installer. Up to 0.5.2 there was also a portable file, which hardly anyone used. The code of Stremio Enhanced for it (`updateInstall.ts`, `UpdateManager.ts` and their tests) stays, so that its updates keep merging.
 
 Keep the release title as `vX.Y.Z`: the app reads the version from it.
+
+## What runs at the same time
+
+| Workflow | Parts, each on a machine of its own |
+| --- | --- |
+| Windows build | `tests` (unit, card, window, downloads) and `installer` (subtitles with the mpv we ship, the installer, installing and running it) |
+| Interface tests | `web` (Stremio Web, built once and kept in the cache), then `interface 1`, `2` and `3`. `services` and `report` belong to the weekly check: on a push they show as *Skipped*, and `report` also when the week had nothing to tell |
+| Release | `check`, then Defender and ClamAV together, each unpacking the installer by itself, then `draft` |
+
+GitHub also calls a run with skipped parts a success, so `PARTS` in `scripts/release-check.js` lists the parts and tests that a version needs. **A new test or part goes in the workflow and there**: a unit test compares both, and refuses an `if` or `continue-on-error` in a needed part. The parts pass nothing to each other except the cache of Stremio Web, whose key is its commit; each writes records and pictures under its own name. The installer that is released is the one of the `installer` part.
+
+Measured on 2026-12-31, the old and the new way side by side with the same code of the app. Median (fastest to slowest), from the push to the end:
+
+| | One after the other | At the same time | |
+| --- | --- | --- | --- |
+| Windows build | 7 min 27 s (428 to 485 s, 4 runs) | 5 min 29 s (308 to 349 s, 5 runs) | -26% |
+| Interface tests | 6 min 19 s (351 to 412 s, 4 runs) | 3 min 27 s (191 to 227 s, 4 runs) | -45% |
+| Interface tests, no cache | 7 min 11 s (424 to 521 s, 3 runs) | 4 min 31 s (228 to 318 s, 3 runs) | -37% |
+| Release | 4 min 42 s (238 to 340 s, last 7) | 3 min 20 s (1 rehearsal) | about -29% |
+
+Those runs together use 34% more machine time (18 min instead of 14), which is free in a public repository. A fifth run of the new way was left out: Ubuntu's server left one machine waiting for 13 minutes. Three machines meet that more often than one, so that step now tries again and gives up after 5 minutes. Dividing more would gain little: installing and compiling already is about a third of each part.
+
+### Actions fixed by commit
+
+Each `uses:` has the commit of the action, with its version in a comment, so that nobody can change what runs here by moving a tag. The weekly check says when there is a newer version, or when a tag now points to something else; `node scripts/pinned-actions.js` says it at once. To update: read what changed, prefer a version that has been out for a week (unless it fixes a security problem), change commit and comment in every workflow, and run a rehearsal.
 
 ## Installing the dependencies
 
@@ -108,7 +133,7 @@ Keep the release title as `vX.Y.Z`: the app reads the version from it.
 
 ## Interface tests and the weekly check
 
-`fork-interface.yml` runs the interface tests on every push, with the Stremio Web of `STREMIO_WEB`. Every Monday it also uses the newest one and runs `scripts/watch.js`, which asks TheIntroDB, AniSkip, Kitsu, Cinemeta and Metahub with the app's own code, looks for new commits in the original and for vulnerable dependencies. What it finds goes to an issue called "Weekly check".
+`fork-interface.yml` runs the interface tests on every push, with the Stremio Web of `STREMIO_WEB`. Every Monday it also uses the newest one and runs `scripts/watch.js`, which asks TheIntroDB, AniSkip, Kitsu, Cinemeta and Metahub with the app's own code, looks for new commits in the original and for vulnerable dependencies. What it finds goes to an issue called "Weekly check", and so does a part of it that failed or did not run.
 
 A test that fails gets a second try (`scripts/retry.js`), because the machines are slow at times. When it passes only then, the run stays green but shows a warning with the reason. Read it: the defect of Discover in 0.5.1 had shown itself like that.
 
