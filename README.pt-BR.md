@@ -91,6 +91,7 @@
 - O **volume** fica salvo.
 
 **Reprodução**
+- **Fontes por qualidade:** um botão para cada qualidade (4K, 1080p...), com as fontes de mais seeds primeiro, e o áudio, o tamanho e o HDR à vista.
 - **Picture-in-picture:** o vídeo fica numa janela pequena por cima das outras, com o botão do player.
 - **Downloads:** salve um vídeo no PC pelo player ou pela lista de fontes, com pausa, andamento e a pasta que você escolher. Depois ele abre direto dali. É um recurso deste app, separado dos downloads do Stremio; baixe só o que você tem o direito de baixar.
 - **Próximo episódio preparado em segundo plano**, inteiro ou só o começo, para abrir sem espera, na pasta que você escolher (opcional).

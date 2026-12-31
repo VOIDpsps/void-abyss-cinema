@@ -24,6 +24,7 @@ export function createLookPanel(): HTMLElement {
         toggle("wideCovers", tx.wide, tx.wideDesc),
         toggle("coverInfo", tx.info, tx.infoDesc),
         toggle("topMenu", tx.top, tx.topDesc),
+        toggle("sources", tx.sources, tx.sourcesDesc),
         createOptionRow({ label: tx.again, description: tx.againDesc, content: open }),
     );
     return panel;

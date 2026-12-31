@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// The sources of a title under one button for each quality, the ones with more people sharing first. The rows are
+// Stremio's own, so what they do stays the same: play, the menu of the right button, the last one used, the downloads.
+import { onLanguage } from "../i18n/live";
+import { currentLook, onLook } from "../look/apply";
+import { bySeeds, QUALITIES, readSource, type Quality, type Source } from "./read";
+import { SOURCES_STYLE } from "./style";
+import { languageName, sourceTexts } from "./texts";
+
+/** The quality that was opened last: the next title opens with it. */
+const KEY = "voidQuality";
+const WAIT = 80;
+const STEP = 10_000; // room for the rows between one button and the next
+
+const known = new WeakMap<HTMLElement, { text: string; source: Source }>();
+let observer: MutationObserver | null = null;
+let timer: number | null = null;
+let page = "";
+/** What was chosen on this page: a quality, or null after closing it. Undefined: nothing yet. */
+let chosen: Quality | null | undefined;
+let shown = false; // the last used source was brought into view
+
+const el = (tag: string, className: string, text = "", title = ""): HTMLElement => {
+    const e = document.createElement(tag);
+    e.className = className;
+    e.textContent = text;
+    if (title) e.title = title;
+    return e;
+};
+const isDetails = () => /^#\/(?:detail|metadetails)\//.test(location.hash);
+const label = (q: Quality): string => {
+    const tx = sourceTexts();
+    return q === "4k" ? "4K" : q === "sd" || q === "cam" || q === "other" ? tx[q] : q;
+};
+
+function facts(source: Source): HTMLElement {
+    const tx = sourceTexts(), box = el("div", "void-facts");
+    for (const name of source.hdr) box.append(el("span", "void-hdr", name));
+    if (!source.hdr.length && source.quality !== "other" && source.quality !== "cam") box.append(el("span", "void-sdr", "SDR", tx.sdr));
+    if (source.seeds !== null) {
+        const people = el("span", `void-people${source.seeds ? "" : " void-nobody"}`, source.seeds.toLocaleString(), source.seeds ? tx.sharing.replace("{n}", source.seeds.toLocaleString()) : tx.nobody);
+        people.append(el("span", "void-hidden", ` ${tx.people}`));
+        box.append(people);
+    }
+    if (source.size) box.append(el("span", "", source.size, tx.size));
+    if (source.site) box.append(el("span", "", source.site, tx.from));
+    const audio = source.audio.length ? source.audio.map(languageName).join(", ") : source.several && tx[source.several];
+    if (audio) {
+        const line = el("span", "void-audio");
+        line.append(el("i", "", `${tx.audio}: `), audio);
+        box.append(line);
+    }
+    return box;
+}
+
+/** Reads a row again only when Stremio changed its text: it uses the same row for other sources. */
+function read(row: HTMLElement): Source | null {
+    const info = row.querySelector<HTMLElement>('[class*="info-"]'), heading = info?.querySelector('[class*="heading-"]');
+    if (!info || !heading) return null;
+    const name = heading.querySelector<HTMLElement>('[class*="name-"], [class*="thumbnail-container"]');
+    const description = info.querySelector('[class*="description-"]')?.textContent ?? "";
+    const text = `${name?.title || name?.textContent || ""}\u0000${description}`;
+    const before = known.get(row);
+    if (before?.text === text && info.querySelector(":scope > .void-facts")) return before.source;
+    const source = readSource(text.split("\u0000")[0], description);
+    clean(row);
+    // At the end, where Stremio puts nothing before them: the stylesheet has their place
+    info.append(facts(source));
+    if (source.rest !== description && source.rest) info.append(el("div", "void-rest", source.rest, description));
+    known.set(row, { text, source });
+    return source;
+}
+
+function clean(row: HTMLElement): void {
+    row.querySelectorAll(".void-facts, .void-rest").forEach((e) => e.remove());
+}
+
+const lists = () => [...document.querySelectorAll<HTMLElement>('[class*="streams-"] [class*="groups-"]')].filter((list) => list.querySelector(':scope > section[class*="group-"]'));
+
+function arrange(list: HTMLElement): void {
+    const rows = [...list.querySelectorAll<HTMLElement>(':scope > section[class*="group-"] > [class*="stream-"]')].flatMap((row) => {
+        const source = read(row);
+        return source ? [{ row, source, last: row.hasAttribute("data-last-used") }] : [];
+    });
+    const groups = new Map(QUALITIES.map((q) => [q, rows.filter((r) => r.source.quality === q).sort((a, b) => bySeeds(a.source, b.source))] as const).filter(([, r]) => r.length));
+    // Without any quality to tell apart (services, live channels) the list stays as Stremio made it
+    if (!groups.size || (groups.size === 1 && groups.has("other"))) { undo(list); return; }
+
+    const last = rows.find((r) => r.last), wanted = localStorage.getItem(KEY) as Quality | null;
+    const open = chosen !== undefined ? chosen : last?.source.quality ?? (wanted && groups.has(wanted) ? wanted : null);
+    list.toggleAttribute("data-void-sources", true);
+    list.querySelectorAll<HTMLElement>(":scope > .void-quality").forEach((b) => { if (!groups.has(b.dataset.quality as Quality)) b.remove(); });
+    [...groups].forEach(([quality, members], g) => {
+        const button = list.querySelector<HTMLElement>(`:scope > [data-quality="${quality}"]`) ?? newButton(quality);
+        write(button, quality, members.map((m) => m.source));
+        set(button, "aria-expanded", String(quality === open));
+        place(button, g * STEP);
+        if (!button.isConnected) list.append(button); // after what is Stremio's
+        members.forEach(({ row }, i) => {
+            place(row, g * STEP + i + 1);
+            row.toggleAttribute("data-void-closed", quality !== open);
+        });
+    });
+    // Stremio's button for more addons, which is in the same column
+    for (const other of list.children) if (other.tagName !== "SECTION" && !other.classList.contains("void-quality")) place(other as HTMLElement, QUALITIES.length * STEP);
+    if (last && !shown) {
+        shown = true;
+        last.row.scrollIntoView({ block: "center" });
+    }
+}
+
+const set = (e: HTMLElement, name: string, value: string) => { if (e.getAttribute(name) !== value) e.setAttribute(name, value); };
+const place = (e: HTMLElement, order: number) => { if (e.style.order !== String(order)) e.style.order = String(order); };
+
+function newButton(quality: Quality): HTMLElement {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "void-quality";
+    button.dataset.quality = quality;
+    button.addEventListener("click", () => {
+        const opening = button.getAttribute("aria-expanded") !== "true";
+        chosen = opening ? quality : null;
+        if (opening) localStorage.setItem(KEY, quality);
+        update();
+        button.scrollIntoView({ block: opening ? "start" : "nearest" });
+    });
+    return button;
+}
+
+function write(button: HTMLElement, quality: Quality, sources: Source[]): void {
+    const tx = sourceTexts(), most = Math.max(...sources.map((s) => s.seeds ?? 0));
+    const count = sources.length === 1 ? tx.one : tx.many.replace("{n}", String(sources.length));
+    const many = most ? `${count}, ${tx.most.replace("{n}", most.toLocaleString())}` : count;
+    const hdr = sources.some((s) => s.hdr.length);
+    const text = [label(quality), hdr, many].join("|");
+    if (button.dataset.text === text) return;
+    button.dataset.text = text;
+    button.replaceChildren(el("b", "", label(quality)), ...(hdr ? [el("span", "void-hdr", "HDR")] : []), el("span", "void-many", many));
+}
+
+function undo(list: HTMLElement): void {
+    if (!list.hasAttribute("data-void-sources") && !list.querySelector(".void-facts")) return;
+    list.removeAttribute("data-void-sources");
+    list.querySelectorAll(":scope > .void-quality").forEach((b) => b.remove());
+    for (const e of list.querySelectorAll<HTMLElement>(':scope > *, :scope > section > [class*="stream-"]')) {
+        e.style.removeProperty("order");
+        e.removeAttribute("data-void-closed");
+        clean(e);
+        known.delete(e);
+    }
+}
+
+function update(): void {
+    // The page without what comes after the title and the episode
+    const now = location.hash.split("?")[0];
+    if (now !== page) { page = now; chosen = undefined; shown = false; }
+    lists().forEach(arrange);
+}
+
+function schedule(): void {
+    timer ??= window.setTimeout(() => { timer = null; if (currentLook().sources && isDetails()) update(); }, WAIT);
+}
+
+/** Only watches the pages that have sources. */
+function watch(): void {
+    const needed = currentLook().sources && isDetails();
+    if (needed && !observer) {
+        observer = new MutationObserver(schedule);
+        observer.observe(document.body, { childList: true, characterData: true, subtree: true, attributeFilter: ["data-last-used"] });
+    } else if (!needed && observer) {
+        observer.disconnect();
+        observer = null;
+    }
+    if (needed) schedule();
+    else if (!currentLook().sources) lists().forEach(undo);
+}
+
+export function setupSources(): void {
+    const style = el("style", "", SOURCES_STYLE);
+    style.id = "voidSources";
+    document.head.append(style);
+    watch();
+    window.addEventListener("hashchange", watch);
+    onLook(watch);
+    onLanguage(() => { lists().forEach(undo); watch(); });
+}

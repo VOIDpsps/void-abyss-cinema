@@ -26,6 +26,6 @@ test("line of the other rows", () => {
 });
 test("saved choices: damaged or partial data falls back to the defaults", () => {
     for (const raw of [null, "", "{", "3", "null", '{"topMenu":"yes"}']) assert.deepEqual(parseLook(raw), DEFAULT_LOOK);
-    assert.deepEqual(parseLook('{"topMenu":true,"wideCovers":false}'), { wideCovers: false, coverInfo: true, topMenu: true });
+    assert.deepEqual(parseLook('{"topMenu":true,"wideCovers":false}'), { wideCovers: false, coverInfo: true, topMenu: true, sources: true });
     assert.equal(DEFAULT_LOOK.topMenu, false);
 });

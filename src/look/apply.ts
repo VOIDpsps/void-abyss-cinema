@@ -24,11 +24,15 @@ let missing = ""; // the titles nothing was found about yet
 let stale = true; // something may have been watched since the last read
 
 export const currentLook = (): Look => ({ ...look });
+const listeners: (() => void)[] = [];
+/** Called after a choice changes. */
+export const onLook = (listener: () => void): void => { listeners.push(listener); };
 
 export function changeLook(change: Partial<Look>): void {
     look = { ...look, ...change };
     localStorage.setItem(LOOK_KEY, JSON.stringify(look));
     apply();
+    listeners.forEach((listener) => listener());
 }
 
 export function setupLook(): void {

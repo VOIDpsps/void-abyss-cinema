@@ -73,7 +73,7 @@ onStremioWeb(__filename, "look", async ({ win, js, go, shot, step, reload, until
         await shot("welcome-3-on");
         await press(".main");
         await until(async () => !await js(`!!document.querySelector("#voidWelcome")`), "the welcome to close");
-        assert.deepEqual(JSON.parse(await js(`localStorage.getItem("voidLook")`)), { wideCovers: true, coverInfo: true, topMenu: true });
+        assert.deepEqual(JSON.parse(await js(`localStorage.getItem("voidLook")`)), { wideCovers: true, coverInfo: true, topMenu: true, sources: true });
         await reload();
         await board();
         await sleep(3000);

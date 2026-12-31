@@ -60,7 +60,7 @@ function answer(request) {
         if (id) return json({ meta: { ...metas(t).find((m) => m.id === id), videos } });
     }
     // An addon with one source, for the tests that install it
-    if (url.host === "addon.example" && globalThis.e2eSource) return json(url.pathname === "/manifest.json" ? ADDON.manifest : { streams: [{ url: globalThis.e2eSource, name: "Fonte", description: "Uma fonte de teste" }] });
+    if (url.host === "addon.example" && globalThis.e2eSource) return json(url.pathname === "/manifest.json" ? ADDON.manifest : { streams: [].concat(globalThis.e2eSource).map((s) => (typeof s === "string" ? { url: s, name: "Fonte", description: "Uma fonte de teste" } : s)) });
     if (url.host === "api.themoviedb.org") return tmdb(url, request, json);
     if (url.host === "image.tmdb.org") return new Response(picture("poster", Number(/(\d+)\./.exec(url.pathname)?.[1]) || 0), { headers: { "Content-Type": "image/svg+xml", ...cors } });
     return new Response("", { status: 404, headers: cors });
@@ -138,7 +138,7 @@ function onStremioWeb(testFile, name, test, { mpv = false, transparent = false }
                 await js(`for (const [k, v] of Object.entries(${JSON.stringify(values)})) v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); 0`);
                 done = loaded(); void win.loadURL("https://web.stremio.com/"); await done;
             },
-            /** An addon that offers this address for every title. */
+            /** An addon that offers this address for every title, or these sources. */
             installAddon: async (source) => {
                 globalThis.e2eSource = source;
                 await js(`window.__permanentCore.dispatch({ action: "Ctx", args: { action: "InstallAddon", args: ${JSON.stringify(ADDON)} } }); 0`);

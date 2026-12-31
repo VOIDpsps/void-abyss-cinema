@@ -175,6 +175,13 @@ Stremio only sends mpv the color of the background; `box.ts` turns the box on, w
 
 TMDB is only asked with the person's own key, never one of ours: the key would be public here. Its notice and logo in Settings > Integrations are a condition of its API. `npm run test:e2e:details` uses a made-up TMDB.
 
+## Sources by quality (`src/sources`)
+
+- `read.ts` reads the name and the description that the addons write (quality, HDR, seeds, size, site, audio): nothing else has it. `tests/unit/sources.test.js` has real examples; add the text of an addon there before changing it.
+- `apply.ts` keeps the rows of Stremio, in their place in the page, and orders them with CSS (`order`, and `display: contents` on the groups by addon). It adds, always at the end of its parent, the buttons and what is read from each source. Rows are used again by React for other sources: the text is compared before trusting what was read.
+- It is not the filter of Stremio's supporters (their own words to include and exclude, saved in the account): nothing is filtered out, and that feature is not touched.
+- `npm run test:e2e:sources`.
+
 ## Requests of the page (`src/utils/webRequestHook.ts`)
 
 Electron keeps one `onBeforeRequest` per session, so all that looks at a request goes through this file of the original: local files (only the folder of the themes), subtitles, and our `src/fork/playDownloaded.ts` with the HTML5 player. A second `onBeforeRequest` anywhere would turn the first off without a word.

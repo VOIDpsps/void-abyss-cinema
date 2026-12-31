@@ -2,6 +2,13 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
+## 0.8.0
+
+**New**
+- **Sources by quality:** on the page of a movie or episode, one button for each quality that there is (4K, 1440p, 1080p, 720p...), with how many sources it has. It opens the list of that quality, always with the most people sharing (seeds) first and nobody at the end. The app opens by itself the quality of the source you used last, or the last one you opened.
+- Each source shows in one line the HDR (HDR, HDR10+ or Dolby Vision), the seeds, the size and the site it comes from, and under it the languages of the audio, when the addon tells them. Recordings made in a cinema have a button of their own, even when they say 1080p.
+- To go back to the list of Stremio: Settings > Themes > Sources by quality.
+
 ## 0.7.0
 
 **New**
