@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Shortcuts at the end of the menu of the account picture: themes, the year, and the Discord card.
+// Shortcuts at the end of the menu of the account picture: themes, the year, the downloads, and the Discord card.
 import { createToggle } from "../components/ui-controls/uiControls";
 import { cardOn, ROW_TEXTS, turnCard } from "../discord-card/integrationsRow";
 import { t } from "../i18n/translate";
 import { forkLang } from "../look/texts";
-import { getThemeIcon } from "../utils/icons";
+import { getDownloadIcon, getThemeIcon } from "../utils/icons";
 import { openRecap } from "../recap/page";
 import { RECAP_TEXTS } from "../recap/texts";
 import { pageHref } from "./menus";
@@ -42,6 +42,10 @@ function fill(menu: Element): void {
     const toggle = createToggle({ id: "voidMenuDiscord", title: text, checked: cardOn(), onChange: turnCard });
     card.append(toggle.el);
 
+    const files = option("a", getDownloadIcon(), t("Downloads")) as HTMLAnchorElement;
+    files.href = pageHref("downloads");
+    files.tabIndex = 0;
+
     const recap = option("div", RECAP_ICON, RECAP_TEXTS[forkLang()].label);
     recap.tabIndex = 0;
     recap.setAttribute("role", "button");
@@ -55,7 +59,7 @@ function fill(menu: Element): void {
     const mine = document.createElement("div");
     mine.className = section.className;
     mine.dataset.voidMenu = "";
-    mine.append(themes, recap, card);
+    mine.append(themes, files, recap, card);
     section.after(mine);
 }
 

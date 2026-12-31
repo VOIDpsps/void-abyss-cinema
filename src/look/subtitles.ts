@@ -2,7 +2,7 @@
 // Ready-made subtitle styles. They only fill in Stremio's own subtitle colors (Settings > Player), so
 // they work in both players and can still be adjusted there.
 import { createOptionRow } from "../components/ui-controls/uiControls";
-import Helpers from "../utils/Helpers";
+import { changeSubtitleStyle, readSubtitleStyle } from "../player-menu/subtitleStyle";
 import { lookTexts, type LookTexts } from "./texts";
 
 interface Preset { text: string; background: string; outline: string }
@@ -35,7 +35,8 @@ const STYLE = `
 .void-subs-grid b{padding:.1rem .4rem;font-size:.95rem;font-weight:600;line-height:1.35;text-align:center}
 `;
 
-export function createSubtitlePresets(): HTMLElement {
+/** The styles alone, for Settings and for the menu of the player. */
+export function createPresetGrid(sample = lookTexts().sample): HTMLElement {
     const tx = lookTexts();
     const grid = document.createElement("div");
     grid.className = "void-subs-grid";
@@ -50,7 +51,7 @@ export function createSubtitlePresets(): HTMLElement {
         b.setAttribute("aria-pressed", "false");
         const picture = document.createElement("span");
         const line = document.createElement("b");
-        line.textContent = tx.sample;
+        line.textContent = sample;
         line.style.color = p.text;
         line.style.backgroundColor = p.background;
         if (!p.outline.endsWith("00")) line.style.textShadow = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.4], [0, 1.4], [-1.4, 0], [1.4, 0]].map(([x, y]) => `${x}px ${y}px 0 ${p.outline}`).join(",");
@@ -61,17 +62,17 @@ export function createSubtitlePresets(): HTMLElement {
         b.addEventListener("click", () => void use(name).then((ok) => { if (ok) mark(name); }));
         grid.append(b);
     }
-    void Helpers._eval(`Promise.resolve(core.getState("ctx")).then((c) => { const s = c.profile.settings; return { subtitlesTextColor: s.subtitlesTextColor, subtitlesBackgroundColor: s.subtitlesBackgroundColor, subtitlesOutlineColor: s.subtitlesOutlineColor }; })`)
-        .then((s) => mark(presetOf(s)));
-    const row = createOptionRow({ label: tx.subs, description: tx.subsDesc, content: grid, className: "void-subs" });
-    row.prepend(style);
-    return row;
+    void readSubtitleStyle().then((s) => mark(presetOf(s)));
+    grid.prepend(style);
+    return grid;
 }
 
-async function use(name: Name): Promise<boolean> {
+export function createSubtitlePresets(): HTMLElement {
+    const tx = lookTexts();
+    return createOptionRow({ label: tx.subs, description: tx.subsDesc, content: createPresetGrid(), className: "void-subs" });
+}
+
+function use(name: Name): Promise<boolean> {
     const p = SUBTITLE_PRESETS[name];
-    const change = { subtitlesTextColor: p.text, subtitlesBackgroundColor: p.background, subtitlesOutlineColor: p.outline };
-    // The core takes the whole set of settings at once: read the current one and change only the colors
-    const result = await Helpers._eval(`Promise.resolve(core.getState("ctx")).then((c) => core.dispatch({ action: "Ctx", args: { action: "UpdateSettings", args: { ...c.profile.settings, ...${JSON.stringify(change)} } } })).then(() => true)`);
-    return result === true;
+    return changeSubtitleStyle({ subtitlesTextColor: p.text, subtitlesBackgroundColor: p.background, subtitlesOutlineColor: p.outline });
 }

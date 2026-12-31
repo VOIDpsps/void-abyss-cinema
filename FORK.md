@@ -144,6 +144,13 @@ Stremio only sends mpv the color of the background; `box.ts` turns the box on, w
 
 TMDB is only asked with the person's own key, never one of ours: the key would be public here. Its notice and logo in Settings > Integrations are a condition of its API. `npm run test:e2e:details` uses a made-up TMDB.
 
+## Menus of the player (`src/player-menu`)
+
+- `page.ts` adds our options to Stremio's menus for subtitles, audio and "...". The same options are in Settings > Player; here only the ones that change from video to video.
+- `subtitleStyle.ts` changes Stremio's own setting and also tells the player on the screen, which only reads the setting when a subtitle is chosen. One change at a time: each one writes all the settings.
+- `download.ts` shows the download of the video that is playing. The rest of the downloads (queue, page in Settings, menus of the sources, marks) is the original's: `src/controllers/downloads`, `src/preload/ui/downloads`. Its observer has to skip `.void-dl` and `.void-pm`, or it answers to our own changes without end.
+- The texts of the downloads are in `src/i18n/downloads.ts`.
+
 ## Layout (`src/look`)
 
 Wide covers, details under the covers, top menu, subtitle styles and the welcome. Written from scratch: some community plugins do similar things, but none of their code is here. Rules:

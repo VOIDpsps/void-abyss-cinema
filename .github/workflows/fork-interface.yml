@@ -74,7 +74,7 @@ jobs:
           STREMIO_WEB_BUILD: ${{ github.workspace }}/stremio-web/build
         run: |
           failed=""
-          for test in look themes menus language details year minimize external accessibility; do
+          for test in look themes menus language details year minimize external player accessibility; do
             echo "::group::$test"
             # A second try only for a slow machine. It leaves a warning: a real defect can come and go
             node scripts/retry.js "$test" -- xvfb-run -a -s "'-screen 0 1600x1000x24'" npm run "test:e2e:$test" || failed="$failed $test"

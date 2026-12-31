@@ -2,13 +2,25 @@
 
 What this fork changes. For Stremio Enhanced itself, see [its changelog](https://github.com/REVENGE977/stremio-enhanced/blob/main/changelog.md).
 
-## Next version
+## 0.6.0
 
+**New**
+- **Downloads:** choose "Download to folder" in the menu of the player (the three dots) or with a right click on a source. In the player you see how far it is, and you can pause or cancel it without leaving the video. Settings > Downloads has all of them, with the folder of your choice, and the list of sources shows what is already on your PC. A downloaded video plays from the disk. A download stopped halfway goes on from where it was, also after the app is closed.
+- **More in the menus of the player:** the style, font and bold of the subtitles, the audio mode (night, clearer dialogue), the aspect ratio and smooth motion. They change while the video plays, and all of Stremio's subtitle options are now in sight without scrolling.
+- Downloads are in the menu of your account picture too, and in the 7 languages of the app.
+
+**Fixed**
+- Stremio's "Download this video" opened a page of its site that led to `127.0.0.1`. Ours takes its place.
+- The next episode is no longer prepared after you leave the one before it, so nothing is downloaded for nothing.
+- A download stops with a clear reason when the disk has no room for it.
+- The "Sync" button of the subtitles is in your language.
+
+**Changed**
 - **No more portable file:** from this version on there is only the installer, which asks for no administrator and updates itself. If you use the portable file, close the app (also in the tray), install this version and delete the old `.exe`. On the same PC and Windows account your settings, themes and sign-in stay, because both kept them in the same folder. A portable copy does not offer newer versions by itself any more. The files of older versions stay where they are.
 - **Player:** short jumps in the video are always noticed by the Discord card, the media controls and plugins. After changing from HTML5 to MPV, Settings no longer say that MPV could not be loaded.
 - The lists in the app's notices show their bullets and numbers.
 
-The last two come from Stremio Enhanced.
+The downloads come from the preview of Stremio Enhanced 1.5.0, by REVENGE977, as do the change in the next episode and the last two lines. The controls inside the player and the translations are ours.
 
 ## 0.5.2
 

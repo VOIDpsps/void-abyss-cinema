@@ -42,7 +42,7 @@ onStremioWeb(__filename, "accessibility", async ({ js, go, step, until, sleep, s
         await until(() => js(`!!document.querySelector("#voidRecapWindow[open]")`), "year");
         await check(`${look} year`, "#voidRecapWindow");
         await js(`document.querySelector("#voidRecapWindow").close(); 0`);
-        for (const page of ["themes", "plugins", "general", "updates", "controller"]) {
+        for (const page of ["themes", "plugins", "downloads", "general", "updates", "controller"]) {
             await go(`#/settings/enhanced/${page}`);
             await until(() => js(`location.hash.includes("${page}") && !!document.querySelector("#enhanced .enhanced-option, #enhanced .enhanced-button, #voidThemes")`), page);
             await check(`${look} ${page}`, "#enhanced");

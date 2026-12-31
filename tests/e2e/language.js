@@ -5,9 +5,9 @@
 const assert = require("node:assert/strict");
 const { onStremioWeb } = require("./stremio-web");
 
-const PAGES = ["themes", "plugins", "marketplace", "player", "controller", "general", "server", "updates"];
+const PAGES = ["themes", "plugins", "marketplace", "downloads", "player", "controller", "general", "server", "updates"];
 // Names and numbers, the same in every language
-const SAME = /^(This product uses the TMDB API.*|Void|Coral|Português.*|English|Español|Français|Deutsch|Italiano|日本語|Plugins?|Player|MPV|VLC|HTML5|PotPlayer|Stremio Service|ArtCNN.*|Anime4K.*|FSRCNNX.*|AMD CAS.*|Xbox.*|PlayStation.*|Nintendo.*|REVENGE977|VOIDpsps|The Void's Abyss Cinema.*|[\d\s:.,%×xsm+–-]+|[A-Z0-9 ()/✕○□△+-]{1,9}|(LB|RB|LT|RT|L3|R3|D-\w+|View|Menu|Start|Select).*|\d+(\.\d+)?(ms|px|%)?|v\d.*|[●&•·( ).]+)$/;
+const SAME = /^(Downloads|This product uses the TMDB API.*|Void|Coral|Português.*|English|Español|Français|Deutsch|Italiano|日本語|Plugins?|Player|MPV|VLC|HTML5|PotPlayer|Stremio Service|ArtCNN.*|Anime4K.*|FSRCNNX.*|AMD CAS.*|Xbox.*|PlayStation.*|Nintendo.*|REVENGE977|VOIDpsps|The Void's Abyss Cinema.*|[\d\s:.,%×xsm+–-]+|[A-Z0-9 ()/✕○□△+-]{1,9}|(LB|RB|LT|RT|L3|R3|D-\w+|View|Menu|Start|Select).*|\d+(\.\d+)?(ms|px|%)?|v\d.*|[●&•·( ).]+)$/;
 
 onStremioWeb(__filename, "language", async ({ js, go, shot, step, until, sleep, startWith, board, language }) => {
     const clean = { voidWelcome: "1", currentTheme: "Default" };

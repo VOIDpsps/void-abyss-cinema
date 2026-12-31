@@ -11,10 +11,11 @@ export const LANG_IPC = "fork:language";
 
 const ROOTS = [
     "#enhanced", "[data-enhanced-nav]", "[data-enhanced-hub-nav]", "[data-enhanced-search-result]",
-    ".enhanced-modal-backdrop", "#subfontDropdown", "#stremio-enhanced-subsync-picker", "#stremio-enhanced-shader-popover",
+    ".enhanced-modal-backdrop", "#subfontDropdown", "#stremio-enhanced-subsync-picker", "#stremio-enhanced-subsync-menu-btn", "#stremio-enhanced-shader-popover",
+    "[data-enhanced-download-option]", ".void-dl", "[data-enhanced-download-id] [data-state]",
 ].join(",");
 // Written by other people: names, release notes, subtitles, and the panels of this fork
-const LEFT_ALONE = ".enhanced-mod-name, .enhanced-mod-version, .enhanced-markdown, .subsync-cue-text, .enhanced-font-item-name, #voidLookPanel, script, style, textarea";
+const LEFT_ALONE = ".enhanced-mod-name, .enhanced-download-name, .enhanced-download-version, .enhanced-mod-version, .enhanced-markdown, .subsync-cue-text, .enhanced-font-item-name, #voidLookPanel, script, style, textarea";
 const ATTRIBUTES = ["title", "aria-label", "placeholder"];
 
 /** What was in English, to change language without reopening the page. */

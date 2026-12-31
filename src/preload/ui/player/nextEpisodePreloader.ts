@@ -514,6 +514,11 @@ function handleStatusUpdate(status: PreloadStatusPayload): void {
     if (status.state === 'playing-local' && status.videoId) {
         if (notifiedLocalVideoId !== status.videoId) {
             notifiedLocalVideoId = status.videoId;
+            if (status.mode === 'keep') {
+                showPreloadToast('Playing From Your Downloads', 'Using the downloaded file instead of streaming', 'success', 3000);
+                lastOsdStateKey = stateKey;
+                return;
+            }
             const detail = epCode ? `${epCode} — local cache` : 'Playing from local cache';
             showPreloadToast('Preloaded Episode', detail, 'success', 3000);
         }
@@ -526,9 +531,7 @@ function handleStatusUpdate(status: PreloadStatusPayload): void {
         const pct = typeof status.progress === 'number' && Number.isFinite(status.progress)
             ? Math.max(0, Math.min(99, Math.round(status.progress)))
             : 0;
-        const text = status.mode === 'keep'
-            ? `${epLabel} was ${pct}% preloaded — streaming (finishing in Downloads)`
-            : `${epLabel} was ${pct}% preloaded — streaming directly`;
+        const text = `${epLabel} was ${pct}% preloaded — streaming directly`;
         showPreloadToast('Next Episode Preload', text, 'info', 4000);
         return;
     }

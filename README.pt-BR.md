@@ -87,16 +87,18 @@
 - **Night Mode** equilibra cenas altas e baixas; **Dialogue Boost** deixa as falas mais claras.
 - **Sincronia de legenda com um clique:** escolha a frase que acabou de ouvir e o atraso é corrigido.
 - **Fonte e tamanho da legenda**, também nas estilizadas (ASS/SSA).
+- **Tudo à mão:** o estilo da legenda, o modo de áudio, a proporção da imagem e o movimento suave mudam nos menus do player, sem parar o vídeo.
 - O **volume** fica salvo.
 
 **Reprodução**
+- **Downloads:** salve um vídeo no PC pelo player ou pela lista de fontes, com pausa, andamento e a pasta que você escolher. Depois ele abre direto dali. É um recurso deste app, separado dos downloads do Stremio; baixe só o que você tem o direito de baixar.
 - **Próximo episódio preparado em segundo plano**, inteiro ou só o começo, para abrir sem espera, na pasta que você escolher (opcional).
 - **Cache de streaming na pasta que você escolher**, para quando falta espaço no disco principal.
 - **Player externo:** VLC, MPV ou PotPlayer. Ao fechar, o ponto em que você parou fica salvo no Stremio.
 - **Teclas de mídia** do teclado e controles de mídia do Windows.
 
 **Personalização**
-- **Temas e plugins**, instalados pela loja da comunidade dentro do app ou dos seus arquivos. Os plugins acrescentam coisas como duas legendas ao mesmo tempo, assistir junto e downloads.
+- **Temas e plugins**, instalados pela loja da comunidade dentro do app ou dos seus arquivos. Os plugins acrescentam coisas como duas legendas ao mesmo tempo e assistir junto.
 - **Zoom da interface** e **janela transparente** para temas compatíveis (experimental).
 
 **Controles e sistema**

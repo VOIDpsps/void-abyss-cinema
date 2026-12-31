@@ -59,11 +59,14 @@ function answer(request) {
         const videos = id === "tt20000012" ? [{ id: `${id}:1:1`, title: "The First Map", season: 1, episode: 1, released: "2025-07-31T00:00:00.000Z", overview: "An invented episode, only for this test.", thumbnail: "https://images.metahub.space/background/medium/tt13/img" }] : undefined;
         if (id) return json({ meta: { ...metas(t).find((m) => m.id === id), videos } });
     }
+    // An addon with one source, for the tests that install it
+    if (url.host === "addon.example" && globalThis.e2eSource) return json(url.pathname === "/manifest.json" ? ADDON.manifest : { streams: [{ url: globalThis.e2eSource, name: "Fonte", description: "Uma fonte de teste" }] });
     if (url.host === "api.themoviedb.org") return tmdb(url, request, json);
     if (url.host === "image.tmdb.org") return new Response(picture("poster", Number(/(\d+)\./.exec(url.pathname)?.[1]) || 0), { headers: { "Content-Type": "image/svg+xml", ...cors } });
     return new Response("", { status: 404, headers: cors });
 }
 
+const ADDON = { transportUrl: "https://addon.example/manifest.json", transportName: "", flags: {}, manifest: { id: "example.addon", version: "1.0.0", name: "Example", description: "", resources: ["stream"], types: ["movie", "series"], idPrefixes: ["tt"], catalogs: [] } };
 const TMDB_KEY = "0123456789abcdef0123456789abcdef";
 const PEOPLE = ["Lena Marsh", "Tomás Quintela", "Aiko Mori", "Rui Barreto", "Nadia Osei", "Per Lindqvist", "Carla Duarte", "Ines Falk"];
 /** A made-up TMDB with the shape of the real answers. */
@@ -133,6 +136,12 @@ function onStremioWeb(testFile, name, test, { mpv = false } = {}) {
                 let done = loaded(); void win.loadURL("https://web.stremio.com/blank"); await done;
                 await js(`for (const [k, v] of Object.entries(${JSON.stringify(values)})) v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); 0`);
                 done = loaded(); void win.loadURL("https://web.stremio.com/"); await done;
+            },
+            /** An addon that offers this address for every title. */
+            installAddon: async (source) => {
+                globalThis.e2eSource = source;
+                await js(`window.__permanentCore.dispatch({ action: "Ctx", args: { action: "InstallAddon", args: ${JSON.stringify(ADDON)} } }); 0`);
+                await until(() => js(`(localStorage.getItem("profile") ?? "").includes("addon.example")`), "addon");
             },
             /** What Stremio's own language option does. */
             language: async (code) => {

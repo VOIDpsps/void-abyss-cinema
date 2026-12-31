@@ -20,6 +20,7 @@ import { buildPlayerCategoryContent } from "./playerSettings";
 import { buildControllerCategoryContent } from "./controllerSettings";
 import { buildGeneralCategoryContent } from "./generalSettings";
 import { buildServerCategoryContent } from "./serverSettings";
+import { buildDownloadsCategoryContent } from "./downloadsSettings";
 import { buildUpdatesCategoryContent } from "./updatesSettings";
 import { settingsSearch } from "./settingsSearch";
 
@@ -438,7 +439,7 @@ export const settingsBuilder = {
     },
 
     /**
-     * Add a category (Themes, Plugins, Marketplace, Player, Controller, General, Streaming Server, Client Updates) to a page, styled like Stremio's own sections.
+     * Add a category (Themes, Plugins, Marketplace, Downloads, Player, Controller, General, Streaming Server, Client Updates) to a page, styled like Stremio's own sections.
      * The category's icon is shown on its sidebar item instead.
      */
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -494,6 +495,8 @@ export const settingsBuilder = {
             const marketplaceContent = document.createElement("div");
             marketplaceContent.id = "enhanced-marketplace-content";
             category.appendChild(marketplaceContent);
+        } else if (key === "downloads") {
+            buildDownloadsCategoryContent(category);
         } else if (key === "player") {
             buildPlayerCategoryContent(category);
         } else if (key === "integrations") {

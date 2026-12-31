@@ -22,7 +22,7 @@ onStremioWeb(__filename, "menus", async ({ step, js, until, sleep, go, shot, sta
         await start();
         await open("interface", "[data-enhanced-nav] a");
         const links = await js(`[...document.querySelectorAll('[class*="settings-content-"] > nav a')].filter((a) => a.getBoundingClientRect().height && (a.getAttribute("href") ?? "").startsWith("#/settings/")).map((a) => a.getAttribute("href").slice(11))`);
-        assert.deepEqual(links.filter((l) => l !== "account").slice(0, 9), ["enhanced/themes", "enhanced/plugins", "enhanced/marketplace", "player", "integrations", "streaming", "enhanced/controller", "enhanced/general", "enhanced/updates"]);
+        assert.deepEqual(links.filter((l) => l !== "account").slice(0, 10), ["enhanced/themes", "enhanced/plugins", "enhanced/marketplace", "enhanced/downloads", "player", "integrations", "streaming", "enhanced/controller", "enhanced/general", "enhanced/updates"]);
         assert.equal(new Set(links).size, links.length);
         for (const page of ["interface", "device", "help"]) assert.ok(links.includes(page), page);
         await shot("menu");

@@ -61,6 +61,8 @@ export const PLAYER: Record<string, Row> = {
     "Show {0} more installed fonts (or type to filter)": ["Mostrar mais {0} fontes (ou digite para filtrar)", "Mostrar {0} fuentes más (o escribe para filtrar)", "Afficher {0} polices de plus (ou tapez pour filtrer)", "{0} weitere Schriften zeigen (oder tippen zum Filtern)", "Mostra altri {0} caratteri (o scrivi per filtrare)", "さらに{0}件のフォントを表示（入力して絞り込み）"],
     "No matching fonts found": ["Nenhuma fonte encontrada", "Ninguna fuente encontrada", "Aucune police trouvée", "Keine Schrift gefunden", "Nessun carattere trovato", "該当するフォントがありません"],
     "Subtitle Sync": ["Sincronia da legenda", "Sincronización de subtítulos", "Synchronisation des sous-titres", "Untertitel-Synchronisierung", "Sincronizzazione dei sottotitoli", "字幕の同期"],
+    "Sync Subtitle": ["Sincronizar", "Sincronizar", "Synchroniser", "Synchronisieren", "Sincronizza", "字幕を同期"],
+    "Sync subtitle delay to the line you just heard (Ctrl+Shift+S)": ["Acerta a legenda pela fala que você acabou de ouvir (Ctrl+Shift+S)", "Ajusta los subtítulos a la frase que acabas de oír (Ctrl+Shift+S)", "Cale les sous-titres sur la phrase que vous venez d'entendre (Ctrl+Maj+S)", "Passt die Untertitel an den Satz an, den du gerade gehört hast (Strg+Umschalt+S)", "Allinea i sottotitoli alla frase appena sentita (Ctrl+Maiusc+S)", "今聞こえたセリフに字幕を合わせます（Ctrl+Shift+S）"],
     "Sync Subtitle to Line": ["Sincronizar a legenda", "Sincronizar los subtítulos", "Synchroniser les sous-titres", "Untertitel synchronisieren", "Sincronizza i sottotitoli", "字幕を同期"],
     "Click the exact line you just heard": ["Clique na fala que você acabou de ouvir", "Haz clic en la frase que acabas de oír", "Cliquez sur la phrase que vous venez d'entendre", "Klicke auf den Satz, den du gerade gehört hast", "Fai clic sulla frase che hai appena sentito", "いま聞こえたセリフをクリックしてください"],
     "Filter lines (searches entire subtitle)...": ["Buscar uma fala...", "Buscar una frase...", "Rechercher une phrase...", "Satz suchen...", "Cerca una frase...", "セリフを検索..."],
@@ -75,7 +77,6 @@ export const PLAYER: Record<string, Row> = {
     "Subtitle Delay": ["Atraso da legenda", "Retraso de los subtítulos", "Décalage des sous-titres", "Untertitel-Verzögerung", "Ritardo dei sottotitoli", "字幕の遅延"],
     "Delay: {0}s": ["Atraso: {0}s", "Retraso: {0}s", "Décalage : {0}s", "Verzögerung: {0}s", "Ritardo: {0}s", "遅延：{0}秒"],
     "Current delay: {0}": ["Atraso atual: {0}", "Retraso actual: {0}", "Décalage actuel : {0}", "Aktuelle Verzögerung: {0}", "Ritardo attuale: {0}", "現在の遅延：{0}"],
-    "Sync subtitle delay to the line you just heard (Ctrl+Shift+S)": ["Sincronizar com a fala que você acabou de ouvir (Ctrl+Shift+S)", "Sincronizar con la frase que acabas de oír (Ctrl+Shift+S)", "Synchroniser avec la phrase que vous venez d'entendre (Ctrl+Maj+S)", "Mit dem gerade gehörten Satz synchronisieren (Strg+Umschalt+S)", "Sincronizza con la frase appena sentita (Ctrl+Maiusc+S)", "いま聞こえたセリフに合わせる (Ctrl+Shift+S)"],
 
     // Shortcuts, mpv.conf and preload
     "Stats for Nerds & Quick Player Shortcuts": ["Estatísticas e atalhos do player", "Estadísticas y atajos del reproductor", "Statistiques et raccourcis du lecteur", "Statistiken und Player-Kürzel", "Statistiche e scorciatoie del lettore", "統計とプレーヤーのショートカット"],

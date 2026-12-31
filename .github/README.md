@@ -87,16 +87,18 @@
 - **Night Mode** evens out loud and quiet scenes; **Dialogue Boost** makes speech clearer.
 - **One-click subtitle sync:** pick the line you just heard and the delay is fixed.
 - **Subtitle font and size**, also for styled (ASS/SSA) subtitles.
+- **Everything within reach:** the look of the subtitles, the audio mode, the aspect ratio and smooth motion change in the menus of the player, without stopping the video.
 - The **volume** is remembered.
 
 **Playback**
+- **Downloads:** save a video to your PC from the player or from the list of sources, with pause, progress and the folder you choose. Then it plays from there. This is a feature of this app, separate from Stremio's own downloads; download only what you have the right to.
 - **Next episode prepared in the background**, whole or just its start, to begin without waiting, in the folder you choose (optional).
 - **Streaming cache in the folder you choose**, for when the main drive is short of space.
 - **External player:** VLC, MPV or PotPlayer. When it closes, Stremio remembers where you stopped.
 - **Media keys** of the keyboard and the media controls of Windows.
 
 **Customization**
-- **Themes and plugins**, installed from the community marketplace inside the app or from your own files. Plugins add things such as two subtitles at once, watching together and downloads.
+- **Themes and plugins**, installed from the community marketplace inside the app or from your own files. Plugins add things such as two subtitles at once and watching together.
 - **Interface zoom** and **transparent window** for themes that support it (experimental).
 
 **Controls and system**

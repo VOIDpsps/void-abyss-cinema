@@ -14,6 +14,7 @@ import { setupIntegrationsRow } from "../discord-card/integrationsRow";
 import { setupDetails } from "../details/page";
 import { setupEpisodes } from "../episodes/page";
 import { setupRecap } from "../recap/page";
+import { ASPECT_EVENT, setupPlayerMenus } from "../player-menu/page";
 import { loadLanguage } from "../look/texts";
 import { setupWelcome } from "../look/welcome";
 import EmbeddedSubtitles from "./ui/EmbeddedSubtitles";
@@ -50,6 +51,8 @@ import { setupChapterMarkers, setChapterMarkersEnabledState } from "./ui/player/
 import { setupShaderControls, setShaderControlsState } from "./ui/player/shaderControls";
 import { setupAudioControls, setAudioModeState } from "./ui/player/audioControls";
 import { setupNextEpisodePreloader } from "./ui/player/nextEpisodePreloader";
+import { setupDownloadMenus } from "./ui/downloads/downloadMenus";
+import { setupDownloadMarks } from "./ui/downloads/downloadMarks";
 import { setupStatsOverlay } from "./ui/player/statsOverlay";
 import { setupThumbnailPreview, setThumbnailPreviewEnabledState } from "./ui/player/thumbnailPreview";
 import { setupSubtitleSizeControl, setSubtitleScaleState, setSubtitleSizeStepState } from "./ui/player/subtitleSizeControl";
@@ -170,6 +173,8 @@ window.addEventListener("load", () => {
     ipcRenderer.on(IPC_CHANNELS.SERVER_RESTARTED, () => void reloadServer());
     applyUserTheme();
     setupPauseOnMinimize(embeddedMpvActive);
+    setupDownloadMenus();
+    setupDownloadMarks();
 
     if (embeddedMpvActive) {
         VolumePersistency.initMpv();
@@ -265,6 +270,8 @@ window.addEventListener("load", () => {
         }
     });
 
+    window.addEventListener(ASPECT_EVENT, (e) => { currentAspectRatioId = (e as CustomEvent<string>).detail; });
+    setupPlayerMenus(embeddedMpvActive);
     setupSkip();
     setupPauseInTray();
     void loadBundledFonts();

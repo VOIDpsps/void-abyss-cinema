@@ -11,7 +11,7 @@ const distDir = path.resolve(__dirname, "../../dist");
 const { isStremioWebUrl } = require(path.join(distDir, "utils/stremioOrigin.js"));
 const { keepWindowOnStremio } = require(path.join(distDir, "utils/navigationGuard.js"));
 
-const RELOADED = ["utils/TrustedPaths.js", "utils/DownloadLibrary.js", "controllers/downloadController.js", "controllers/externalPlayerController.js"]
+const RELOADED = ["utils/TrustedPaths.js", "utils/DownloadLibrary.js", "controllers/downloadController.js", "controllers/externalPlayerController.js", ...["Paths", "QueueFile", "Source", "Transfer", "Import"].map((m) => `controllers/downloads/download${m}.js`)]
     .map((p) => path.join(distDir, p));
 
 function loadControllers(t, { queue } = {}) {
@@ -247,4 +247,49 @@ test("Windows network and device paths are refused without touching the disk", {
     assert.deepEqual(await env.invoke("scan-importable", ["\\\\server\\share"]), []);
     assert.deepEqual(touched, []);
     assert.equal(env.prompts.length, 0);
+});
+
+test("a download paused by the person stays paused after the app is opened again, and goes on", async (t) => {
+    const body = Buffer.alloc(3000, 7), asked = [];
+    const server = http.createServer((req, res) => {
+        const from = Number(/bytes=(\d+)-/.exec(req.headers.range ?? "")?.[1] ?? 0);
+        asked.push(from);
+        res.writeHead(from ? 206 : 200, { "Content-Type": "video/mp4", "Content-Length": body.length - from, ...(from ? { "Content-Range": `bytes ${from}-2999/3000` } : {}) }).end(body.subarray(from));
+    });
+    await new Promise((r) => server.listen(0, "127.0.0.1", r));
+    t.after(() => server.close());
+    const url = `http://127.0.0.1:${server.address().port}/a.mp4`;
+    const state = loadControllers(t, { queue: (dirs) => {
+        fs.writeFileSync(path.join(dirs.downloads, "a.mp4.part"), body.subarray(0, 1000));
+        return [{ id: "p", name: "a", source: { url }, relativePath: "a", url, target: path.join(dirs.downloads, "a.mp4"), userPaused: true }];
+    } });
+    await new Promise((r) => setTimeout(r, 200));
+    assert.equal(state.job("p").state, "paused");
+    assert.deepEqual(asked, []);
+    const { downloadController } = require(RELOADED[2]);
+    assert.equal(downloadController.pauseJob("p"), false, "already paused");
+    assert.equal(downloadController.resumeJob("p"), true);
+    assert.equal((await state.finished("p")).state, "completed");
+    assert.deepEqual(asked, [1000]);
+    assert.ok(fs.readFileSync(path.join(state.dirs.downloads, "a.mp4")).equals(body));
+});
+
+test("a file of the person with the same name is never replaced; playlists are not saved", async (t) => {
+    const server = http.createServer((req, res) => res.writeHead(200, { "Content-Type": req.url === "/a.mp4" ? "video/mp4" : "application/x-mpegURL" }).end("new"));
+    await new Promise((r) => server.listen(0, "127.0.0.1", r));
+    t.after(() => server.close());
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const state = loadControllers(t);
+    const own = path.join(state.dirs.downloads, "a.mp4");
+    fs.writeFileSync(own, "mine");
+    const { downloadController } = require(RELOADED[2]);
+    const meta = { videoId: "tt1", metaId: "tt1", type: "movie", name: "a" };
+    downloadController.enqueueRequests([{ id: "k", name: "a", source: { url: `${base}/a.mp4` }, relativePath: "a", keepExisting: true, meta }]);
+    const done = await state.finished("k");
+    assert.equal(done.path, path.join(state.dirs.downloads, "a (2).mp4"));
+    assert.equal(fs.readFileSync(own, "utf8"), "mine");
+    downloadController.enqueueRequests([{ id: "l", name: "l", source: { url: `${base}/list` }, relativePath: "l" }]);
+    assert.match((await state.finished("l")).error, /live or segmented/);
+    assert.equal(downloadController.removeFailedJob("l"), true);
+    assert.equal(state.job("l"), null);
 });

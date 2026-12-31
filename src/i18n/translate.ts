@@ -2,11 +2,13 @@
 // Translates the texts of the original by their English version, so its files stay as they are and
 // what it adds later simply shows in English. Pure: used by the page, by the main process and by tests.
 import type { Lang } from "../discord-card/texts";
+import { DOWNLOADS } from "./downloads";
 import { PLAYER, TRAY } from "./player";
 import { SETTINGS, type Row } from "./settings";
 
 const ORDER: Lang[] = ["pt-BR", "es", "fr", "de", "it", "ja"];
 export const UI: Record<string, Row> = {
+    ...DOWNLOADS,
     ...SETTINGS,
     ...PLAYER,
     ...TRAY,
